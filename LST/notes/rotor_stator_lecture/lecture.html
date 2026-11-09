@@ -155,7 +155,9 @@ hr { border: none; border-top: 1px solid var(--rule); margin: 2.5em 0; }
 <li><a href="#怎样读图-7-和图-8" id="toc-怎样读图-7-和图-8">9.2 怎样读图
 7 和图 8</a></li>
 <li><a href="#敏感性对两条路径的影响" id="toc-敏感性对两条路径的影响">9.3 敏感性：对两条路径的影响</a></li>
-<li><a href="#方法论上的反思为什么后来要跳出来" id="toc-方法论上的反思为什么后来要跳出来">9.4
+<li><a href="#用-dns-检验基流模型lygren-andersson-2001" id="toc-用-dns-检验基流模型lygren-andersson-2001">9.4 用 DNS
+检验基流模型：Lygren &amp; Andersson (2001)</a></li>
+<li><a href="#方法论上的反思为什么后来要跳出来" id="toc-方法论上的反思为什么后来要跳出来">9.5
 方法论上的反思：为什么后来要”跳出来”</a></li>
 </ul></li>
 <li><a href="#第四部分-主线核心间隙滤波" id="toc-第四部分-主线核心间隙滤波">第四部分　主线核心：间隙滤波</a></li>
@@ -1489,7 +1491,132 @@ Type-II（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><sem
 2%，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>Λ</mi><mrow><mi>d</mi><mi>i</mi><mi>r</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|\Lambda_{dir}|</annotation></semantics></math>
 约变 2 倍。</li>
 </ul>
-<h2 id="方法论上的反思为什么后来要跳出来">9.4
+<h2 id="用-dns-检验基流模型lygren-andersson-2001">9.4 用 DNS
+检验基流模型：Lygren &amp; Andersson (2001)</h2>
+<p><strong>出发点</strong>：混合长和 SA
+的系数都来自不旋转的标准流动，局部相似也是一个近似。它们算出的转静腔基流到底准不准？封闭腔的实验和
+LES 不满足局部相似，不能直接比较；需要一个同样”局部”的参考解。</p>
+<p><strong>参考解</strong>：Lygren &amp; Andersson (2001)，<em>J. Fluid
+Mech.</em> 426:297–326。他们对一个扇形段做
+DNS，周向周期、径向准周期，这正是局部相似的湍流版本。参数为局部雷诺数
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mn>2</mn></msup><mi>ω</mi><mi>/</mi><mi>ν</mi><mo>=</mo><mn>4</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">r^2\omega/\nu=4\times10^5</annotation></semantics></math>、间隙比
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>/</mi><mi>r</mi><mo>=</mo><mn>0.02</mn></mrow><annotation encoding="application/x-tex">s/r=0.02</annotation></semantics></math>，换算到我们的变量是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mo minsize="1.8" maxsize="1.8" stretchy="false" form="prefix">(</mo><mfrac><mi>s</mi><mi>r</mi></mfrac><msup><mo minsize="1.8" maxsize="1.8" stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mfrac><mrow><msup><mi>r</mi><mn>2</mn></msup><mi>ω</mi></mrow><mi>ν</mi></mfrac><mo>=</mo><mn>160</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><mo>=</mo><msqrt><mrow><mn>4</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></msqrt><mo>=</mo><mn>632.5</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>R</mi><msqrt><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub></mrow></msqrt><mo>=</mo><mfrac><mrow><mi>ω</mi><mi>r</mi><mi>s</mi></mrow><mi>ν</mi></mfrac><mo>=</mo><mn>8000</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Re_h=\Big(\frac{s}{r}\Big)^2\frac{r^2\omega}{\nu}=160,\qquad R=\sqrt{4\times10^5}=632.5,\qquad R\sqrt{Re_h}=\frac{\omega rs}{\nu}=8000 .
+</annotation></semantics></math></p>
+<p>DNS
+中<strong>两侧边界层都是湍流</strong>，并且几乎合并（径向速度在整个间隙内连续变化）。摩擦速度和我们的变量的关系是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>θ</mi><mi>τ</mi></mrow></msub><mi>s</mi><mi>/</mi><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>R</mi><msqrt><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub></mrow></msqrt><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mi>G</mi><mi>′</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">(u_{\theta\tau}s/\nu)^2=R\sqrt{Re_h}\,|G&#39;|</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mrow><mi>r</mi><mi>τ</mi></mrow></msub><mi>s</mi><mi>/</mi><mi>ν</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>R</mi><msqrt><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub></mrow></msqrt><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mi>F</mi><mi>′</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">(u_{r\tau}s/\nu)^2=R\sqrt{Re_h}\,|F&#39;|</annotation></semantics></math>。</p>
+<p><strong>结果</strong>（<code>compare_lygren2001.jl</code>，<code>results/lygren2001_comparison/</code>）。SA
+取”两侧都产生湍流、不限制范围”的设定（SA 七组对照中的方案 C），以和 DNS
+的物理状态一致：</p>
+<table>
+<thead>
+<tr class="header">
+<th>量</th>
+<th>DNS</th>
+<th>SA（两侧湍流）</th>
+<th>层流 Batchelor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>核心转速
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></td>
+<td>0.432</td>
+<td>0.448（+4%）</td>
+<td>0.398</td>
+</tr>
+<tr class="even">
+<td>转盘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>θ</mi><mi>τ</mi></mrow></msub><mi>s</mi><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">u_{\theta\tau}s/\nu</annotation></semantics></math></td>
+<td>265.7</td>
+<td>255.2（−4%）</td>
+<td>229.8</td>
+</tr>
+<tr class="odd">
+<td>静盘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>θ</mi><mi>τ</mi></mrow></msub><mi>s</mi><mi>/</mi><mi>ν</mi></mrow><annotation encoding="application/x-tex">u_{\theta\tau}s/\nu</annotation></semantics></math></td>
+<td>213.5</td>
+<td>205.9（−4%）</td>
+<td><strong>122.6</strong></td>
+</tr>
+<tr class="even">
+<td>转盘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>F</mi><mi>′</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert F&#39;\rvert</annotation></semantics></math></td>
+<td>4.15</td>
+<td>3.89（−6%）</td>
+<td>5.90</td>
+</tr>
+<tr class="odd">
+<td>静盘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>F</mi><mi>′</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert F&#39;\rvert</annotation></semantics></math></td>
+<td>1.98</td>
+<td>2.09（+6%）</td>
+<td>2.29</td>
+</tr>
+<tr class="even">
+<td>转盘/静盘摩擦速度比</td>
+<td>1.244</td>
+<td>1.239</td>
+<td>1.874</td>
+</tr>
+<tr class="odd">
+<td>径向速度零点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mi>/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">z/s</annotation></semantics></math></td>
+<td>0.469</td>
+<td>0.478</td>
+<td>0.568</td>
+</tr>
+<tr class="even">
+<td>横流峰值（相对各自盘面的速度）</td>
+<td>≈0.16</td>
+<td>0.14 / 0.145</td>
+<td>0.28 / 0.41</td>
+</tr>
+</tbody>
+</table>
+<p><strong>怎样读这张表</strong>：</p>
+<ul>
+<li>SA 的各项都在 3–8% 以内，层流解则明显偏离（静盘摩擦低
+43%，横流强度高一倍以上）。所以这次对比确实区分了湍流和层流，不是”什么基流都差不多”。</li>
+<li>标准 SA 和带旋转修正的 SA-R
+结果完全相同：剪切项（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∝</mo><mi>R</mi><msqrt><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\propto R\sqrt{Re_h}</annotation></semantics></math>）远大于旋转项，旋转修正没有起作用的余地。</li>
+<li>同样在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">Re_h=160</annotation></semantics></math>
+下，如果让转盘层保持层流，混合长模型给出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>0.192</mn></mrow><annotation encoding="application/x-tex">K=0.192</annotation></semantics></math>，和两侧湍流时的
+0.448 差一倍多。再结合 SA
+七组对照（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">Re_h=1000</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">R=330</annotation></semantics></math>：转盘层一旦湍流化，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+从 0.31 跳到
+0.40），可以看出：<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+首先取决于转盘层是层流还是湍流，闭合模型的选择是次要的</strong>。9.2
+节”文献中湍流腔体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≈</mo><mn>0.43</mn></mrow><annotation encoding="application/x-tex">K\approx0.43</annotation></semantics></math>
+主要来自转盘侧的湍流”的判断由此得到 DNS 的直接支持。</li>
+</ul>
+<p><strong>意义</strong>：</p>
+<ol type="1">
+<li>“局部相似 + SA”这套基流方法在有 DNS
+的转静腔参数下得到了定量验证（3–8%），可以作为论文附录中湍流基流的主要依据。</li>
+<li>这次验证的是<strong>方法</strong>，而不是本文工况的基流：DNS
+的转盘层是湍流，而感受性分析要求转盘层是层流。在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">Re_h=160</annotation></semantics></math>
+这种两层几乎合并的情况下，“只让静盘层湍流”的 SA
+设定甚至不收敛，说明这个设定本身只在两层分离（如
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">Re_h=1000</annotation></semantics></math>）时才自洽。</li>
+<li>“转盘层保持层流”仍是全文的关键前提，需要用转捩数据单独论证。Lygren
+&amp; Andersson 在引言中汇总的实验给出了依据：Itoh et al. (1992) 在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>R</mi></msub><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">G_R=0.08</annotation></semantics></math>
+的两层分离腔中测得转盘层在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>r</mi></msub><mo>=</mo><mn>1.6</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">Re_r=1.6\times10^5</annotation></semantics></math>
+时为层流、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.6</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">4.6\times10^5</annotation></semantics></math>
+时完全湍流，静盘层更早转捩。我们的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">R=330</annotation></semantics></math>
+对应
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>r</mi></msub><mo>=</mo><msup><mi>R</mi><mn>2</mn></msup><mo>≈</mo><mn>1.1</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">Re_r=R^2\approx1.1\times10^5</annotation></semantics></math>，处在转盘层流区间内。</li>
+</ol>
+<h2 id="方法论上的反思为什么后来要跳出来">9.5
 方法论上的反思：为什么后来要”跳出来”</h2>
 <div class="key">
 <p>到第 9
@@ -2922,16 +3049,24 @@ K（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics
 <td>第 9 章</td>
 </tr>
 <tr class="odd">
+<td>DNS 检验（Lygren &amp; Andersson
+2001，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">Re_h=160</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>632.5</mn></mrow><annotation encoding="application/x-tex">R=632.5</annotation></semantics></math>）</td>
+<td>SA 两侧湍流
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>0.448</mn></mrow><annotation encoding="application/x-tex">K=0.448</annotation></semantics></math>（DNS
+0.432），两侧摩擦速度误差 4%</td>
+<td>第 9.4 节</td>
+</tr>
+<tr class="even">
 <td>衰减区核心检验</td>
 <td>240 个工况，相对误差中位数 8%</td>
 <td>第 11 章</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>透过窗口边缘</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mover><mi>ω</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">|</mo><mo>*</mo></msup><mo>≈</mo><mi>c</mi><mi>R</mi><mi>/</mi><mi>Δ</mi><mi>ζ</mi><mo>≈</mo><mn>1.4</mn><mspace width="0.167em"></mspace><mi>c</mi><mspace width="0.167em"></mspace><mi>r</mi><mi>/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">\lvert\bar\omega\rvert^*\approx cR/\Delta\zeta\approx1.4\,c\,r/h</annotation></semantics></math></td>
 <td>第 13 章</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>转盘层最大增长率</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">R=330</annotation></semantics></math>：0.023（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ω</mi><mo accent="true">‾</mo></mover><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\bar\omega\approx0</annotation></semantics></math>–3）；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">R=150</annotation></semantics></math>：0.014（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ω</mi><mo accent="true">‾</mo></mover><mo>≈</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\bar\omega\approx10</annotation></semantics></math>–12）</td>
 <td>第 13 章</td>
@@ -2992,22 +3127,27 @@ K（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics
 <td><code>results/baseflow_sensitivity/</code></td>
 </tr>
 <tr class="even">
+<td>与 DNS 对比（Lygren &amp; Andersson 2001）</td>
+<td><code>compare_lygren2001.jl</code></td>
+<td><code>results/lygren2001_comparison/</code></td>
+</tr>
+<tr class="odd">
 <td>间隙滤波</td>
 <td><code>analyze_gap_filter.jl</code>、<code>analyze_gap_filter_core.jl</code>、<code>plot_gap_filter.py</code></td>
 <td><code>results/gap_filter/</code>（含推导文档
 <code>gap_filter_theory.md</code>）</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>转盘层增长率图</td>
 <td><code>compute_cavity_rotor_map.jl</code>、<code>plot_cavity_rotor_map.py</code></td>
 <td><code>results/cavity_rotor_map/</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>到达 × 耦合分解、塌缩检验</td>
 <td><code>compute_coupling_collapse.jl</code>、<code>plot_coupling_collapse.py</code></td>
 <td><code>results/coupling_collapse/</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>单盘（已修正 1/R）</td>
 <td><code>VonKarmanLST.jl</code>、<code>compute_traveling_growth_maps.jl</code>、<code>compute_traveling_receptivity.jl</code>
 等</td>

@@ -25,6 +25,7 @@
 | 敏感性 | 混合长 / SA 基流的 (R, z) 云图（局部相似） | `compute_turbulent_baseflow_rz.jl`、`plot_turbulent_baseflow_rz.py`、`plot_turbulent_baseflow_rz_ppt.py` | `turbulent_baseflow/rz_*`、`turbulent_baseflow/ppt/` |
 | 敏感性 | SA 七组人为限制的对照（核心区、转盘层、旋转修正） | `compare_sa_variants.jl`、`plot_sa_variants_ppt.py` | `sa_variants/` |
 | 敏感性 | 自由旋转圆盘上的 SA 检验（对照 Appelquist et al. 2018 DNS、Imayama et al. 2014 实验） | `free_disk_sa.jl` | `free_disk_sa/` |
+| 敏感性 | 与转静腔 DNS 对比（Lygren & Andersson 2001，Re_h = 160，两侧湍流；讲义 9.4 节） | `compare_lygren2001.jl` | `lygren2001_comparison/` |
 
 下一步：二维 (r, z) 线化 N–S 受迫响应校核（长波灰带与 Type-II）。
 
@@ -47,3 +48,4 @@
 
 * 从工作区 `pressure-velocity-perturbation-bc-068b3a` 同步：长波转换分解与塌缩、SA 变体对照、自由圆盘 SA 检验、湍流基流 (R, z) 云图与 PPT 图，以及讲义 15.6 节和第 8.2 节的修正。
 * `CavityLST.jl`：`stator_sa_viscosity` 新增 `production`（`:shear`/`:vorticity`/`:sar`）、`rotor_off`、`wall` 选项，默认值与原模型完全一致；`confine` 始终按到静盘的距离计算。
+* 2026-11-09（续）：讲义新增 9.4 节（与 Lygren & Andersson 2001 DNS 对比，原 9.4 改为 9.5）；`cavity_baseflow_turb` 在 SA 模式下调用混合长求初值时，现在会传入 `relax` 和 `maxouter`（默认值不变）。

@@ -604,7 +604,44 @@ $$
 * Type-I 点上，$|\alpha_f|\lesssim0.35$ 时三条曲线都远低于 $10^{-2}$，结论不变。
 * $\alpha_n$ 的变化不到 2%，$|\Lambda_{dir}|$ 约变 2 倍。
 
-## 9.4 方法论上的反思：为什么后来要"跳出来"
+## 9.4 用 DNS 检验基流模型：Lygren & Andersson (2001)
+
+**出发点**：混合长和 SA 的系数都来自不旋转的标准流动，局部相似也是一个近似。它们算出的转静腔基流到底准不准？封闭腔的实验和 LES 不满足局部相似，不能直接比较；需要一个同样"局部"的参考解。
+
+**参考解**：Lygren & Andersson (2001)，*J. Fluid Mech.* 426:297–326。他们对一个扇形段做 DNS，周向周期、径向准周期，这正是局部相似的湍流版本。参数为局部雷诺数 $r^2\omega/\nu=4\times10^5$、间隙比 $s/r=0.02$，换算到我们的变量是
+
+$$
+Re_h=\Big(\frac{s}{r}\Big)^2\frac{r^2\omega}{\nu}=160,\qquad R=\sqrt{4\times10^5}=632.5,\qquad R\sqrt{Re_h}=\frac{\omega rs}{\nu}=8000 .
+$$
+
+DNS 中**两侧边界层都是湍流**，并且几乎合并（径向速度在整个间隙内连续变化）。摩擦速度和我们的变量的关系是 $(u_{\theta\tau}s/\nu)^2=R\sqrt{Re_h}\,|G'|$，$(u_{r\tau}s/\nu)^2=R\sqrt{Re_h}\,|F'|$。
+
+**结果**（`compare_lygren2001.jl`，`results/lygren2001_comparison/`）。SA 取"两侧都产生湍流、不限制范围"的设定（SA 七组对照中的方案 C），以和 DNS 的物理状态一致：
+
+| 量 | DNS | SA（两侧湍流） | 层流 Batchelor |
+|---|---|---|---|
+| 核心转速 $K$ | 0.432 | 0.448（+4%） | 0.398 |
+| 转盘 $u_{\theta\tau}s/\nu$ | 265.7 | 255.2（−4%） | 229.8 |
+| 静盘 $u_{\theta\tau}s/\nu$ | 213.5 | 205.9（−4%） | **122.6** |
+| 转盘 $\lvert F'\rvert$ | 4.15 | 3.89（−6%） | 5.90 |
+| 静盘 $\lvert F'\rvert$ | 1.98 | 2.09（+6%） | 2.29 |
+| 转盘/静盘摩擦速度比 | 1.244 | 1.239 | 1.874 |
+| 径向速度零点 $z/s$ | 0.469 | 0.478 | 0.568 |
+| 横流峰值（相对各自盘面的速度） | ≈0.16 | 0.14 / 0.145 | 0.28 / 0.41 |
+
+**怎样读这张表**：
+
+* SA 的各项都在 3–8% 以内，层流解则明显偏离（静盘摩擦低 43%，横流强度高一倍以上）。所以这次对比确实区分了湍流和层流，不是"什么基流都差不多"。
+* 标准 SA 和带旋转修正的 SA-R 结果完全相同：剪切项（$\propto R\sqrt{Re_h}$）远大于旋转项，旋转修正没有起作用的余地。
+* 同样在 $Re_h=160$ 下，如果让转盘层保持层流，混合长模型给出 $K=0.192$，和两侧湍流时的 0.448 差一倍多。再结合 SA 七组对照（$Re_h=1000$、$R=330$：转盘层一旦湍流化，$K$ 从 0.31 跳到 0.40），可以看出：**$K$ 首先取决于转盘层是层流还是湍流，闭合模型的选择是次要的**。9.2 节"文献中湍流腔体 $K\approx0.43$ 主要来自转盘侧的湍流"的判断由此得到 DNS 的直接支持。
+
+**意义**：
+
+1. "局部相似 + SA"这套基流方法在有 DNS 的转静腔参数下得到了定量验证（3–8%），可以作为论文附录中湍流基流的主要依据。
+2. 这次验证的是**方法**，而不是本文工况的基流：DNS 的转盘层是湍流，而感受性分析要求转盘层是层流。在 $Re_h=160$ 这种两层几乎合并的情况下，"只让静盘层湍流"的 SA 设定甚至不收敛，说明这个设定本身只在两层分离（如 $Re_h=1000$）时才自洽。
+3. "转盘层保持层流"仍是全文的关键前提，需要用转捩数据单独论证。Lygren & Andersson 在引言中汇总的实验给出了依据：Itoh et al. (1992) 在 $G_R=0.08$ 的两层分离腔中测得转盘层在 $Re_r=1.6\times10^5$ 时为层流、$4.6\times10^5$ 时完全湍流，静盘层更早转捩。我们的 $R=330$ 对应 $Re_r=R^2\approx1.1\times10^5$，处在转盘层流区间内。
+
+## 9.5 方法论上的反思：为什么后来要"跳出来"
 
 ::: key
 到第 9 章为止，我们做的所有改进（源项方向、湍流谱、湍流基流、闭合模型）都只是在调整 **O(1) 的前置系数**。而真正决定结论的，是一个 $10^{-5}$ 量级的因子，它从哪里来，我们却一直没有讲清楚。
@@ -1135,6 +1172,7 @@ $$
 | 散射路径耦合（$n_f=-10$，$\alpha_f=-0.1$） | $\lvert\Lambda_u\rvert/\sqrt{Re_h}=1.09$–1.11 | 第 15.6 节 |
 | 平价高度塌缩 | 原始差别 $10^2$–$10^4$ 倍 → 除以到达之比后约 3 倍 | 第 15.6 节 |
 | 湍流静盘层的 K（$R=330$） | 混合长 0.265，SA 0.307 | 第 9 章 |
+| DNS 检验（Lygren & Andersson 2001，$Re_h=160$，$R=632.5$） | SA 两侧湍流 $K=0.448$（DNS 0.432），两侧摩擦速度误差 4% | 第 9.4 节 |
 | 衰减区核心检验 | 240 个工况，相对误差中位数 8% | 第 11 章 |
 | 透过窗口边缘 | $\lvert\bar\omega\rvert^*\approx cR/\Delta\zeta\approx1.4\,c\,r/h$ | 第 13 章 |
 | 转盘层最大增长率 | $R=330$：0.023（$\bar\omega\approx0$–3）；$R=150$：0.014（$\bar\omega\approx10$–12） | 第 13 章 |
@@ -1152,6 +1190,7 @@ $$
 | 两条路径扫描 | `compute_cavity_scattering_scan.jl`、`plot_cavity_scattering_scan.py` | `results/cavity_scattering_scan/` |
 | 湍流基流 | `validate_turbulent_baseflow.jl`、`compare_turbulence_closures.jl` | `results/turbulent_baseflow/` |
 | 基流敏感性 | `compute_baseflow_sensitivity.jl` | `results/baseflow_sensitivity/` |
+| 与 DNS 对比（Lygren & Andersson 2001） | `compare_lygren2001.jl` | `results/lygren2001_comparison/` |
 | 间隙滤波 | `analyze_gap_filter.jl`、`analyze_gap_filter_core.jl`、`plot_gap_filter.py` | `results/gap_filter/`（含推导文档 `gap_filter_theory.md`） |
 | 转盘层增长率图 | `compute_cavity_rotor_map.jl`、`plot_cavity_rotor_map.py` | `results/cavity_rotor_map/` |
 | 到达 × 耦合分解、塌缩检验 | `compute_coupling_collapse.jl`、`plot_coupling_collapse.py` | `results/coupling_collapse/` |

@@ -279,7 +279,7 @@ function cavity_baseflow_turb(Re_h, R; N=300, lam=0.085, Aplus=26.0, kappa=0.41,
     b = guess === nothing ? cavity_baseflow(Re_h; N=N) : guess
     nut = zeros(N + 1); change = Inf; it = 0; chi = nothing
     if model == :sa        # seed SA from the converged mixing-length solution
-        ml = cavity_baseflow_turb(Re_h, R; N=N, lam=lam, Aplus=Aplus, kappa=kappa, edge=edge)
+        ml = cavity_baseflow_turb(Re_h, R; N=N, lam=lam, Aplus=Aplus, kappa=kappa, edge=edge, relax=relax, maxouter=maxouter)
         b = ml.base
         chi = chi0 !== nothing ? copy(chi0) :
               ml.nut .+ 10 .* (ml.nut .> 1e-3) .* (1 .- b.z) ./ max(ml.delta_s, 0.05) .* exp.(-(1 .- b.z) ./ max(ml.delta_s, 0.05))
