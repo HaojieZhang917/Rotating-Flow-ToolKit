@@ -1582,39 +1582,52 @@ Re_h=\Big(\frac{s}{r}\Big)^2\frac{r^2\omega}{\nu}=160,\qquad R=\sqrt{4\times10^5
 43%，横流强度高一倍以上）。所以这次对比确实区分了湍流和层流，不是”什么基流都差不多”。</li>
 <li>标准 SA 和带旋转修正的 SA-R
 结果完全相同：剪切项（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∝</mo><mi>R</mi><msqrt><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\propto R\sqrt{Re_h}</annotation></semantics></math>）远大于旋转项，旋转修正没有起作用的余地。</li>
-<li>同样在
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">Re_h=160</annotation></semantics></math>
-下，如果让转盘层保持层流，混合长模型给出
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>0.192</mn></mrow><annotation encoding="application/x-tex">K=0.192</annotation></semantics></math>，和两侧湍流时的
-0.448 差一倍多。再结合 SA
-七组对照（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">Re_h=1000</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">R=330</annotation></semantics></math>：转盘层一旦湍流化，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-从 0.31 跳到
-0.40），可以看出：<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-首先取决于转盘层是层流还是湍流，闭合模型的选择是次要的</strong>。9.2
-节”文献中湍流腔体
+<li>在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>632.5</mn></mrow><annotation encoding="application/x-tex">R=632.5</annotation></semantics></math>
+处，转盘层本来就应该是湍流（见下面”意义”第 3
+条的转捩数据），所以”两侧湍流”是这里唯一符合物理的设定；“转盘层流”的混合长或
+SA 设定在这个半径上并不存在，不能拿来对比。DNS 的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>0.432</mn></mrow><annotation encoding="application/x-tex">K=0.432</annotation></semantics></math>
+与两侧湍流的 SA 一致，支持 9.2 节”文献中湍流腔体
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≈</mo><mn>0.43</mn></mrow><annotation encoding="application/x-tex">K\approx0.43</annotation></semantics></math>
-主要来自转盘侧的湍流”的判断由此得到 DNS 的直接支持。</li>
+主要来自转盘侧的湍流”的判断；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+依赖转盘层状态这一点，应以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">R=330</annotation></semantics></math>
+处 SA 七组对照为依据（转盘层流 0.31，湍流 0.40）。</li>
 </ul>
 <p><strong>意义</strong>：</p>
 <ol type="1">
 <li>“局部相似 + SA”这套基流方法在有 DNS
 的转静腔参数下得到了定量验证（3–8%），可以作为论文附录中湍流基流的主要依据。</li>
 <li>这次验证的是<strong>方法</strong>，而不是本文工况的基流：DNS
-的转盘层是湍流，而感受性分析要求转盘层是层流。在
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">Re_h=160</annotation></semantics></math>
-这种两层几乎合并的情况下，“只让静盘层湍流”的 SA
-设定甚至不收敛，说明这个设定本身只在两层分离（如
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">Re_h=1000</annotation></semantics></math>）时才自洽。</li>
+处在转盘层已经湍流的半径上，而感受性分析针对的是转盘层仍为层流的半径。两者都是”局部相似
++
+SA”，区别只在转盘侧是否产生湍流，而这由半径决定，不是可以任意设定的模型选项。</li>
 <li>“转盘层保持层流”仍是全文的关键前提，需要用转捩数据单独论证。Lygren
 &amp; Andersson 在引言中汇总的实验给出了依据：Itoh et al. (1992) 在
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>R</mi></msub><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">G_R=0.08</annotation></semantics></math>
 的两层分离腔中测得转盘层在
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>r</mi></msub><mo>=</mo><mn>1.6</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">Re_r=1.6\times10^5</annotation></semantics></math>
 时为层流、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.6</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">4.6\times10^5</annotation></semantics></math>
-时完全湍流，静盘层更早转捩。我们的
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">R=330</annotation></semantics></math>
-对应
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>r</mi></msub><mo>=</mo><msup><mi>R</mi><mn>2</mn></msup><mo>≈</mo><mn>1.1</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">Re_r=R^2\approx1.1\times10^5</annotation></semantics></math>，处在转盘层流区间内。</li>
+时完全湍流，静盘层更早转捩。换成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msqrt><mrow><mi>R</mi><msub><mi>e</mi><mi>r</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">R=\sqrt{Re_r}</annotation></semantics></math>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">R=400</annotation></semantics></math>
+时转盘层流，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">R=600</annotation></semantics></math>
+时湍流，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>680</mn></mrow><annotation encoding="application/x-tex">R\approx680</annotation></semantics></math>
+时完全湍流；自由圆盘的 DNS 给出转捩在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≈</mo><mn>510</mn></mrow><annotation encoding="application/x-tex">R\approx510</annotation></semantics></math>–650（Appelquist
+et al. 2018）。我们的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>330</mn></mrow><annotation encoding="application/x-tex">R=330</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msub><mi>e</mi><mi>r</mi></msub><mo>≈</mo><mn>1.1</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">Re_r\approx1.1\times10^5</annotation></semantics></math>）在层流区间内。</li>
+<li><strong>适用范围</strong>：“转盘层流、静盘湍流”的基流只在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≲</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">R\lesssim400</annotation></semantics></math>（具体值随间隙比变化）时成立。9.2
+节和图 8 中算到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">R=600</annotation></semantics></math>
+的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">K(R)</annotation></semantics></math>
+曲线、以及湍流基流的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo>,</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(R,z)</annotation></semantics></math>
+云图，在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>≳</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">R\gtrsim400</annotation></semantics></math>–500
+的部分已经超出这个前提，只能看作模型在该设定下的数学结果，不代表真实流动。</li>
 </ol>
 <h2 id="方法论上的反思为什么后来要跳出来">9.5
 方法论上的反思：为什么后来要”跳出来”</h2>
