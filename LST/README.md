@@ -21,8 +21,12 @@
 | 敏感性 | 三种基流下目标模态与两条路径的变化 | `compute_baseflow_sensitivity.jl`、`plot_baseflow_sensitivity.py` | `baseflow_sensitivity/` |
 | **间隙滤波** | 推导文档、核心区检验、Λ_dir = 0.62·exp(−mΔζ)、惯性区与临界层 | `analyze_gap_filter.jl`、`analyze_gap_filter_core.jl`、`export_gap_filter_profiles.jl`、`plot_gap_filter.py` | `gap_filter/`（含 `gap_filter_theory.md`） |
 | 对接转盘失稳 | 转盘层增长率图与间隙透过窗口 | `compute_cavity_rotor_map.jl`、`plot_cavity_rotor_map.py` | `cavity_rotor_map/` |
+| **长波转换** | 到达 × 耦合分解（Λ_u、Λ_v）与平价高度塌缩（讲义 15.6 节、图 13） | `compute_coupling_collapse.jl`、`plot_coupling_collapse.py` | `coupling_collapse/` |
+| 敏感性 | 混合长 / SA 基流的 (R, z) 云图（局部相似） | `compute_turbulent_baseflow_rz.jl`、`plot_turbulent_baseflow_rz.py`、`plot_turbulent_baseflow_rz_ppt.py` | `turbulent_baseflow/rz_*`、`turbulent_baseflow/ppt/` |
+| 敏感性 | SA 七组人为限制的对照（核心区、转盘层、旋转修正） | `compare_sa_variants.jl`、`plot_sa_variants_ppt.py` | `sa_variants/` |
+| 敏感性 | 自由旋转圆盘上的 SA 检验（对照 Appelquist et al. 2018 DNS、Imayama et al. 2014 实验） | `free_disk_sa.jl` | `free_disk_sa/` |
 
-下一步：长波转换系数 Λ_u、Λ_v（见讲义第 15 章）。
+下一步：二维 (r, z) 线化 N–S 受迫响应校核（长波灰带与 Type-II）。
 
 ## 运行说明
 
@@ -38,3 +42,8 @@
   * 原先已提交的文件可以从提交 `3f05324` 恢复，例如 `git checkout 3f05324 -- LST/run_spatial_lst_receptivity.jl`。
   * 未提交的过程文件已打包备份到 `~/Rotating-Flow-ToolKit_archive/LST_untracked_backup_2026-11-08.tar.gz`。
 * `LST_BEK.jl`、`ALST_BEK.jl`、`Vonkarmen.txt`、`test.ipynb` 是原有文件，未改动。
+
+## 同步记录（2026-11-09）
+
+* 从工作区 `pressure-velocity-perturbation-bc-068b3a` 同步：长波转换分解与塌缩、SA 变体对照、自由圆盘 SA 检验、湍流基流 (R, z) 云图与 PPT 图，以及讲义 15.6 节和第 8.2 节的修正。
+* `CavityLST.jl`：`stator_sa_viscosity` 新增 `production`（`:shear`/`:vorticity`/`:sar`）、`rotor_off`、`wall` 选项，默认值与原模型完全一致；`confine` 始终按到静盘的距离计算。

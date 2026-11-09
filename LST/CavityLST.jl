@@ -194,8 +194,18 @@ chi = nu~/nu on [0,1] (gap units), wall distance to the stator d = 1 - z; in uni
 chi(0) = chi(1) = 0. m(z) = (1 + tanh((z - z_m)/w_m))/2 switches production off in the rotor half
 (laminar rotor layer, R below its transition radius). nu_t/nu = chi f_v1.
 Pseudo-transient continuation (SER) with a finite-difference Jacobian; `chi0` is the initial guess.
+Variants (defaults reproduce the original model):
+  production = :shear     S = R sqrt(Re_h) |(F', G')|                       (boundary-layer shear)
+             = :vorticity S = |omega| = sqrt(a^2 (F'^2+G'^2) + (2 Re_h G)^2)   (standard SA; G lab frame)
+             = :sar       S = |omega| + 2 min(0, |S_ij| - |omega|)               (SA-R rotation correction,
+                          Dacles-Mariani et al. 1995), |S_ij| = sqrt(a^2 (F'^2+G'^2) + 12 Re_h^2 F^2);
+                          negative S~ gives no production.  a = R sqrt(Re_h); units nu/h^2.
+  rotor_off = false       no m(z) switch: production also in the rotor half.
+  wall = :both            wall distance d = min(z, 1-z) (needed when the rotor side can become turbulent);
+         :stator          d = 1 - z (original).
 """
-function stator_sa_viscosity(b::CavityBase, R; chi0=nothing, z_m=0.5, w_m=0.03, maxit=400, tol=1e-10, confine=true)
+function stator_sa_viscosity(b::CavityBase, R; chi0=nothing, z_m=0.5, w_m=0.03, maxit=400, tol=1e-10, confine=true,
+                             production=:shear, rotor_off=true, wall=:stator)
     cb1, sig, cb2, ka, cw2, cw3, cv1 = 0.1355, 2/3, 0.622, 0.41, 0.3, 2.0, 7.1
     cw1 = cb1/ka^2 + (1 + cb2)/sig
     z = b.z; D = b.D; n = length(z); s = sqrt(b.Re_h)
@@ -203,19 +213,24 @@ function stator_sa_viscosity(b::CavityBase, R; chi0=nothing, z_m=0.5, w_m=0.03, 
     # boundary-layer form: shear magnitude |dV_h/dz| only. The axial vorticity 2 Omega G of the solid-body core
     # is excluded: standard SA produces nu~ in pure rotation (the reason for the SA-RC correction), which
     # would make the laminar core turbulent.
-    Om = R*s .* sqrt.(DF.^2 .+ DG.^2)                                  # units nu/h^2
-    m = (1 .+ tanh.((z .- z_m) ./ w_m)) ./ 2
-    d = 1 .- z
+    a = R*s
+    Sh = a .* sqrt.(DF.^2 .+ DG.^2)                                    # shear, units nu/h^2
+    Vo = sqrt.(Sh.^2 .+ (2b.Re_h .* b.G).^2)                           # |vorticity| (axial part 2 Omega G)
+    St_ = sqrt.(Sh.^2 .+ 12 .* (b.Re_h .* b.F).^2)                     # |strain rate|
+    Om = production == :shear ? Sh : production == :vorticity ? Vo :
+         production == :sar ? Vo .+ 2 .* min.(0.0, St_ .- Vo) : error("production must be :shear, :vorticity or :sar")
+    m = rotor_off ? (1 .+ tanh.((z .- z_m) ./ w_m)) ./ 2 : ones(n)
+    d = wall == :both ? max.(min.(z, 1 .- z), 1e-300) : 1 .- z
     function resid(c)
         cp = max.(c, 0.0); dc = D*c
         r = zeros(n)
         fv1 = cp.^3 ./ (cp.^3 .+ cv1^3); fv2 = 1 .- cp ./ (1 .+ cp .* fv1)
         diff = D*((1 .+ cp) .* dc)
         for i in 2:n-1
-            St = max(Om[i] + cp[i]*fv2[i]/(ka*d[i])^2, 0.3*Om[i])       # usual S~ clipping
+            St = max(Om[i] + cp[i]*fv2[i]/(ka*d[i])^2, 0.3*max(Om[i], 0.0))  # usual S~ clipping
             rr = St > 0 ? min(cp[i]/(St*(ka*d[i])^2), 10.0) : 10.0
             g = rr + cw2*(rr^6 - rr); fw = g*((1 + cw3^6)/(g^6 + cw3^6))^(1/6)
-            r[i] = -s*b.H[i]*dc[i] + cb1*m[i]*St*cp[i] - cw1*fw*(cp[i]/d[i])^2 + (diff[i] + cb2*dc[i]^2)/sig
+            r[i] = -s*b.H[i]*dc[i] + cb1*m[i]*max(St, 0.0)*cp[i] - cw1*fw*(cp[i]/d[i])^2 + (diff[i] + cb2*dc[i]^2)/sig
         end
         r[1] = c[1]; r[n] = c[n]
         return r
@@ -245,7 +260,7 @@ function stator_sa_viscosity(b::CavityBase, R; chi0=nothing, z_m=0.5, w_m=0.03, 
         # confinement it turns the rotor layer turbulent (opposite K shift). Keep the rotor layer laminar:
         # Klebanoff intermittency on the stator-layer thickness (distance of the stator-side G maximum).
         yq = range(0, 0.5, length=5001); ds = yq[argmax([bary_interp(z, b.G, 1 - t) for t in yq])]
-        nut = nut ./ (1 .+ 5.5 .* (d ./ ds).^6)
+        nut = nut ./ (1 .+ 5.5 .* ((1 .- z) ./ ds).^6)      # distance from the stator, whatever `wall` is
     end
     return (nut=nut, chi=c, residual=res)
 end
@@ -259,7 +274,7 @@ delta_r = rotor-layer thickness = height of the first minimum of G above the rot
 """
 function cavity_baseflow_turb(Re_h, R; N=300, lam=0.085, Aplus=26.0, kappa=0.41, relax=0.5,
                               maxouter=400, tol=1e-10, guess=nothing, edge=:peak, model=:mixing_length,
-                              chi0=nothing, confine=true)
+                              chi0=nothing, confine=true, sa_production=:shear, sa_rotor_off=true, sa_wall=:stator)
     model in (:mixing_length, :sa) || error("model must be :mixing_length or :sa")
     b = guess === nothing ? cavity_baseflow(Re_h; N=N) : guess
     nut = zeros(N + 1); change = Inf; it = 0; chi = nothing
@@ -274,7 +289,7 @@ function cavity_baseflow_turb(Re_h, R; N=300, lam=0.085, Aplus=26.0, kappa=0.41,
         nn = if model == :mixing_length
             stator_eddy_viscosity(b, R; lam=lam, Aplus=Aplus, kappa=kappa, edge=edge).nut
         else
-            sa = stator_sa_viscosity(b, R; chi0=chi, confine=confine); chi = sa.chi; sa.nut
+            sa = stator_sa_viscosity(b, R; chi0=chi, confine=confine, production=sa_production, rotor_off=sa_rotor_off, wall=sa_wall); chi = sa.chi; sa.nut
         end
         new = (1 - relax) .* nut .+ relax .* nn
         change = norm(new - nut, Inf)/max(1.0, norm(new, Inf)); nut = new
