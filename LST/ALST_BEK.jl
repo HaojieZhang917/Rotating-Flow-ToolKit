@@ -120,7 +120,7 @@ module KEB_ADJ
             data[i,1] = parse(Float64,z)
             data[i,2] = parse(Float64,w)
             data[i,3] = parse(Float64,u)
-            data[i,4] = parse(Float64,v)  
+            data[i,4] = parse(Float64,v)
             data[i,5] = parse(Float64,du)
             data[i,6] = parse(Float64,dv)
         end
