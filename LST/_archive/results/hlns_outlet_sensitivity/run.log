@@ -1,0 +1,35 @@
+baseline: r/δ in [90.0, 450.0], outer sponge begins at 420.0, strength 4.0, κδ=0.352
+  n=-10, ω_rot=8: 185955 unknowns, LU 41.63 s
+  incident residual 6.02e-13
+  roughness-weighted incident wall-shear phase slope 0.06076753
+  n=26, ω_rot=0: 185955 unknowns, LU 48.67 s
+  steady roughness residual 6.646e-11
+  n=16, ω_rot=8: 185955 unknowns, LU 44.14 s
+  full scattering residual 1.341e-10
+  near scattering residual 4.125e-10
+  guard scattering residual 1.413e-10
+
+extended: r/δ in [90.0, 550.0], outer sponge begins at 520.0, strength 4.0, κδ=0.352
+  n=-10, ω_rot=8: 237555 unknowns, LU 53.26 s
+  incident residual 1.62e-12
+  roughness-weighted incident wall-shear phase slope 0.06066129
+  n=26, ω_rot=0: 237555 unknowns, LU 53.07 s
+  steady roughness residual 8.368e-11
+  n=16, ω_rot=8: 237555 unknowns, LU 52.14 s
+  full scattering residual 4.104e-09
+  extended near: relative correction 9.206e-14, row-scaled backward error 5.026e-16
+  near scattering residual 7.003e-11
+  guard scattering residual 6.144e-09
+
+extended_strong: r/δ in [90.0, 550.0], outer sponge begins at 530.0, strength 8.0, κδ=0.352
+  n=-10, ω_rot=8: 237555 unknowns, LU 53.98 s
+  incident residual 1.59e-12
+  roughness-weighted incident wall-shear phase slope 0.06064772
+  n=26, ω_rot=0: 237555 unknowns, LU 53.15 s
+  steady roughness residual 9.185e-11
+  n=16, ω_rot=8: 237555 unknowns, LU 52.28 s
+  full scattering residual 5.303e-09
+  extended_strong near: relative correction 4.052e-14, row-scaled backward error 4.979e-16
+  near scattering residual 8.731e-11
+  guard scattering residual 6.545e-09
+

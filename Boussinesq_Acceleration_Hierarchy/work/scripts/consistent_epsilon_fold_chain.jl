@@ -25,6 +25,8 @@ const MAP_C = parse(Float64,option("--map-c=","0.5"))
 const PRANDTL = 0.72
 const GAMMA = 1.0
 const EPSILONS = parse.(Float64,split(option("--eps=","0.1,0.05,0.02,0.01,0.005"),','))
+const OUTPUT_ROOT = option("--outdir=", joinpath(@__DIR__, "..", "results",
+    "corrected_energy_epsilon_fold_chain"))
 
 function approach_tw(ro,targets)
     solution = solve_consistent_isothermal(ro;degree=DEGREE,a=MAP_A,
@@ -140,8 +142,8 @@ function write_profile(path,fold)
 end
 
 function main()
-    output = joinpath(@__DIR__,"..","results",
-        "corrected_energy_epsilon_fold_chain","$(TAG)_N$(DEGREE)")
+    root = isabspath(OUTPUT_ROOT) ? OUTPUT_ROOT : abspath(OUTPUT_ROOT)
+    output = joinpath(root, "$(TAG)_N$(DEGREE)")
     profiles = joinpath(output,"profiles")
     mkpath(profiles)
     println("Correcting the Ro=-0.5 fold seed ...")

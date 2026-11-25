@@ -3,10 +3,12 @@ module BEKThermal
 using LinearAlgebra
 using ..BEKIsothermal
 
-export ThermalSolution, solve_thermal_isothermal, solve_thermal_fixed_h,
+export ThermalSolution, ThermalFold, solve_thermal_isothermal, solve_thermal_fixed_h,
        solve_thermal_fixed_h_at_ro, solve_thermal_fixed_tw,
        solve_thermal_pseudoarclength, solve_thermal_pseudoarclength_ro,
        solve_thermal_pseudoarclength_ro_full,
+       solve_thermal_fold, solve_thermal_fold_at_h, continue_thermal_fold,
+       thermal_fold_diagnostics,
        thermal_fixed_tw_condition, thermal_tail_length,
        farfield_decay_rates
 
@@ -19,6 +21,13 @@ struct ThermalSolution
     fields::Matrix{Float64} # rows: H, F, G, T
     Tw::Float64
     Hinf::Float64
+    residual::Float64
+    iterations::Int
+end
+
+struct ThermalFold
+    solution::ThermalSolution
+    nullvector::Vector{Float64}
     residual::Float64
     iterations::Int
 end
@@ -47,7 +56,7 @@ function _residual_jacobian(state, Ro, tw, op::BEKOperators)
     J=zeros(4n,4n); rH=1:n; rF=n+1:2n; rG=2n+1:3n; rT=3n+1:4n
     J[rH,rH].=D; J[rH,rF].=2I_n
     J[rF,rH].=Ro.*Diagonal(Fp); J[rF,rF].=D2+Ro.*Diagonal(2 .* F)+Ro.*Diagonal(H)*D; J[rF,rG].=-Ro.*Diagonal(2 .* G)-Co.*I_n; J[rF,rT].=thermal_coeff .* I_n
-    J[rG,rF].=Ro.*Diagonal(2 .* G)+Co.*I_n; J[rG,rH].=Ro.*Diagonal(Gp); J[rG,rG].=D2+Ro.*Diagonal(H)*D
+    J[rG,rF].=Ro.*Diagonal(2 .* G)+Co.*I_n; J[rG,rH].=Ro.*Diagonal(Gp); J[rG,rG].=D2+Ro.*Diagonal(2 .* F)+Ro.*Diagonal(H)*D
     J[rT,rH].=PR.*Ro.*Diagonal(Tp); J[rT,rT].=D2+PR.*Ro.*Diagonal(H)*D
     for (row,col,val) in ((first(rH),first(rH),H[1]),(first(rF),first(rF),F[1]),(first(rG),first(rG),G[1]),(last(rF),last(rF),F[end]),(last(rG),last(rG),G[end]-1),(first(rT),first(rT),T[1]-tw),(last(rT),last(rT),T[end]-1))
         r[row]=val; J[row,:].=0; J[row,col]=1
@@ -56,25 +65,37 @@ function _residual_jacobian(state, Ro, tw, op::BEKOperators)
     r,J
 end
 
-function _newton(system, state; tolerance=2e-10, max_iterations=35)
+function _newton(system, state; tolerance=2e-10, max_iterations=40)
     u=Float64.(state)
     for it in 1:max_iterations
         r,J=system(u); nr=norm(r,Inf); nr<tolerance && return u,nr,it
-        scales=1 ./ max.([norm(view(J,i,:)) for i in axes(J,1)],1e-14); du=-((scales .* J)\(scales .* r)); damp=1.0; accepted=false
-        while damp >= 2.0^-20
-            trial=u.+damp.*du; nt=norm(first(system(trial)),Inf)
-            if isfinite(nt) && nt<nr; u=trial; accepted=true; break end
+        scales=1 ./ max.([norm(view(J,i,:)) for i in axes(J,1)],1e-14)
+        du=-((scales .* J)\(scales .* r))
+        damp=1.0; accepted=false
+        while damp >= 2.0^-22
+            trial=u.+damp.*du
+            nt=norm(first(system(trial)),Inf)
+            if isfinite(nt) && nt < nr
+                u=trial; accepted=true; break
+            end
             damp*=0.5
         end
-        accepted || error("thermal BEK Newton line search failed: residual=$nr")
+        if !accepted
+            nr <= 5tolerance && return u, nr, it
+            error("thermal BEK Newton line search failed: residual=$nr")
+        end
     end
-    error("thermal BEK Newton did not converge")
+    r_final = norm(first(system(u)), Inf)
+    r_final <= 5tolerance && return u, r_final, max_iterations
+    error("thermal BEK Newton did not converge: residual=$r_final")
 end
 
 function solve_thermal_isothermal(Ro::Real=-1.0; degree=120, a=2.0,b=0.6,c=0.5,tolerance=1e-9)
-    op=BEKIsothermal._operators(degree,Float64(a),Float64(b),Float64(c)); u0=_initial_state(op)
-    u,r,it=_newton(s->_residual_jacobian(s,Float64(Ro),1.0,op),u0;tolerance)
-    f=unpack(u,degree+1); ThermalSolution(Float64(Ro),2-Float64(Ro)-Float64(Ro)^2,op,f,1.0,f[1,end],r,it)
+    iso=BEKIsothermal.solve_isothermal(Ro; degree=degree, a=a, b=b, c=c, tolerance=tolerance)
+    n=degree+1
+    u0=pack(vcat(iso.fields, ones(1,n)))
+    u,r,it=_newton(s->_residual_jacobian(s,Float64(Ro),1.0,iso.operators),u0;tolerance)
+    f=unpack(u,n); ThermalSolution(Float64(Ro),2-Float64(Ro)-Float64(Ro)^2,iso.operators,f,1.0,f[1,end],r,it)
 end
 
 function solve_thermal_fixed_h(hinf::Real, seed::ThermalSolution; tolerance=1e-9)
@@ -104,6 +125,13 @@ function solve_thermal_fixed_h_at_ro(hinf::Real, Ro::Real,
     ThermalSolution(rnew,2-rnew-rnew^2,op,f,u[end],Float64(hinf),r,it)
 end
 
+function _tw_derivative(state, op::BEKOperators)
+    n = length(op.x)
+    d = zeros(4n)
+    d[3n + 1] = -1.0
+    d
+end
+
 function _residual_ro_derivative(state, Ro, tw, op::BEKOperators)
     n=length(op.x); H=view(state,1:n); F=view(state,n+1:2n); G=view(state,2n+1:3n); T=view(state,3n+1:4n)
     D=op.deta; Co=2-Ro-Ro^2; dCo=-1-2Ro
@@ -111,10 +139,64 @@ function _residual_ro_derivative(state, Ro, tw, op::BEKOperators)
     lam=Co^2/(4Ro); dlam=Co*dCo/(2Ro)-Co^2/(4Ro^2)
     d=vcat(zeros(n), F.^2 + H.*(D*F) .- (G.^2 .- 1) .- dCo.*(G .- 1) .+ dlam.*(T .- 1),
             2 .* F .* G + H .* (D*G) .+ dCo .* F, PR .* H .* (D*T))
-    d[first(1:n)]=0; d[first(n+1:2n)]=0; d[last(n+1:2n)]=0
-    d[first(2n+1:3n)]=0; d[last(2n+1:3n)]=0
-    d[last(1:n)]=0
+    rH, rF, rG, rT = 1:n, n+1:2n, 2n+1:3n, 3n+1:4n
+    for row in (first(rH), last(rH), first(rF), last(rF),
+                first(rG), last(rG), first(rT), last(rT))
+        d[row] = 0.0
+    end
     d
+end
+
+"""Directional Hessian `d(J*v)/du` for the traditional centrifugal-Boussinesq residual."""
+function _jacobian_directional_derivative(state, Ro, tw, op::BEKOperators, vector)
+    n = length(op.x)
+    vH = view(vector, 1:n); vF = view(vector, n+1:2n)
+    vG = view(vector, 2n+1:3n); vT = view(vector, 3n+1:4n)
+    D = op.deta
+    DvF, DvG, DvT = D * vF, D * vG, D * vT
+    K = zeros(4n, 4n)
+    rH, rF, rG, rT = 1:n, n+1:2n, 2n+1:3n, 3n+1:4n
+
+    K[rF, rH] .= Ro .* Diagonal(DvF)
+    K[rF, rF] .= Ro .* (2 .* Diagonal(vF) + Diagonal(vH) * D)
+    K[rF, rG] .= -2Ro .* Diagonal(vG)
+
+    K[rG, rH] .= Ro .* Diagonal(DvG)
+    K[rG, rF] .= 2Ro .* Diagonal(vG)
+    K[rG, rG] .= Ro .* (2 .* Diagonal(vF) + Diagonal(vH) * D)
+
+    K[rT, rH] .= PR .* Ro .* Diagonal(DvT)
+    K[rT, rT] .= PR .* Ro .* Diagonal(vH) * D
+
+    for row in (first(rH), last(rH), first(rF), last(rF),
+                first(rG), last(rG), first(rT), last(rT))
+        K[row, :] .= 0.0
+    end
+    K
+end
+
+function _jacobian_ro_derivative_times_v(fields, vector, Ro, op::BEKOperators)
+    n = length(op.x)
+    H = view(fields, 1:n); F = view(fields, n+1:2n); G = view(fields, 2n+1:3n); T = view(fields, 3n+1:4n)
+    vH = view(vector, 1:n); vF = view(vector, n+1:2n); vG = view(vector, 2n+1:3n); vT = view(vector, 3n+1:4n)
+    D = op.deta
+    Fp, Gp, Tp = D * F, D * G, D * T
+    DvF, DvG, DvT = D * vF, D * vG, D * vT
+    Co = 2 - Ro - Ro^2
+    dCo = -1 - 2Ro
+    dlam = Co * dCo / (2Ro) - Co^2 / (4Ro^2)
+    out = vcat(
+        zeros(n),
+        2 .* F .* vF .+ vH .* Fp .+ H .* DvF .- 2 .* G .* vG .- dCo .* vG .+ dlam .* vT,
+        2 .* vF .* G .+ 2 .* F .* vG .+ vH .* Gp .+ H .* DvG .+ dCo .* vF,
+        PR .* (vH .* Tp .+ H .* DvT),
+    )
+    rH, rF, rG, rT = 1:n, n+1:2n, 2n+1:3n, 3n+1:4n
+    for row in (first(rH), last(rH), first(rF), last(rF),
+                first(rG), last(rG), first(rT), last(rT))
+        out[row] = 0.0
+    end
+    out
 end
 
 """Pseudo-arclength continuation with fixed `Hinf` and varying `Ro`.
@@ -237,7 +319,189 @@ function thermal_fixed_tw_condition(solution::ThermalSolution)
     r,J=_residual_jacobian(pack(solution.fields),solution.Ro,solution.Tw,solution.operators)
     rownorm=max.([norm(view(J,i,:)) for i in axes(J,1)],1e-14)
     singular=svdvals(J ./ rownorm)
-    (sigma_min=singular[end], sigma_max=singular[1], ratio=singular[end]/singular[1])
+    (sigma_min=singular[end], sigma_second=singular[end-1], sigma_max=singular[1],
+     ratio=singular[end]/singular[1], second_ratio=singular[end-1]/singular[1])
+end
+
+function _fold_row_weights(solution::ThermalSolution)
+    state = pack(solution.fields)
+    _, J0 = _residual_jacobian(state, solution.Ro, solution.Tw, solution.operators)
+    [1.0 / max(norm(view(J0, row, :)), 1.0) for row in axes(J0, 1)]
+end
+
+function _fold_system(state, Ro, op::BEKOperators, w_null::Vector{Float64})
+    n = length(op.x)
+    m = 4n
+    fields = view(state, 1:m)
+    tw = state[m+1]
+    vector = view(state, m+2:2m+1)
+    residual, jacobian = _residual_jacobian(fields, Ro, tw, op)
+    K = _jacobian_directional_derivative(fields, Ro, tw, op, vector)
+    output = vcat(residual, w_null .* (jacobian * vector), dot(vector, vector) - 1.0)
+    full = zeros(2m+1, 2m+1)
+    full[1:m, 1:m] .= jacobian
+    full[1:m, m+1] .= _tw_derivative(fields, op)
+    full[m+1:2m, 1:m] .= w_null .* K
+    full[m+1:2m, m+2:2m+1] .= w_null .* jacobian
+    full[end, m+2:2m+1] .= 2.0 .* vector
+    output, full
+end
+
+function _initial_nullvector(solution::ThermalSolution)
+    state = pack(solution.fields)
+    n = length(solution.operators.x)
+    _, jacobian = _residual_jacobian(state, solution.Ro, solution.Tw, solution.operators)
+    rownorm = max.([norm(view(jacobian, row, :)) for row in axes(jacobian, 1)], 1e-14)
+    decomposition = svd(jacobian ./ rownorm)
+    # At exact Ro=-1 (2*Ro+Co=0), the penultimate node eta_{N-1} can carry a
+    # localized O(N^-4) far-field mode; skip modes concentrated solely at n-1:n.
+    chosen = size(decomposition.V, 2)
+    for k in size(decomposition.V, 2):-1:max(1, size(decomposition.V, 2) - 5)
+        cand = decomposition.V[:, k]
+        far_energy = sum(abs2, cand[[n-1, n, 2n-1, 2n, 3n-1, 3n, 4n-1, 4n]])
+        if far_energy < 0.75 * sum(abs2, cand)
+            chosen = k
+            break
+        end
+    end
+    vector = decomposition.V[:, chosen]
+    vector ./ norm(vector)
+end
+
+function _fold_ro_column(fields, tw, vector, Ro, op::BEKOperators, w_null::Vector{Float64})
+    residual_ro = _residual_ro_derivative(fields, Ro, tw, op)
+    vpart = w_null .* _jacobian_ro_derivative_times_v(fields, vector, Ro, op)
+    vcat(residual_ro, vpart, 0.0)
+end
+
+"""Correct a nearby state to a simple fixed-`Tw` fold of the traditional model."""
+function solve_thermal_fold(seed::ThermalSolution; null_seed=nothing, tolerance=1e-9)
+    op = seed.operators
+    n = length(op.x)
+    w_null = _fold_row_weights(seed)
+    vector = null_seed === nothing ? _initial_nullvector(seed) : Float64.(null_seed)
+    vector ./= norm(vector)
+    initial = vcat(pack(seed.fields), seed.Tw, vector)
+    state, residual, iterations = _newton(
+        z -> _fold_system(z, seed.Ro, op, w_null), initial;
+        tolerance=tolerance, max_iterations=35)
+    fields = unpack(view(state, 1:4n), n)
+    tw = state[4n+1]
+    output = ThermalSolution(seed.Ro, seed.Co, op, fields, tw, fields[1, end], residual, iterations)
+    ThermalFold(output, collect(view(state, 4n+2:8n+1)), residual, iterations)
+end
+
+"""Correct a traditional fold at prescribed `Hinf`, releasing `Ro` as an unknown."""
+function solve_thermal_fold_at_h(hinf::Real, seed::ThermalFold; tolerance=1e-9)
+    solution = seed.solution
+    op = solution.operators
+    n = length(op.x)
+    m = 4n
+    w_null = _fold_row_weights(solution)
+    vector = copy(seed.nullvector)
+    vector ./= norm(vector)
+    initial = vcat(pack(solution.fields), solution.Tw, vector, solution.Ro)
+    target = Float64(hinf)
+
+    function system(state)
+        fields = view(state, 1:m)
+        tw = state[m+1]
+        nullvector = view(state, m+2:2m+1)
+        ro = state[end]
+        base, jacobian = _fold_system(view(state, 1:2m+1), ro, op, w_null)
+        rocolumn = _fold_ro_column(fields, tw, nullvector, ro, op, w_null)
+        output = vcat(base, fields[n] - target)
+        full = zeros(2m+2, 2m+2)
+        full[1:2m+1, 1:2m+1] .= jacobian
+        full[1:2m+1, end] .= rocolumn
+        full[end, n] = 1.0
+        output, full
+    end
+
+    state, residual, iterations = _newton(system, initial; tolerance=tolerance, max_iterations=35)
+    ro = state[end]
+    fields = unpack(view(state, 1:m), n)
+    corrected = ThermalSolution(ro, 2 - ro - ro^2, op, fields, state[m+1], target, residual, iterations)
+    nullvector = collect(view(state, m+2:2m+1))
+    dot(nullvector, seed.nullvector) < 0 && (nullvector .*= -1)
+    ThermalFold(corrected, nullvector, residual, iterations)
+end
+
+"""One full-state pseudo-arclength step along the two-parameter traditional fold locus."""
+function continue_thermal_fold(previous::ThermalFold, current::ThermalFold;
+                               step=0.01, tolerance=1e-9)
+    previous.solution.operators.degree == current.solution.operators.degree ||
+        error("fold grid mismatch")
+    op = current.solution.operators
+    n = length(op.x)
+    m = 4n
+    w_null = _fold_row_weights(current.solution)
+    prevv = previous.nullvector
+    curv = copy(current.nullvector)
+    dot(prevv, curv) < 0 && (curv .*= -1)
+    qprev = vcat(pack(previous.solution.fields), previous.solution.Tw, prevv, previous.solution.Ro)
+    qcur = vcat(pack(current.solution.fields), current.solution.Tw, curv, current.solution.Ro)
+    difference = qcur - qprev
+    metric = vcat(fill(1.0 / m, m), 1.0, fill(1.0 / m, m), 1.0)
+    distance = sqrt(sum(metric .* difference.^2))
+    distance > 1e-13 || error("fold continuation seeds coincide")
+    direction = difference ./ distance
+    tangent = metric .* direction
+    prediction = qcur .+ Float64(step) .* direction
+
+    function system(state)
+        fields = view(state, 1:m)
+        tw = state[m+1]
+        vector = view(state, m+2:2m+1)
+        ro = state[end]
+        base, jacobian = _fold_system(view(state, 1:2m+1), ro, op, w_null)
+        rocolumn = _fold_ro_column(fields, tw, vector, ro, op, w_null)
+        output = vcat(base, dot(tangent, state - prediction))
+        full = zeros(2m+2, 2m+2)
+        full[1:2m+1, 1:2m+1] .= jacobian
+        full[1:2m+1, end] .= rocolumn
+        full[end, :] .= tangent
+        output, full
+    end
+
+    state, residual, iterations = _newton(system, prediction; tolerance=tolerance, max_iterations=30)
+    ro = state[end]
+    fields = unpack(view(state, 1:m), n)
+    solution = ThermalSolution(ro, 2 - ro - ro^2, op, fields, state[m+1], fields[1, end], residual, iterations)
+    nullvector = collect(view(state, m+2:2m+1))
+    dot(nullvector, curv) < 0 && (nullvector .*= -1)
+    ThermalFold(solution, nullvector, residual, iterations)
+end
+
+"""Non-degeneracy and 1D-kernel diagnostics for an augmented traditional fold."""
+function thermal_fold_diagnostics(fold::ThermalFold)
+    sol = fold.solution
+    op = sol.operators
+    n = length(op.x)
+    state = pack(sol.fields)
+    _, J = _residual_jacobian(state, sol.Ro, sol.Tw, op)
+    rownorm = max.([norm(view(J, row, :)) for row in axes(J, 1)], 1e-14)
+    decomp = svd(J ./ rownorm)
+    v = fold.nullvector ./ norm(fold.nullvector)
+    k = argmax([abs(dot(view(decomp.V, :, j), v)) for j in axes(decomp.V, 2)])
+    left = (1.0 ./ rownorm) .* decomp.U[:, k]
+    left ./= norm(left)
+    other_sigmas = [decomp.S[j] for j in eachindex(decomp.S) if j != k]
+    K = _jacobian_directional_derivative(state, sol.Ro, sol.Tw, op, v)
+    rtw = _tw_derivative(state, op)
+    quad = dot(left, K * v)
+    trans = dot(left, rtw)
+    vG_max = maximum(abs, view(v, 2n+1:3n))
+    c2_unit = quad / (2.0 * trans)
+    c2_maxG = c2_unit / max(vG_max^2, 1e-28)
+    (sigma_min=decomp.S[k],
+     sigma_ratio=decomp.S[k] / decomp.S[1],
+     second_sigma_ratio=minimum(other_sigmas) / decomp.S[1],
+     tw_transversality=trans,
+     fold_quadratic=quad,
+     c2_unit=c2_unit,
+     c2_maxG=c2_maxG,
+     null_hinf=v[n])
 end
 
 """Far-field thermal e-folding length from `T''+Pr*Ro*Hinf*T'=0`."""

@@ -1,0 +1,16 @@
+Type-II scattering: n_f=-10, n_h=3, n_t=-7, omega_rot/Omega=8.0, N=52, dr=1.00, outlet=550
+  n=-10, ω_rot=8: 111459 unknowns, LU 16.38 s
+  incident residual 7.932e-14
+  kappa*delta=0.440, forcing carrier=-0.300, rotor incident shear slope=-0.15968
+  n=3, ω_rot=0: 111459 unknowns, LU 16.17 s
+  roughness residual 1.345e-12
+  n=-7, ω_rot=8: 111459 unknowns, LU 16.22 s
+  Type-II full source probe residual 1.820e-08, probe solution correction 1.041e-07, rowwise backward error 4.891e-16
+  Type-II near source probe residual 2.047e-08, probe solution correction 1.034e-07, rowwise backward error 5.116e-16
+  Type-II wall source probe residual 1.203e-04, probe solution correction 8.669e-08, rowwise backward error 5.015e-16
+  scattered relative residuals full / near / wall: 1.820e-08 / 2.048e-08 / 1.203e-04
+  Type-II LST spatial α over probe: +0.164080-0.010663i
+  Near-source projection spatial α: -0.376439+0.043755i
+  Near-source rotor-profile fit spatial α: -0.340220+0.061633i
+  Near-source rotor fit mismatch range in probe: 0.994 to 0.996
+Wrote Type-II fields and profiles to results/hlns_type_ii_scattering

@@ -3,8 +3,15 @@
 using LinearAlgebra
 using Printf
 
+function option(prefix, default)
+    for argument in ARGS
+        startswith(argument, prefix) && return split(argument, "="; limit=2)[2]
+    end
+    default
+end
+
 const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
-const OUTDIR = joinpath(ROOT, "work", "results", "corrected_energy_outer_limit")
+const OUTDIR = option("--outdir=", joinpath(ROOT, "work", "results", "corrected_energy_outer_limit"))
 const PR = 0.72
 const GAMMA = 1.0
 

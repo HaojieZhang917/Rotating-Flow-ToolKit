@@ -10,7 +10,7 @@ export ConsistentSolution, solve_consistent_isothermal,
        solve_consistent_pseudoarclength,
        solve_consistent_pseudoarclength_ro_full, fixed_tw_condition,
        solve_consistent_fold, solve_consistent_fold_at_h,
-       continue_consistent_fold,
+       continue_consistent_fold, consistent_fold_diagnostics,
        fold_hinf_tangent,
        write_solution
 
@@ -398,8 +398,8 @@ function fixed_tw_condition(solution::ConsistentSolution)
     row_norm = max.([norm(view(jacobian, row, :))
                      for row in axes(jacobian, 1)], 1e-14)
     singular = svdvals(jacobian ./ row_norm)
-    (sigma_min=singular[end], sigma_max=singular[1],
-     ratio=singular[end]/singular[1])
+    (sigma_min=singular[end], sigma_second=singular[end-1], sigma_max=singular[1],
+     ratio=singular[end]/singular[1], second_ratio=singular[end-1]/singular[1])
 end
 
 function _fold_system(state, Ro, gamma, Pr, op::BEKOperators)
@@ -594,6 +594,37 @@ function continue_consistent_fold(previous::ConsistentFold,
         state[m+1],fields[1,end],residual,iterations)
     ConsistentFold(solution,collect(view(state,m+2:2m+1)),
                    residual,iterations)
+end
+
+"""Non-degeneracy and 1D-kernel diagnostics for an augmented consistent fold."""
+function consistent_fold_diagnostics(fold::ConsistentFold)
+    sol = fold.solution
+    op = sol.operators
+    n = length(op.x)
+    state = pack(sol.fields)
+    _, J = _residual_jacobian(state, sol.Ro, sol.Tw, sol.gamma, sol.Pr, op)
+    rownorm = max.([norm(view(J, row, :)) for row in axes(J, 1)], 1e-14)
+    decomp = svd(J ./ rownorm)
+    v = fold.nullvector ./ norm(fold.nullvector)
+    k = argmax([abs(dot(view(decomp.V, :, j), v)) for j in axes(decomp.V, 2)])
+    left = (1.0 ./ rownorm) .* decomp.U[:, k]
+    left ./= norm(left)
+    other_sigmas = [decomp.S[j] for j in eachindex(decomp.S) if j != k]
+    K = _jacobian_directional_derivative(state, sol.Ro, sol.Tw, sol.gamma, sol.Pr, op, v)
+    rtw = _tw_derivative(state, op)
+    quad = dot(left, K * v)
+    trans = dot(left, rtw)
+    vG_max = maximum(abs, view(v, 2n+1:3n))
+    c2_unit = quad / (2.0 * trans)
+    c2_maxG = c2_unit / max(vG_max^2, 1e-28)
+    (sigma_min=decomp.S[k],
+     sigma_ratio=decomp.S[k] / decomp.S[1],
+     second_sigma_ratio=minimum(other_sigmas) / decomp.S[1],
+     tw_transversality=trans,
+     fold_quadratic=quad,
+     c2_unit=c2_unit,
+     c2_maxG=c2_maxG,
+     null_hinf=v[n])
 end
 
 function write_solution(path::AbstractString, solution::ConsistentSolution)

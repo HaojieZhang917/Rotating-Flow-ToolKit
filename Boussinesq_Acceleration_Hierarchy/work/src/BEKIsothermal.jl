@@ -74,7 +74,7 @@ function _residual_jacobian(state, Ro, op::BEKOperators)
     J[rH,rH] .= D; J[rH,rF] .= 2I_n
     J[rF,rH] .= Ro .* Diagonal(Fp); J[rF,rF] .= D2 + Ro .* Diagonal(2 .* F) ; J[rF,rF] .+= Ro .* Diagonal(H) * D
     J[rF,rG] .= -Ro .* Diagonal(2 .* G) - Co .* I_n
-    J[rG,rF] .= Ro .* Diagonal(2 .* G) + Co .* I_n; J[rG,rH] .= Ro .* Diagonal(Gp); J[rG,rG] .= D2 + Ro .* Diagonal(H) * D
+    J[rG,rF] .= Ro .* Diagonal(2 .* G) + Co .* I_n; J[rG,rH] .= Ro .* Diagonal(Gp); J[rG,rG] .= D2 + Ro .* Diagonal(2 .* F) + Ro .* Diagonal(H) * D
     # Boundary rows: H(0)=F(0)=G(0)=0, F(inf)=0, G(inf)=1.
     for (row, col, value) in ((first(rH), first(rH), H[1]), (first(rF), first(rF), F[1]),
                               (first(rG), first(rG), G[1]), (last(rF), last(rF), F[end]),

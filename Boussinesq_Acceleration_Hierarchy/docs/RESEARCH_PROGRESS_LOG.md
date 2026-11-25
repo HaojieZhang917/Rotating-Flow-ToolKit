@@ -1213,3 +1213,61 @@
 - **结果**：两组的连续绝对残差 `1.66e-10/2.85e-10`，最大动量绝对残差 `9.65e-8/1.60e-7`，状态为零，能量绝对残差 `8.99e-9/3.61e-9`；能量项平衡比 `1.78e-6/2.61e-6`。
 - **证据范围**：证明被测局部相似基本流在该原始边界层方程和区域内自洽；不等于全有限半径 NS 验证或线性化五场算子的独立 Jacobian 验证。
 - **输出**：`work/scripts/validate_compressible_bek_thermal_limit_primitive_20260922.jl`；`work/results/compressible_bek_thermal_limit_gate_20260922/primitive_residuals.csv`；`docs/COMPRESSIBLE_BEK_THERMAL_LIMIT_VALIDATION_2026-09-22.md`。
+
+
+### 2026-11-23 — L088：程序基座全链路审计、方位 Jacobian 修复、对称增广 Fold 接口与外层零模塌缩重核
+
+- **状态**：完成；修复共享模块中的两处导数缺陷，补齐传统模型的精确增广 fold 求解器，并通过 `Gate F1–F4` 回归验证；同时完成已存 `N=240/280/320` fold 零模径向分量的纯外层区间重核（不修改任何历史结果目录）。
+- **关键代码修复**：
+  1. `work/src/BEKIsothermal.jl`、`BEKThermal.jl` 与 `BEKTraditionalForcing.jl` 的方位动量 Jacobian 块 `J[rG, rG]` 此前均漏写了 `+ Ro * Diagonal(2 .* F)` 对角项（`BEKConsistent.jl` 原本正确）。该遗漏不影响收敛解的 `R=0` 残差，但污染了传统模型的所有奇异值诊断（导致旧表中 fold 处 `sigma_min` 停留在 `1e-7..1e-9`）并阻碍传统增广 fold 收敛；补齐后传统 `Ro=-1` 第一、第二 fold 的行缩放奇异值比值分别降至 `4.44e-16` 与 `9.86e-17`。
+  2. 修复 `BEKThermal._residual_ro_derivative` 漏置温度首尾边界行零值的问题；为 `BEKThermal.jl` 补齐解析方向 Hessian、精确 `_jacobian_ro_derivative_times_v`、`solve_thermal_fold`、`solve_thermal_fold_at_h`、`continue_thermal_fold` 与 `thermal_fold_diagnostics`（与 `BEKConsistent` 完全对称），并加入精确 `Ro=-1` 远端孤立节点伪奇异向量过滤与行范数均衡权重。
+  3. 修复 `work/scripts/compare_traditional_consistent_topology.jl` 中两位小数 `token(ro)` 导致加密扫描文件名覆盖的问题，接入精确增广 fold 校正与单调趋零判据；修复 `continue_consistent_fold_tail.jl` 中遗留的未校正热方程初值崩溃问题。
+- **导数与回归 Gate**：在含非零边界残差的一般扰动状态上（`step=1e-5`），`BEKThermal` 与 `BEKConsistent` 的 `J`、方向 Hessian、`dR/dRo` 及 `d(Jv)/dRo` 中心差分最大相对误差分别为 `1.284e-8` 与 `2.044e-8`。
+- **零模径向分量修正结论（supersedes L033/L035 对 `vF/epsilon^2` 未塌缩的降级表述）**：原 `summarize_asymptotic_profile_evidence_20260908.jl` 在包含壁面 `Y=0` 的 `[0,10]` 上计算相对 $L^2$ 差，混入了 `v_F(0)=0` 到外层入口 `b_o(0+)!=0` 的 $Y=O(\epsilon)$ 内壁边界层（导致 `12.03%/6.74%` 表面差异）。对同一批已存 `N=320` 模态仅限制于纯外层区间 `[0.50,10.0]` 后，`epsilon=0.02, 0.015` 相对 `0.01` 的 `vF/epsilon^2` 相对 $L^2$ 差立即降至 `1.995%` 与 `1.007%`，证实四分量重标度零模在外层区域均呈现一致塌缩。
+- **输出**：`docs/FOUNDATION_AUDIT_AND_REPAIR_2026-11-23.md`；`work/scripts/verify_foundation_repairs_20261123.jl`；`work/results/foundation_audit_20261123/`。
+
+### 2026-11-23 — L089：Corrected 方程下传统模型近 `Ro=-1` 物理 Cusp 锁定与一致模型左边界 `MAX_TW` 截断订正
+
+- **状态**：跨 `N=120,160,200`（及热尾切片 `N=240`）网格收敛完成；解决 L040 留下的两处转换边界悬案，订正学习手册对 `[-0.710,-0.705]` 的物理解读（supersedes L040/L041/L042 关于该两处边界的未决或 `smooth–fold` 转换表述）。
+- **传统模型余维二物理 Cusp（`Ro` 近 `-1`）**：沿 `Hinf` 对精确增广 fold 系统连续追踪连接 `Ro=-1` 第一 fold（`Tw=1.0480217312, c2_unit=+8.195e-3`）与第二 fold（`Tw=1.0301446602, c2_unit=-3.012e-2`），用 `c2_unit(Hinf)=0` 二分法在 `N=120,160,200` 上求得校正热方程下的精确 cusp 坐标：
+  `Ro_cusp = -0.99372920389`（三网格差 `<= 3e-12`），`Tw_cusp = 1.05458616912`（差 `<= 6e-12`），`Hinf_cusp = -0.446136827`，此时固定 `Tw` Jacobian 仍保持一维核（`second_sigma_ratio = O(1e-6)`）。
+- **传统模型 `Ro > Ro_cusp` 热尾复核**：对 `Ro=-0.99, -0.95, -0.90` 在 `N=120,160,240` 做固定 `Hinf` 推进至 `-0.0025`，`Tw(Hinf)` 全程严格单调递增（无任何 fold）并从下方趋向解析热尾曲线 `T_tail(Ro)=2-(omega/s)^2`。此前 L040 中 `Ro=-0.99` 的未决停滞源于刚越过 cusp 后的浅拐点平台（`Hinf≈-0.47, Tw≈1.060, dTw/dHinf≈0.029>0`）叠加旧 `J[rG,rG]` 缺项；`Ro=-0.90` 在 `N=120` 超过 `Hinf=-0.00214`（`L_T>720`）后的回折属于低网格长尾欠分辨伪象。
+- **一致模型左端 Fold 轨迹与正密度边界**：从 `Ro=-0.5` 向更负 `Ro` 做跨 `N=120,160,200` 增广 fold 延拓表明，`[-0.710,-0.705]` 内并无 fold 消失或 cusp；非退化 fold 曲线（`c2_unit>0`）在 `Ro = -0.7081925299, Hinf = -0.5078892159`（三网格差 `8e-11`）穿过旧拓扑脚本的人工上限 `Tw = 1.99`，随后在 `Ro = -0.714146152, Hinf = -0.518580098`（三网格差 `2.5e-10`）穿过 `gamma=1` 线性状态律的壁面零密度边界 `Tw = 2.00`（`chi_w = 0`）。因此对 `Ro < -0.714146`，等温相连的一致 Boussinesq 分支在到达 fold 前先触及壁面零密度物理失效边界。
+- **证据边界**：以上结论严格属于恒物性、线性密度律相似性基本流的数学分岔结构；大温差区（如 `Tw -> 2.0` 及 `Tw,t ≈ 1.662`）的真实流体物理对应性必须由下一步匹配的变密度低马赫参考模型裁决。
+- **输出**：`work/scripts/audit_2d_fold_boundaries_20261123.jl`；`work/results/foundation_2d_fold_boundaries_20261123/`；更新 `docs/FOUNDATION_AUDIT_AND_REPAIR_2026-11-23.md`。
+
+
+### 2026-11-23 — L090：零马赫变密度 BEK 相似求解器构建、`Ro=-1` Chapman 不变性与四路小温差渐近误差分解
+
+- **状态**：完成；在相同 Chebyshev–Pier 半无限谱算子（`(a,b,c)=(2.0,0.6,0.5), Pr=0.72`）上建成共享模块 `work/src/BEKLowMach.jl`，涵盖自洽物理端元 `LowMach_ConstProp`（`chi=1/T, div(rho*u)=0, mu=kappa=1`）、`LowMach_Chapman`（`mu=kappa=T` 及幂律 `T^sigma`）与显式标注的项隔离诊断 `Solenoidal_IdealGas`（`chi=1/T, div(u)=0, mu=kappa=1`），并通过 `Gate LM1–LM3` 验证。
+- **远场径向压差核正**：不同于仅在 `Ro=-1`（`omega=0`）精确脱耦的 `CompressibleBEKBaseflowResiduals.jl`（其将局部 `rho` 乘在整个径向代数项上），一般 `Ro` 的远场刚体旋转压力梯度 `+omega^2/Ro` 由环境密度 `rho_inf=1` 定标；`BEKLowMach.jl` 精确实现 `-chi(T)*q^2/Ro + omega^2/Ro`。
+- **Gate LM1 & LM2**：五个配置在含边界扰动的一般状态（`Ro=-0.55, Tw=1.45, step=1e-5`）上解析 `J` 与 `dR/dRo` 中心差分相对误差分别为 `3.57e-10..3.62e-10` 与 `3.90e-10..1.43e-9`；线性不可压配置与 `BEKConsistent` 逐元素差为 `R: 0.00, J: 2.78e-17, dR/dRo: 8.88e-16`。在物理 `eta` 网格（`N=120,160`）上，`Ro=-1` 的 `LowMach_Chapman` 从 `Tw=1.0` 连续推进至 `3.0`，`|Minf(Tw)-Minf(1.0)| <= 2.14e-10`，无量纲壁面切应力保持 11 位以上不变，热流严格正比于 `Tw-1`，数值重现 Dorodnitsyn–Howarth 精确不变性。
+- **Gate LM3（小温差 `dT=Tw-1 in {0.005,0.01,0.02,0.04}` 误差溯源）**：
+  1. 固定 `div(u)=0` 时，`Traditional` 相对 `Consistent` 呈 `O(dT)` 惯性闭合误差（`Ro=-1, dT=0.005` 达 `1.632e-2`，使 `dHinf/ddT` 从 `-0.0713` 错翻为 `+3.31`）；
+  2. 固定 `div(u)=0` 时，`Consistent` 相对 `Solenoidal_IdealGas` 严格以 `O(dT^2)` 收敛（`dT` 加倍误差精确增 4 倍，`Ro=-1/-0.5/-0.2, dT=0.005` 仅 `1.22e-7 / 6.73e-6 / 4.21e-5`），证明加速度一致 Boussinesq 模型是不可压动量方程的精确一阶切近似；
+  3. 固定 `chi=1/T, mu=kappa=1` 时，`LowMach_ConstProp` 相对 `Solenoidal_IdealGas` 含 `O(beta*dT)` 连续性热膨胀抽吸修正（`Ro=-1, dT=0.005` 为 `1.373e-3`）。
+- **输出**：`work/src/BEKLowMach.jl`；`work/scripts/verify_low_mach_hierarchy_20261123.jl`；`work/results/low_mach_hierarchy_20261123/verification/`；`docs/LOW_MACH_VARIABLE_DENSITY_HIERARCHY_2026-11-23.md`；更新 `docs/MODEL_DEFINITIONS.md`。
+
+### 2026-11-23 — L091：低马赫变密度 BEK 全参数相图、离心–压强中和热尾律与 Boussinesq `fold–tail` 物理属性裁决
+
+- **状态**：跨 `N=160, 240` 与 10 个负 `Ro` 切片（含 `Ro_t=-0.4703674165`）的受热分支推进及外层 DAE 塌缩检验全部完成；正式完成 L069 提出的 `O(1)` 密度差低马赫参考裁决。
+- **`Ro=-1` 强加热无 Fold 验证**：在 `Tw in [1.0, 3.0]`（`N=160`）上，`LowMach_ConstProp`（达 `Minf=-0.664366`）、`LowMach_PowerLaw(0.7)`（`-0.808304`）、`LowMach_Chapman`（`-0.884474`）及诊断 `Solenoidal_IdealGas`（`-0.961677`）均全程平滑非奇异，确认传统 Boussinesq 模型在 `Tw=1.04802` 的鞍结分岔是纯粹的小温差惯性闭合伪影。
+- **`-1 < Ro < 0` 全区间无 `Tw` Fold 与普适热尾边界**：在 `Ro in [-0.85,-0.10]` 的全部 60 组理想气体受热算例（`N=160,240` × 三种模型）中，`Tw` 折返次数严格为零（`dTw_decreases = 0`）；两个自洽低马赫模型（`LowMach_ConstProp` 与 `LowMach_Chapman`）的 `Minf(Tw)` 亦全程严格单调递增（`dMinf_decreases = 0`）并趋向抽吸关断 `Minf -> 0-`。对应壁温从下方收敛至与输运指数 `sigma` 无关的普适离心–环境压差中和律：
+  `rho_w * Omega_D^2 = rho_inf * Omega_F^2  <=>  Tw,tail^LM(Ro) = (s(Ro)/omega(Ro))^2 = (Omega_D/Omega_F)^2`。
+  `N=240` 在 `Ro in [-0.60,-0.10]` 上的 `Minf -> 0-` 二次外推相对 `(s/omega)^2` 误差仅为 `1.1e-6..3.4e-4`（`LowMach_ConstProp` 与 `LowMach_Chapman`）。在 `Ro=-0.50`（`Tw,tail^LM=3.24, h0=-1.2790435`），`epsilon=0.04,0.02,0.01` 的非线性 BVP 剖面在 `Y in [0.5,10.0]` 上以精确一阶 `O(epsilon)` 速率塌缩至低马赫外层 DAE（相对 $L^2$ 误差依次减半至 `G: 1.018%, T: 1.186%, M/eps: 0.212%`）。
+- **对一致 Boussinesq `fold–tail` 带的机理裁决**：沿外层慢流形 `chi(theta)*q^2 = omega^2`，线性密度律 `chi=2-theta` 给出凹函数 `theta=2-omega^2/q^2`（`theta_gg/theta_g = -3r/q`），驱动外层入口轴向流系数 `h0(Ro)` 在 `Ro_t=-0.4703674` 由负变正（`[-0.95,-0.05]` 上 `[-1.0097,+3.2333]`），迫使 `Ro<Ro_t` 分支越过热尾上限后折返成 fold；理想气体状态律 `chi=1/theta` 则给出凸函数 `theta=q^2/omega^2`（`theta_gg/theta_g = +r/q`），使自洽低马赫外层满足 `h_tilde_zeta = [-r*p^2/q + (1-Pr)*r*h_tilde*p]/q > 0`，从而在全部 `-1<Ro<0` 上严格保持 `h0(Ro) < -1 < 0`（无换号、无 `fold–tail` 带）。因此，一致 Boussinesq 模型的 `[-0.71415,-0.47037]` `fold–tail` 带是线性化状态方程的精确数学组织奇点，但在理想气体 `O(1)` 温差下属于状态方程线性化伪影；真正跨闭合与变密度物理鲁棒存留的普适存在性边界是离心抽吸中和导致的热尾去局域化（`Minf -> 0-`）。
+- **证据范围**：适用于半无限域 `Mr->0` 轴对称稳态相似性基本流（均匀壁温、忽略轴向重力与黏性耗散）；不直接等价于三维 Type-I/II 线性稳定性或有限圆盘边缘椭圆选择。
+- **输出**：`work/scripts/run_low_mach_phase_diagram_20261123.jl`；`work/results/low_mach_hierarchy_20261123/phase_diagram/`；更新 `docs/LOW_MACH_VARIABLE_DENSITY_HIERARCHY_2026-11-23.md`。
+
+
+### 2026-11-23 — L092：六通道加速度耦合伴随敏感度验证、`O(epsilon^4)` 渐近退化与跨模型全局同伦机理
+
+- **状态**：完成；实现盘系旋转框架下的六通道加速度同伦模块 `work/src/BEKHomotopy.jl`（显式标注所有 `eta != (1,1,1,1,1,1)` 中间态为破坏标架协变性的项切换/同伦诊断，非独立流体模型），并通过有限差分 fold 漂移检验（`Gate H1`）及 `N=120,160,200` 网格收敛验证。
+- **Gate H1（算子恒等与伴随公式直接检验）**：`eta=(1,0,0,0,0,0)` 与 `BEKThermal`、`eta=(1,1,1,1,1,1)` 与 `BEKConsistent` 残差及 Jacobian 逐项差均 `<= 4.44e-16`；在传统 `Ro=-1` 第一/第二 fold 与一致 `Ro=-0.55` fold 共 36 组 `(算例, 通道, N)` 检验中，单次求解伴随公式 `-<psi, dR/deta_j>/<psi, dR/dTw>` 与 `delta=1e-4` 中心差分重解增广 fold 的最大绝对差为 `3.856e-7`（强通道相对误差 `3.4e-9..4.8e-6`），并精确复现传统模型标度恒等式 `dTw_c/deta_cf = -(Tw_c-1)` 至 11 位有效数字。
+- **传统 `Ro=-1` 伪鞍结的敏感度解剖（`S1`）**：在第一 fold（`Tw=1.04802173`）与第二 fold（`Tw=1.03014466`）上，被传统模型漏掉的五项净敏感度分别为 `+0.049071` 与 `+0.030661`，其中**径向科氏项（`eta_cor_r: +0.087712 / +0.056893`）与相对流线曲率项（`eta_curv_r: -0.041009 / -0.027249`）的旋转标架配对贡献占净敏感度的 `95.2%` 与 `96.7%`**，子午对流项（`eta_adv_r, eta_adv_t`）合计不足 `2.3%`。
+- **一致模型 `fold–tail` 带敏感度与 `O(epsilon^4)` 验证（`S2`）**：在 `Ro in [-0.70,-0.48]`（`N=160,200`）上，fold 位置主要由盘系离心项（`-1.8211..-0.6964`）与径向/方位科氏耦合（`+1.0064..+0.0244`）抗衡决定；当 `epsilon = -Hinf,c` 从 `0.4931`（`Ro=-0.70`）降至 `0.0313`（`Ro=-0.48`）逼近 `Ro_t` 时，径向子午对流敏感度 `dTw_c/deta_adv_r` 从 `+1.472e-3` 骤降五个数量级至 `+4.186e-9`，定量印证外层慢流形中 `chi*Ro*(F^2+HF') = O(epsilon^4)` 的高阶退化。
+- **全局同伦逃逸与成核机理（`S3`，回答 `MODEL_DEFINITIONS.md` 第 3 节）**：
+  1. **`Ro=-1` 鞍结逃逸律（非内部尖点湮灭）**：沿一致同伦 `(1,s,s,s,s,s)`，因 `s<1` 始终残留远场离心浮力缺陷 `(1-s)>0`，两鞍结不发生内部尖点碰撞，而是满足 `(1-s)(Tw_c(s)-1) = O(0.03..0.06)` 单调上推，分别在 `s = 0.9407346654`（第一 fold）与 `s = 0.9585802340`（第二 fold，`N=160/200` 达 9–10 位一致）穿过壁面零密度物理边界 `Tw=2.0`（`chi_w=0`），并在精确标架协变端点 `s -> 1-` 发散至无穷远。
+  2. **`Ro=-0.60` 一致 Fold 的热尾成核与方位耦合效应**：仅恢复实验室系总离心力 `-q^2/Ro` 的诊断模型 `(1,1,1,0,0,0)` 其外层 DAE 临界点位于 `Ro_t^lab = -0.6127388407`（故 `Ro=-0.60` 尚无 fold）；恢复方位科氏与方位对流密度耦合（`eta_cor_t, eta_adv_t: 0 -> 1`）将 `Ro_t` 上推 `+0.1424` 至 `-0.4703674165`。反向追踪 `Ro=-0.60` 一致 fold 可见 `Hinf_c -> 0-` 且 `Tw_c -> 1.78446..1.78451` 收敛至解析热尾值 `Tw,tail(-0.60)=1.78443878`，证明该 fold 直接从 `Hinf=0-` 热尾退化点成核生出。
+- **证据范围**：中间 `eta` 轨迹严格作为揭示项级耦合机制的数学同伦诊断，不作为独立自洽流体闭合宣称；不涉及三维线性稳定性。
+- **输出**：`work/src/BEKHomotopy.jl`；`work/scripts/run_acceleration_sensitivity_20261123.jl`；`work/results/acceleration_sensitivity_20261123/`；`docs/ACCELERATION_SENSITIVITY_AND_HOMOTOPY_2026-11-23.md`。

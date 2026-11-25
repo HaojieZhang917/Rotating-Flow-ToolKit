@@ -34,7 +34,8 @@ const MAP_C = 0.5
 const PRANDTL = 0.72
 const GAMMA = 1.0
 const TOLERANCE = 1e-9
-const MAX_TW = 1.99
+const MAX_TW = parse(Float64, option("--max-tw=", "1.99"))
+const TAIL_H_THRESHOLD = parse(Float64, option("--tail-h-threshold=", "-0.02"))
 const MAX_STEP = 0.01
 const MIN_STEP = 1e-5
 
@@ -195,10 +196,20 @@ function refine_fold(model::Symbol, arc)
     delta = max(halfwidth, 2e-7)
     left = fixed_h(model, hstar-delta, center)
     right = fixed_h(model, hstar+delta, center)
+    v_seed = model == :traditional ?
+        normalize(BEKThermal.pack(right.fields) .- BEKThermal.pack(left.fields)) :
+        normalize(BEKConsistent.pack(right.fields) .- BEKConsistent.pack(left.fields))
+    aug_fold = model == :traditional ?
+        solve_thermal_fold(center; null_seed=v_seed, tolerance=TOLERANCE) :
+        solve_consistent_fold(center; null_seed=v_seed, tolerance=TOLERANCE)
+    diag = model == :traditional ?
+        thermal_fold_diagnostics(aug_fold) :
+        consistent_fold_diagnostics(aug_fold)
+    center = aug_fold.solution
     ds = norm(pack_solution(right)-pack_solution(left))
     dTw_ds = (right.Tw-left.Tw)/ds
     cond = condition(model, center)
-    (solution=center, condition=cond, dTw_ds=dTw_ds,
+    (solution=center, condition=cond, diagnostics=diag, dTw_ds=dTw_ds,
      bracket_positive=(center.Tw-left.Tw)/
         norm(pack_solution(center)-pack_solution(left)),
      bracket_negative=(right.Tw-center.Tw)/
@@ -224,10 +235,13 @@ function classify(model::Symbol, ro, trace)
                 dTw_ds=NaN, sigma_location="Tw=1.99",
                 last=last, arc=typeof(last)[], fold=nothing)
     end
-    # A tail classification is only credible once the fixed-Tw trace has
-    # actually reached the asymptotic Hinf≈0 layer; values such as -0.03 can
-    # still bracket an ordinary fold on the corrected consistent branch.
-    if -0.02 < last.Hinf <= 0
+    # A tail classification requires both proximity to Hinf=0 and monotone
+    # approach toward Hinf=0-; if Hinf previously approached 0- and then
+    # reversed back to more negative values before stalling, check for a fold.
+    h_series = getfield.(trace.solutions, :Hinf)
+    monotone_near_tail = length(h_series) < 3 ||
+        last.Hinf >= maximum(h_series[1:end-1]) - 1e-7
+    if TAIL_H_THRESHOLD < last.Hinf <= 0 && monotone_near_tail
         cond = condition(model, last)
         return (topology="tail", Tw_c=tail_limit(trace.solutions), H_c=0.0,
                 sigma_min=cond.sigma_min, sigma_ratio=cond.ratio,
@@ -255,7 +269,11 @@ function classify(model::Symbol, ro, trace)
 end
 
 function token(ro)
-    replace(@sprintf("%+.2f",ro), "+"=>"p", "-"=>"m", "."=>"p")
+    raw = @sprintf("%+.6f", ro)
+    trimmed = replace(raw, r"0+$" => "")
+    occursin(r"\.\d$", trimmed) && (trimmed *= "0")
+    endswith(trimmed, ".") && (trimmed *= "00")
+    replace(trimmed, "+"=>"p", "-"=>"m", "."=>"p")
 end
 
 function write_branch(path, solutions)

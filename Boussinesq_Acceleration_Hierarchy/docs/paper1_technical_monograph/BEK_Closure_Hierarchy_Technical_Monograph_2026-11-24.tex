@@ -1,0 +1,398 @@
+\documentclass[UTF8,zihao=-4,openany]{ctexbook}
+
+\usepackage[a4paper,margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{graphicx}
+\graphicspath{{docs/paper1_technical_monograph/figures/}{figures/}}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\definecolor{DeepBlue}{HTML}{184E77}
+\definecolor{SoftBlue}{HTML}{EAF4FB}
+\definecolor{DeepGreen}{HTML}{1B7837}
+\definecolor{SoftGreen}{HTML}{EDF7F1}
+\definecolor{DeepOrange}{HTML}{B45309}
+\definecolor{SoftOrange}{HTML}{FFF4E6}
+\definecolor{DeepRed}{HTML}{9B2226}
+\definecolor{SoftRed}{HTML}{FFF0F0}
+\definecolor{CodeGray}{HTML}{F6F8FA}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=DeepBlue,
+  urlcolor=DeepGreen,
+  citecolor=DeepOrange,
+  pdftitle={受热BEK旋转边界层：Boussinesq闭合层级、奇异慢流形与低马赫变密度存在性完整技术专著},
+  pdfauthor={Rotating-Flow-ToolKit Research Monograph (2026-11-24)}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small 受热 BEK 闭合层级与存在性技术专著}
+\fancyhead[RE,LO]{\small\leftmark}
+\fancyfoot[C]{\thepage}
+
+\setlist[itemize]{itemsep=0.25em,topsep=0.35em}
+\setlist[enumerate]{itemsep=0.25em,topsep=0.35em}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.3em}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\eps}{\epsilon}
+\newcommand{\Ro}{\mathrm{Ro}}
+\newcommand{\Pran}{\mathrm{Pr}}
+\newcommand{\Co}{\mathrm{Co}}
+\newcommand{\Rez}{\mathrm{Re}_R}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\order}{\mathcal{O}}
+\newcommand{\Hinf}{H_\infty}
+\newcommand{\Minf}{M_\infty}
+\newcommand{\Twt}{T_{w,t}}
+\newcommand{\Rot}{\Ro_t}
+
+\newtcolorbox{keyresult}[1][]{
+  enhanced,breakable,colback=SoftGreen,colframe=DeepGreen,
+  title={核心定理与结论#1},fonttitle=\bfseries}
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,colback=SoftRed,colframe=DeepRed,
+  title={模型与证据边界警示#1},fonttitle=\bfseries}
+\newtcolorbox{derivationbox}[1][]{
+  enhanced,breakable,colback=SoftBlue!45,colframe=DeepBlue,
+  title={逐步解析推导#1},fonttitle=\bfseries}
+
+\title{\textbf{\LARGE 受热 BEK 旋转边界层：Boussinesq 闭合层级、\\奇异慢流形与低马赫变密度存在性完整技术专著}\\[0.8em]
+\large 从第一性原理推导、增广鞍结--尖点谱方法到论文级证据图谱（Paper 1 成稿蓝本）}
+\author{Rotating-Flow-ToolKit 课题组技术文档}
+\date{2026 年 11 月 24 日（对应验证记录 \texttt{L001}--\texttt{L092}）}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\chapter{核心科学问题与三层物理裁决全景}
+
+\section{研究背景：旋转热边界层中的``Boussinesq 存在性悖论''}
+
+B\"odewadt--Ekman--von K\'arm\'an（BEK）旋转边界层家族描述以角速度 $\Omega_D$ 旋转的无限大受热平盘与上方以刚体角速度 $\Omega_F$ 旋转的流体之间的三维黏性--热耦合流动，是叶轮机械盘腔换热、地球物理旋转对流与天体吸积盘的经典基础模型。
+
+在旋转热对流文献中，广泛使用的``传统离心 Boussinesq 闭合''（Traditional Centrifugal Boussinesq）对连续性方程以及子午对流、流线曲率和科氏惯性项均采用常密度 $\rho_\infty^*$，仅在转盘随体参考系的表观离心力项 $-\rho^* \Omega_D^2 r$ 中保留密度随温度的线性变化 $\rho^*(T^*) = \rho_\infty^* [1 - \beta^*(T^* - T_\infty^*)]$。然而，这一近似在纯旋转圆盘（von K\'arm\'an 流，$\Omega_F = 0,\ \Ro = -1$）中引发了一个尖锐的理论反常：
+\begin{enumerate}
+  \item 仅需极微小的无量纲温升 $\beta^* \Delta T^* \approx 0.04802$（对室温空气仅约 $14\,\mathrm{K}$，完全处于公认 Boussinesq 近似精确成立的小温差区内），传统模型的稳态相似性主分支便撞上\textbf{鞍结分岔（saddle-node / fold bifurcation）}而丧失等温相连解；
+  \item 反之，若依据等效原理（Blackburn \& Lopez 2002; Lopez, Marques \& Avila 2013）在所有物质加速度（局部对流、流线曲率、科氏与离心）前一致耦合密度因子 $\chi(T) = \rho^*/\rho_\infty^*$，则 $\Ro = -1$ 处的鞍结彻底消失，但在中度差动旋转区间 $\Ro \in [-0.714146, -0.470367]$、大温差 $T_w \in [1.661587, 2.000000]$ 处却涌现出一个全新的\textbf{奇异鞍结--热尾（\texttt{fold--tail}）分岔带}。
+\end{enumerate}
+
+\begin{warningbox}[：严格区分模型类型与稳定性范畴]
+本文档严格遵循两项方法论准则：（1）严格区分\textbf{自洽物理端元模型}（传统离心 Boussinesq、规范加速度一致 Boussinesq、恒物性/Chapman 低马赫变密度气体）与\textbf{项切换/同伦诊断切片}（\texttt{Solenoidal\_IdealGas}、实验室系离心诊断及 $0<s<1$ 同伦路径，中间态破坏旋转标架协变性）；（2）文中所有相似性雅可比零模与特征值结论均严格限定于\textbf{轴对称稳态相似性子空间}，不等同于完整三维（Type-I/II）流体力学线性稳定性。
+\end{warningbox}
+
+\section{三层物理裁决核心结论总览}
+
+通过构建同一有理 Chebyshev 谱算子上的四级非线性求解器与慢外层微分--代数方程（DAE）理论，课题完成了完全闭环的三层物理裁决（表~\ref{tab:three_layers}）。
+
+\begin{table}[htbp]
+\centering
+\caption{受热 BEK 相似性边界层跨闭合层级的三层物理裁决总结}
+\label{tab:three_layers}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.4cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} X}
+\toprule
+温差与参数层级 & 代表模型 & 精确临界坐标（谱收敛值） & 最终物理定性与核心机制 \\
+\midrule
+第一层：小温差 Boussinesq 区 ($\Delta T \ll 1$) & 传统离心 Boussinesq (\texttt{BEKThermal}) & $\Ro=-1$: $T_{w,c1}=1.04802173$, $T_{w,c2}=1.03014466$; 尖点 $(\Ro_{\mathrm{cusp}}, T_{w,\mathrm{cusp}}) = (-0.99372920, 1.05458617)$ & \textbf{纯惯性闭合伪影}。漏掉径向科氏与相对曲率密度耦合（占净敏感度 $95.2\%$）产生 $\order(\Delta T)$ 误差，将抽吸斜率 $\dd\Hinf/\dd T_w$ 符号颠倒。 \\
+\addlinespace
+第二层：$\order(1)$ 温差线性状态律区 & 规范加速度一致 Boussinesq (\texttt{BEKConsistent}) & 左端越过 $\chi_w=0$ ($T_w=2$) 于 $\Ro=-0.71414615$；右端切触 \texttt{fold--tail} 奇点 $(\Rot, \Twt) = (-0.47036742, 1.66158742)$ & \textbf{线性状态律 PDE 的精确奇点，但相对理想气体属于状态方程线性化伪影}。凹慢流形 $\theta = 2 - \omega^2/q^2$ ($\theta_{gg}/\theta_g = -3r/q$) 驱动外层入口流 $h_0(\Ro)$ 在 $\Rot$ 变正，迫使分支越界折返。 \\
+\addlinespace
+第三层：任意温差真实低马赫气体 ($\mathrm{Ma}_r \to 0$) & 自洽变密度低马赫气体 (\texttt{BEKLowMach}, $\mu=\kappa=T^\sigma$) & 全区间 $-1 \le \Ro < 0$ \textbf{零鞍结（0 folds）}；唯一存在上限 $T_{w,\mathrm{tail}}^{\mathrm{LM}} = (s/\omega)^2 = (\Omega_D/\Omega_F)^2$ & \textbf{普适真实物理边界：离心--压差中和去局域化}。凸慢流形 $\theta = q^2/\omega^2$ ($\theta_{gg}/\theta_g = +r/q$) 保证 $h_0(\Ro) < -1 < 0$；当 $\rho_w^*\Omega_D^2 = \rho_\infty^*\Omega_F^2$ 时抽吸关断 ($\Minf\to 0^-$)，热层向无穷远发散。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\chapter{第一性原理父方程、Lingwood 归约与四级闭合推导}
+
+\section{柱坐标零马赫数（\texorpdfstring{$\mathrm{Ma}_r \to 0$}{Ma\_r -> 0}）变密度父方程组}
+
+设圆盘位于 $z = 0$，以恒定角速度 $\Omega_D$ 旋转并维持均匀壁温 $T_w^*$；半无限流体 $z \ge 0$ 在 $z \to \infty$ 处维持温度 $T_\infty^*$、密度 $\rho_\infty^*$、黏度 $\mu_\infty^*$、热导率 $k_\infty^*$，并以刚体角速度 $\Omega_F$ 旋转。在零马赫数边界层极限（$\mathrm{Ma}_r = r|\Omega_F - \Omega_D|/a_\infty \to 0$，$\ell \ll r$，忽略黏性耗散与轴向重力）下，热力学压强恒定，状态方程简化为等压理想气体定律：
+\begin{equation}
+  \chi(T) \equiv \frac{\rho^*}{\rho_\infty^*} = \frac{T_\infty^*}{T^*} = \frac{1}{T}, \qquad T \equiv \frac{T^*}{T_\infty^*}.
+  \label{eq:eos_ig}
+\end{equation}
+定常轴对称（$\partial_t = \partial_\phi = 0$）边界层父方程组为：
+\begin{align}
+  \frac{1}{r}\frac{\partial (\rho^* r u_r^*)}{\partial r} + \frac{\partial (\rho^* u_z^*)}{\partial z} &= 0, \label{eq:dim_cont}\\
+  \rho^* \left( u_r^* \frac{\partial u_r^*}{\partial r} + u_z^* \frac{\partial u_r^*}{\partial z} - \frac{u_\phi^{*2}}{r} \right) &= -\frac{\partial p_{\mathrm{dyn}}^*}{\partial r} + \frac{\partial}{\partial z}\!\left( \mu^*(T^*) \frac{\partial u_r^*}{\partial z} \right), \label{eq:dim_r}\\
+  \rho^* \left( u_r^* \frac{\partial u_\phi^*}{\partial r} + \frac{u_r^* u_\phi^*}{r} + u_z^* \frac{\partial u_\phi^*}{\partial z} \right) &= \frac{\partial}{\partial z}\!\left( \mu^*(T^*) \frac{\partial u_\phi^*}{\partial z} \right), \label{eq:dim_phi}\\
+  c_p^* \rho^* \left( u_r^* \frac{\partial T^*}{\partial r} + u_z^* \frac{\partial T^*}{\partial z} \right) &= \frac{\partial}{\partial z}\!\left( k^*(T^*) \frac{\partial T^*}{\partial z} \right). \label{eq:dim_T}
+\end{align}
+
+\begin{warningbox}[：远场径向压力梯度必须由环境密度 $\rho_\infty^*$ 定标]
+在无穷远 $z \to \infty$ 处，$T^* \to T_\infty^*,\ \rho^* \to \rho_\infty^*,\ u_r^* \to 0,\ u_\phi^* \to r\Omega_F$，径向方程~\eqref{eq:dim_r} 要求远场径向压力梯度平衡：
+\begin{equation}
+  \frac{\partial p_{\mathrm{dyn}}^*}{\partial r} = \rho_\infty^* \Omega_F^2 r.
+  \label{eq:dpdr}
+\end{equation}
+因法向动量给出 $\partial_z p_{\mathrm{dyn}}^* = \order(\ell/r)\,\partial_r p_{\mathrm{dyn}}^*$，边界层全厚度内均继承式~\eqref{eq:dpdr}，其系数是\textbf{远场环境密度 $\rho_\infty^*$ 而非局部密度 $\rho^*(T^*)$}。仅当 $\Ro = -1$（$\Omega_F = 0$）时该项为零；对一般 $\Ro \ne -1$，若误将局部 $\rho^*$ 乘在整个压差项上会破坏离心--压差平衡。新建模块 \texttt{BEKLowMach.jl} 严格执行式~\eqref{eq:dpdr}。
+\end{warningbox}
+
+\section{Lingwood 相似性归约与校正能量方程逐项推导}
+
+采用 Lingwood (1997) 差动旋转标度 $\Omega^*$、差动 Rossby 数 $\Ro$ 与科氏参数 $\Co$：
+\begin{equation}
+  \Ro = \frac{\Omega_F - \Omega_D}{\Omega^*}, \quad \Co = 2 - \Ro - \Ro^2, \quad s(\Ro) = \frac{\Co}{2} = \frac{\Omega_D}{\Omega^*}, \quad \omega(\Ro) = s(\Ro) + \Ro = \frac{\Omega_F}{\Omega^*}.
+  \label{eq:bek_rot}
+\end{equation}
+取参考长度 $\ell = \sqrt{\nu_\infty^*/\Omega^*}$、法向相似坐标 $\eta = z/\ell$，引入自相似设解（$\Ro \ne 0$）：
+\begin{equation}
+  \begin{aligned}
+    u_r^* &= -r\Omega^*\Ro\,F(\eta), & u_\phi^* &= r\Omega^*\bigl[s(\Ro) + \Ro\,G(\eta)\bigr] \equiv r\Omega^* q(\eta), \\
+    u_z^* &= -\ell\Omega^*\Ro\,H(\eta), & T^* &= T_\infty^* T(\eta).
+  \end{aligned}
+  \label{eq:bek_ansatz}
+\end{equation}
+
+\begin{derivationbox}[：无量纲四场相似性父方程组]
+定义轴向质量通量函数 $M(\eta) \equiv \chi(T(\eta))H(\eta)$（因 $T(\infty)=1\Rightarrow \chi(\infty)=1$，恒有 $\Minf \equiv M(\infty) = H(\infty) = \Hinf$），并取无量纲物性 $\mu(T) = \mu^*/\mu_\infty^* = T^\sigma,\ \kappa(T) = k^*/k_\infty^* = T^\sigma$（$\Pran = c_p^*\mu_\infty^*/k_\infty^* = 0.72$）：
+\begin{enumerate}
+  \item 代入式~\eqref{eq:dim_cont}：$-\rho_\infty^*\Omega^*\Ro\,(2\chi F + M') = 0 \implies M' + 2\chi(T)F = 0$；
+  \item 代入式~\eqref{eq:dim_r} 并同除以 $-\rho_\infty^* r\Omega^{*2}\Ro$：
+  \begin{equation}
+    \bigl(\mu(T)F'\bigr)' + \Ro\bigl(\chi(T)F^2 + M F'\bigr) - \chi(T)\frac{q(\eta)^2}{\Ro} + \frac{\omega(\Ro)^2}{\Ro} = 0;
+  \end{equation}
+  \item 代入式~\eqref{eq:dim_phi}，利用 $\frac{u_r^*}{r}\partial_r(r u_\phi^*) = -2r\Omega^{*2}\Ro\,F q = -r\Omega^{*2}\Ro\,(2\Ro FG + \Co F)$ 并同除以 $\rho_\infty^* r\Omega^{*2}\Ro$：
+  \begin{equation}
+    \bigl(\mu(T)G'\bigr)' + \Ro\bigl(2\chi(T)FG + M G'\bigr) + \chi(T)\Co\,F = 0;
+  \end{equation}
+  \item 代入式~\eqref{eq:dim_T}，因 $\partial_r T^* = 0$，轴向热对流 $-c_p^*\rho_\infty^*\Omega^*\Ro\,M(T_\infty^*/\ell)T'$ 与热传导 $(k_\infty^* T_\infty^*/\ell^2)(\kappa T')'$ 平衡：
+  \begin{equation}
+    \bigl(\kappa(T)T'\bigr)' + \Pran\,\Ro\,M T' = 0.
+    \label{eq:bek_energy}
+  \end{equation}
+\end{enumerate}
+边界条件为：$M(0)=F(0)=G(0)=0,\ T(0)=T_w$；$F(\infty)=0,\ G(\infty)=1,\ T(\infty)=1$。
+\end{derivationbox}
+
+\section{四级闭合体系、盘系六通道分解与 \texorpdfstring{$\Ro=-1$}{Ro=-1} 不变性}
+
+由上述父方程出发，通过受控近似得到完整闭合层级：
+\begin{enumerate}
+  \item \textbf{自洽低马赫变密度端元（\texttt{BEKLowMach.jl}）}：$\chi(T)=1/T$，$M'+2\chi F=0$，涵盖常物性 \texttt{LowMach\_ConstProp}（$\sigma=0$）与变物性 \texttt{LowMach\_Chapman}（$\sigma=1$）及幂律 $\sigma=0.7$。
+  \item \textbf{项隔离诊断 \texttt{Solenoidal\_IdealGas}}：$\chi(T)=1/T,\ \sigma=0$，但令 $H'+2F=0$，用于单独剥离状态方程曲率与连续性热膨胀。
+  \item \textbf{规范加速度一致 Boussinesq（\texttt{BEKConsistent.jl}）}：$H'+2F=0,\ \sigma=0,\ \chi(T)=1-\gamma(T-1)$（气体取 $\gamma=1$），全物质加速度耦合 $\chi(T)$。
+  \item \textbf{盘系六通道同伦与传统离心 Boussinesq（\texttt{BEKHomotopy.jl} / \texttt{BEKThermal.jl}）}：令 $\Delta\chi = -\gamma(T-1)$，在转盘旋转参考系（$\Omega_D = \Omega^* s$）中展开 $q^2 = s^2 + 2s\Ro G + \Ro^2 G^2$，则一致模型相对等温项的密度--加速度耦合精确正交分解为六个通道 $\bm{\eta}=(\eta_{\mathrm{cf}},\eta_{\mathrm{cor},r},\eta_{\mathrm{curv},r},\eta_{\mathrm{adv},r},\eta_{\mathrm{cor},\theta},\eta_{\mathrm{adv},\theta})$：
+  \begin{align}
+    R_F &= F'' + A_{r,\mathrm{iso}} + \frac{\omega^2}{\Ro} \nonumber\\
+        &\quad + \Delta\chi \Bigl[ \eta_{\mathrm{cf}}\Bigl(-\frac{s^2}{\Ro}\Bigr) + \eta_{\mathrm{cor},r}(-\Co G) + \eta_{\mathrm{curv},r}(-\Ro G^2) + \eta_{\mathrm{adv},r}\Ro(F^2+HF') \Bigr], \label{eq:hom_F}\\
+    R_G &= G'' + A_{\theta,\mathrm{iso}} + \Delta\chi \Bigl[ \eta_{\mathrm{cor},\theta}(\Co F) + \eta_{\mathrm{adv},\theta}\Ro(2FG+HG') \Bigr]. \label{eq:hom_G}
+  \end{align}
+  其中 $\bm{\eta}=(1,1,1,1,1,1)$ 精确恢复规范一致 Boussinesq；$\bm{\eta}=(1,1,1,0,0,0)$ 为实验室系总径向离心诊断（$-q^2/\Ro$）；$\bm{\eta}=(1,0,0,0,0,0)$ 仅保留 $+\gamma\frac{\Co^2}{4\Ro}(T-1)$，逐位恢复\textbf{传统离心 Boussinesq}。
+\end{enumerate}
+
+\begin{keyresult}[ 2.1（$\Ro=-1$ Chapman--Dorodnitsyn--Howarth 任意高温不变性）]
+在 \texttt{LowMach\_Chapman}（$\chi=1/T,\ \mu=\kappa=T$）中引入 $\dd y = T^{-1}\dd\eta$，方程精确化为：
+\begin{equation}
+  \begin{aligned}
+    M_y + 2F &= 0, & F_{yy} + \Ro(F^2+MF_y) - \frac{q^2}{\Ro} + T\frac{\omega^2}{\Ro} &= 0, \\
+    G_{yy} + \Ro(2FG+MG_y) + \Co F &= 0, & T_{yy} + \Pran\Ro M T_y &= 0.
+  \end{aligned}
+\end{equation}
+当 $\Ro = -1$ 时 $\omega(-1) = 0$，唯一热耦合项 $+T\omega^2/\Ro \equiv 0$！故对一切 $T_w > 0$，抽吸通量恒为 $\Minf(T_w) \equiv -0.884474110212$（无任何鞍结），壁面切应力恒定不变，热流严格线性于 $T_w - 1$。物理 $\eta$ 网格（$N=160,\ T_w\in[1,3]$）实测偏差 $|\Minf(T_w)-\Minf(1)| \le 2.14\times 10^{-10}$（图~\ref{fig:fig1}）。
+\end{keyresult}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_von_karman_hierarchy_and_small_dT.pdf}
+  \caption{$\Ro=-1$ von K\'arm\'an 闭合层级对比与小温差渐近标度。（a）物理 $\eta$ 网格（$N=160$）上六类模型在 $T_w\in[1,3]$ 的平衡分支；插图放大传统模型的伪鞍结 S 形曲线（$T_{w,c1}=1.04802,\ T_{w,c2}=1.03014$）。（b）小温差 $\Delta T = T_w-1$ 下的抽吸误差双对数收敛阶：传统模型含 $\order(\Delta T^1)$ 惯性闭合误差，而一致 Boussinesq 相对不可压理想气体精确达 $\order(\Delta T^2)$。}
+  \label{fig:fig1}
+\end{figure}
+
+% ============================================================================
+\chapter{有理 Chebyshev 谱离散、增广 Fold--Cusp 算子与全局相图}
+
+\section{Pier 三次--有理半无限映射与 \texorpdfstring{$\order(N^{-2})$}{O(N\^-2)} 分辨率判据}
+
+在 Gauss--Lobatto 节点 $x_j = \cos(\pi j/N)\ (j=0,\dots,N)$ 上采用 Pier 三次--有理半无限映射（$a=2.0,\ b=0.6,\ c=0.5$）：
+\begin{equation}
+  \xi = -x \in [-1,1], \qquad q_{\mathrm{map}}(\xi) = b\xi + (1-b)\bigl[\xi^3 + c(1-\xi^2)\bigr], \qquad \eta(x) = a\,\frac{1 + q_{\mathrm{map}}(\xi)}{1 - q_{\mathrm{map}}(\xi)}.
+\end{equation}
+在远场端点 $\delta = 1+x \to 0^+$ 处，$\eta \simeq \frac{2a}{\alpha_1 \delta}$（$\alpha_1 = b+(1-b)(3-2c) = 1.4$）。对于热衰减尺度 $L_T = (\Pran|\Ro||\Minf|)^{-1} = (\Pran|\Ro|\eps)^{-1} \gg 1$ 的慢衰减热尾 $\exp(-\eta/L_T) \sim \exp(-2a/(\alpha_1 L_T \delta))$，过渡层宽度 $\delta \sim L_T^{-1}$ 与端点最小网格间距 $\Delta x_N \simeq \pi^2/(2N^2)$ 之比决定了离散误差严格呈代数收敛 $\order(L_T/N^2)$，要求谱阶数满足 $N \gtrsim 15\sqrt{L_T}$。
+
+\section{行均衡增广鞍结--尖点系统与全局分岔相图}
+
+设离散未知向量 $\bm{u}\in\mathbb{R}^{4n}$（$n=N+1,\ m=4n$）。固定 $\Ro$ 的精确增广鞍结系统与固定 $\Hinf=h_*$ 的双参数鞍结系统分别为：
+\begin{equation}
+  \mathcal{F}_{\mathrm{fold}}(\bm{u},T_w,\bm{v}) = \begin{bmatrix} \bm{R}(\bm{u},T_w;\Ro) \\ \bm{W}_{\mathrm{null}}\bm{J}\bm{v} \\ \bm{v}_{\mathrm{ref}}^{\mathsf{T}}\bm{v}-1 \end{bmatrix} = \bm{0}, \qquad
+  \mathcal{F}_{\mathrm{fold},H}(\bm{u},T_w,\bm{v},\Ro) = \begin{bmatrix} \bm{R}(\bm{u},T_w;\Ro) \\ \bm{W}_{\mathrm{null}}\bm{J}\bm{v} \\ \bm{v}_{\mathrm{ref}}^{\mathsf{T}}\bm{v}-1 \\ u_n - h_* \end{bmatrix} = \bm{0},
+\end{equation}
+其中方向 Hessian $\bm{K}(\bm{u})[\bm{v}] = \partial_{\bm{u}}(\bm{J}\bm{v})$、参数导数 $\partial_{\Ro}\bm{R}$ 与 $\partial_{\Ro}(\bm{J}\bm{v})$ 均由解析公式精确组装，行均衡权 $\bm{W}_{\mathrm{null}}=\mathrm{diag}(\|\bm{J}_{i,:}\|_2^{-1})$ 消除 $\order(N^4)$ 二阶谱导数条件数放大。修复传统模块方位块遗漏的 $+2\Ro\,\mathrm{diag}(\bm{F})$ 后，全部鞍结点奇异值比均达机器精度 $\le 4.44\times 10^{-16}$。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_global_phase_diagrams_boussinesq_vs_lowmach.pdf}
+  \caption{跨闭合层级的全局 $(\Ro, T_w)$ 存在性与分岔相图。（a）Boussinesq 平面：传统模型双鞍结环在余维二尖点 $(-0.993729, 1.054586)$ 湮灭（左下插图）；规范一致模型多解楔形区左端在 $\Ro=-0.714146$ 穿过零壁面密度线 $T_w=2$，右端切触奇异 \texttt{fold--tail} 点 $(-0.470367, 1.661587)$。（b）低马赫变密度气体平面（对数纵轴）：全区间无任何鞍结，$N=240$ 外推极限精确落在普适离心--压差中和边界 $(s/\omega)^2 = (\Omega_D/\Omega_F)^2$ 上。}
+  \label{fig:fig2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_representative_branches_and_cusp_unfolding.pdf}
+  \caption{不同模型随 $\Ro$ 的代表性平衡分支演化。（a）传统模型越过尖点前后的退折叠；（b）规范一致模型在 $\Ro=-1$（无折返）、$[-0.714,-0.470]$（越过热尾线后折返）与 $\Ro>\Rot$（单调趋近）的三段行为；（c）低马赫气体（实线 $\sigma=0$，虚线 $\sigma=1$）归一化温升曲线在全负 $\Ro$ 下严格单调趋向 $1$。}
+  \label{fig:fig3}
+\end{figure}
+
+% ============================================================================
+\chapter{抽吸关断极限的外层慢流形 DAE 与凹凸性翻转定理}
+
+\section{慢外层尺度变换与壁面离心--环境压差中和定律}
+
+考虑 $-1 < \Ro < 0$ 下轴向抽吸关断极限 $\eps \equiv -\Minf \to 0^+$。引入慢坐标 $Y = \eps\eta$、质量加权慢坐标 $\dd\zeta = \theta(Y)^{-\sigma}\dd Y$ 以及分级场展开：
+\begin{equation}
+  M(\eta) = \eps\tilde{h}(\zeta),\qquad F(\eta) = \eps^2 f(\zeta),\qquad G(\eta) = g(\zeta),\qquad T(\eta) = \theta(\zeta).
+\end{equation}
+代入第 2.2 节低马赫方程组并令 $\eps \to 0^+$，黏性与子午平流项整体退至 $\order(\eps^4)$，利用 $\tilde{h}_Y + 2\chi f = 0 \implies 2\chi r f g + \chi\Co f = -\tilde{h}_Y q(g)$，消去所有 $\theta^\sigma$ 因子后得到\textbf{与输运幂指数 $\sigma$ 严格无关的普适外层 DAE}（记 $r \equiv \Ro < 0$）：
+\begin{equation}
+  \chi(\theta)\,q(g)^2 = \omega^2, \qquad g_{\zeta\zeta} + r\,\tilde{h}\,g_\zeta - q(g)\,\tilde{h}_\zeta = 0, \qquad \theta_{\zeta\zeta} + \Pran\,r\,\tilde{h}\,\theta_\zeta = 0,
+  \label{eq:outer_dae}
+\end{equation}
+满足 $g(0)=0$ 及远场条件 $g(\infty)=1,\ \tilde{h}(\infty)=-1$。在入口 $\zeta \to 0^+$（$g=0 \Rightarrow q=s$）处，代数慢流形给出精确物理极限：
+\begin{equation}
+  \begin{aligned}
+    \chi\bigl(T_{w,\mathrm{tail}}\bigr)\,s(\Ro)^2 = \omega(\Ro)^2
+      &\iff \rho_w^* \Omega_D^2 r = \rho_\infty^* \Omega_F^2 r \\
+      &\implies T_{w,\mathrm{tail}}^{\mathrm{LM}}(\Ro) = \left(\frac{s(\Ro)}{\omega(\Ro)}\right)^2 = \left(\frac{\Omega_D}{\Omega_F}\right)^2.
+  \end{aligned}
+  \label{eq:neutralization_law}
+\end{equation}
+
+\section{外层慢流形凹凸性翻转定理}
+
+\begin{derivationbox}[：慢流形曲率比 $\theta_{gg}/\theta_g$ 对 \texttt{fold--tail} 存在性的决定性支配]
+令 $p(g) \equiv g_\zeta > 0$。沿慢流形 $\theta = \theta(g)$ 求导得 $\theta_\zeta = \theta_g p,\ \theta_{\zeta\zeta} = \theta_g p_\zeta + \theta_{gg} p^2$，代入能量方程 $\theta_{\zeta\zeta} + \Pran r\tilde{h}\theta_\zeta = 0$ 消去 $\theta_g \ne 0$：
+\begin{equation}
+  p_\zeta = -\frac{\theta_{gg}(g)}{\theta_g(g)}\,p^2 - \Pran\,r\,\tilde{h}\,p.
+  \label{eq:p_zeta}
+\end{equation}
+\begin{enumerate}
+  \item \textbf{线性化 Boussinesq 状态律（$\chi = 2 - \theta$，$\nabla\cdot\bm{u}=0$）}：$\theta(g) = 2 - \omega^2/q^2$ 为\textbf{凹函数}，曲率比 $\theta_{gg}/\theta_g = -3r/q > 0$。结合不可压方位方程 $p_\zeta + \chi r h p - \chi q h_\zeta = 0$，相空间方程为：
+  \begin{equation}
+    \frac{\dd p}{\dd g} = \frac{3 r p}{q} - \Pran\,r h, \qquad \frac{\dd h}{\dd g} = \frac{3 r p/q + r(\chi - \Pran)h}{\chi q}, \qquad p(1)=0,\ h(1)=-1.
+  \end{equation}
+  凹曲率项 $3rp/q < 0$ 在反向积分（$g: 1\to 0$）中强烈抬升 $h$，导致入口值 $h_0(\Ro) = h(0)$ 在 $\Rot = -0.4703674165$ 越零变正；当 $\Ro < \Rot$ 时 $h_0(\Ro) > 0$ 破坏单调抽吸匹配，迫使分支越过 $T_{\mathrm{tail}}^{\mathrm{Bouss}}$ 后折返成鞍结！
+  \item \textbf{自洽低马赫理想气体（$\chi = 1/\theta$，$\nabla\cdot(\rho\bm{u})=0$，任意 $\sigma$）}：$\theta(g) = q^2/\omega^2$ 翻转为\textbf{凸函数}，曲率比 $\theta_{gg}/\theta_g = +r/q < 0$！代入式~\eqref{eq:outer_dae}--\eqref{eq:p_zeta} 得：
+  \begin{equation}
+    \frac{\dd p}{\dd g} = -\frac{r p}{q} - \Pran\,r\tilde{h}, \qquad \frac{\dd \tilde{h}}{\dd g} = \frac{-r p/q + (1 - \Pran)r\tilde{h}}{q}, \qquad p(1)=0,\ \tilde{h}(1)=-1.
+  \end{equation}
+  对气体 $\Pran = 0.72 < 1$ 及任意 $-1 < r < 0$，只要 $\tilde{h} \le 0$，分子恒满足 $-rp/q > 0$ 且 $(1-\Pran)r\tilde{h} \ge 0$，故在 $(0,1)$ 上严格成立 $\dd\tilde{h}/\dd g > 0$！由 $\tilde{h}(1)=-1$ 向 $g=0$ 积分必有：
+  \begin{equation}
+    h_0^{\mathrm{LM}}(\Ro) \equiv \tilde{h}(0) < -1 < 0 \qquad \forall\,\Ro \in (-1, 0).
+  \end{equation}
+  故理想气体低马赫外层入口流永不变号，彻底消除 \texttt{fold--tail} 分岔带（图~\ref{fig:fig4}）。
+\end{enumerate}
+\end{derivationbox}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_outer_dae_convexity_and_profile_collapse.pdf}
+  \caption{外层慢流形凹凸性翻转定理与空间塌缩验证。（a）$\Ro=-0.50$ 下线性状态律凹慢流形与理想气体凸慢流形对比；（b）四类模型外层入口速度 $h_0(\Ro)$ 曲线，显示一致模型在 $\Rot=-0.4704$ 越零、实验室系离心诊断在 $\Ro_t^{\mathrm{lab}}=-0.6127$ 越零，而低马赫气体恒满足 $h_0 < -1$；（c）$N=320$ 有限 $\eps$ 剖面向外层 DAE 的塌缩及低马赫 $\order(\eps^1)$ 相对 $L^2$ 收敛率插图。}
+  \label{fig:fig4}
+\end{figure}
+
+% ============================================================================
+\chapter{奇异 \texorpdfstring{\texttt{Fold--Tail}}{Fold-Tail} 跨尺度渐近匹配与分级零模}
+
+在规范一致 Boussinesq 模型内部，当 $\mu \equiv \Ro - \Rot \to 0$ 时，近壁 $\eta = \order(1)$ 黏性内层的一阶摄动满足四阶常系数 Ekman 螺旋方程：
+\begin{equation}
+  F_1''''(\eta) + 4\chi_w^2 s^2 F_1(\eta) = 0, \qquad F_1(0) = F_1(\infty) = 0, \qquad -2\int_0^\infty F_1(\eta)\,\dd\eta = H_1(\infty) = h_0(\Ro).
+\end{equation}
+因 $h_0(\Ro) = c_h \mu + \order(\mu^2)$（$c_h = -7.78537$），近壁剪切 $D_1(\Ro) = F_1'(0) = c_D \mu + \order(\mu^2)$（$c_D = +1.71942$）在 $\Rot$ 处一阶线性退化为零，$F, H$ 降至 $\order(\eps^2)$。令一阶退化项 $\eps c_D \mu$ 与临界二阶项 $\eps^2 d_0$ 平衡，导出特异跨尺度参数：
+\begin{equation}
+  \Lambda \equiv \frac{\Ro - \Rot}{\eps} = \order(1), \qquad \frac{D(\eps,\Lambda)}{\eps^2} \sim d_0 + c_D \Lambda \quad (d_0 \approx 0.255,\ c_D = 1.71942).
+\end{equation}
+有限 $\eps$ 鞍结轨迹切向进入该层并趋向 $\Lambda_f(\eps) \approx -0.30$。同时，鞍结右零模在外层满足 $(v_H,v_F,v_G,v_T) = (\order(\eps),\order(\eps^2),\order(1),\order(1))$，在内层满足 $(\order(\eps^2),\order(\eps^2),\order(\eps),\order(\eps))$；剔除 $v_F(0)=0 \ne b_o(0^+)$ 的 $Y=\order(\eps)$ 壁面层后，$v_F/\eps^2$ 在纯外层 $[0.5,10]$ 上的偏差由 $12.03\%$ 骤降至 $1.007\%$（图~\ref{fig:fig5}）。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_crossover_scaling_and_nullmode_structure.pdf}
+  \caption{一致模型奇异 \texttt{fold--tail} 跨尺度标度与分级零模验证。（a）$N=320$ 鞍结链以 $\order(\eps^1)$ 滑入 $\Lambda=\order(1)$ 层（插图 $\Lambda_f\to -0.30$）；（b）无 fold 约束的双参数基本流在固定 $\Lambda$ 下的塌缩；（c）剥离 $Y=\order(\eps)$ 近壁层前后四分量零模的外层相对 $L^2$ 收敛对比。}
+  \label{fig:fig5}
+\end{figure}
+
+% ============================================================================
+\chapter{六通道伴随结构敏感度理论与跨模型全局同伦机理}
+
+\section{左零向量伴随敏感度公式与 \texorpdfstring{$\order(\eps^4)$}{O(eps\^4)} 子午退化}
+
+在简单鞍结点 $(\bm{u}_c, T_{w,c})$ 处提取代数左零向量 $\bm{\psi}$（$\bm{J}^{\mathsf{T}}\bm{\psi} = \bm{0}$）。对 $\bm{R}(\bm{u}_c(\bm{\eta}), T_{w,c}(\bm{\eta}); \Ro, \bm{\eta}) = \bm{0}$ 求导并用 $\bm{\psi}^{\mathsf{T}}$ 左乘消去 $\bm{J}(\partial_{\eta_j}\bm{u}_c)$，得到严格求积权无关的一阶结构敏感度：
+\begin{equation}
+  \frac{\partial T_{w,c}}{\partial \eta_j} = -\frac{\bm{\psi}^{\mathsf{T}} (\partial_{\eta_j}\bm{R})}{\bm{\psi}^{\mathsf{T}} (\partial_{T_w}\bm{R})} \qquad (j = 1,\dots,6).
+  \label{eq:adj_sens}
+\end{equation}
+36 组有限差分重解核验（$\delta = 10^{-4}$）确认最大绝对差仅 $3.856\times 10^{-7}$，并在传统端点精确复现标度恒等式 $\partial_{\eta_{\mathrm{cf}}} T_{w,c} = -(T_{w,c}-1)$ 达 11 位有效数字。数值解剖（图~\ref{fig:fig6}）表明：
+\begin{itemize}
+  \item 在传统 $\Ro=-1$ 第一、第二鞍结处，\textbf{径向科氏项（$+0.08771$）与相对曲率项（$-0.04101$）占漏项净敏感度的 $95.2\%$ 与 $96.7\%$}；
+  \item 在一致模型 \texttt{fold--tail} 带上，当 $\eps = -H_{\infty,c}$ 由 $0.4931$ 降至 $0.0313$ 时，径向子午平流敏感度 $|\partial_{\eta_{\mathrm{adv},r}} T_{w,c}|$ 从 $1.472\times 10^{-3}$ 暴跌五数量级至 $4.186\times 10^{-9}$，精确印证外层慢流形 $\order(\eps^4)$ 压制律！
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig6_six_channel_adjoint_sensitivities.pdf}
+  \caption{六通道伴随敏感度解剖与 $\order(\eps^4)$ 退化。（a）传统 $\Ro=-1$ 两鞍结的通道分解及 36 组有限差分对角线验证插图；（b）一致 \texttt{fold--tail} 带上六通道敏感度随 $\eps=-H_{\infty,c}$ 的幂律演化，证实径向平流通道按 $\propto\eps^4$ 消失。}
+  \label{fig:fig6}
+\end{figure}
+
+\section{全局同伦逃逸律与热尾奇点成核机理}
+
+沿连接传统与一致模型的同伦路径（图~\ref{fig:fig7}）揭示了两类截然不同的拓扑演化：
+\begin{enumerate}
+  \item \textbf{$\Ro=-1$ 鞍结的 $(1-s)^{-1}$ 零密度逃逸}：因 $A_{r,\mathrm{cf}} + s(A_{r,\mathrm{cor}}+A_{r,\mathrm{curv}}) = (1-s) + s(1-G)^2$ 在 $s<1$ 时残留远场向心浮力缺陷 $(1-s)>0$，两鞍结不发生内部尖点碰撞，而是保持 $(1-s)(T_{w,c}(s)-1) \approx \mathrm{const}$，分别在 $s = 0.9407346654$（Fold 1）与 $s = 0.9585802340$（Fold 2）逃逸出正密度域 $T_w \le 2.0$，并在精确标架协变点 $s\uparrow 1$ 发散至 $+\infty$。
+  \item \textbf{$\Ro=-0.60$ 鞍结的热尾成核}：实验室系离心诊断 $(1,1,1,0,0,0)$ 的外层临界点位于 $\Ro_t^{\mathrm{lab}} = -0.61273884$；开启方位科氏与方位平流密度耦合将 $\Rot$ 右移 $+0.1424$ 至 $-0.47036742$。反向追踪 $\Ro=-0.60$ 一致鞍结可见 $H_{\infty,c}\to 0^-,\ T_{w,c}\to T_{\mathrm{tail}}(-0.60)=1.784439$，证实该鞍结直接自零抽吸热尾奇点成核生出。
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig7_global_homotopy_escape_and_nucleation.pdf}
+  \caption{跨模型全局同伦拓扑演化。（a）$\Ro=-1$ 处两鞍结按 $(1-s)^{-1}$ 单调越过零壁面密度边界 $T_w=2.0$（左下插图为重标度不变量 $(1-s)(T_{w,c}-1)$）；（b）$\Ro=-0.60$ 处反向同伦下鞍结收缩汇入 $H_\infty\to 0^-,\ T_w\to T_{\mathrm{tail}}(-0.60)$ 热尾奇点。}
+  \label{fig:fig7}
+\end{figure}
+
+% ============================================================================
+\chapter{非相似径向响应、径向热扩散提升与有限圆盘可实现性}
+
+对包含圆柱坐标完整径向扩散的稳态轴对称非相似方程作对数径向摄动 $\mathrm{e}^{\lambda\ln(r/R_0)}\widehat{\bm{Q}}(\eta)$（$\kappa_0 = (\ell/R_0)^2 = \Rez^{-1}$），导出折返点径向调制正规形：
+\begin{equation}
+  \kappa_0\bigl(\widehat{c}_{rr} A_{\xi\xi} + \widehat{c}_{r,\mathrm{geo}} A_\xi\bigr) + \widehat{c}_r A_\xi + \Delta T_w(\xi) + \widehat{c}_2 A^2 = 0.
+\end{equation}
+跨 $N=240,280,320$ 与多映射实测证明（图~\ref{fig:fig8}a）：当 $\eps \to 0^+$ 时，一阶径向平流横截性因 $F_0=\order(\eps^2)$ 呈 $|\widehat{c}_r| \simeq 0.260\,\eps^{+1}$ 线性消失，而二阶径向热扩散投影因外层厚度 $\eps^{-1}$ 呈 $|\widehat{c}_{rr}| \simeq 4.91\,\eps^{-1}$ 奇异发散！令两者平衡 $\kappa_0\eps^{-1} \sim \eps^{+1}$，唯一选出有限圆盘相互作用准则数：
+\begin{equation}
+  \Pi_R \equiv \eps\,\frac{R_0}{\ell} = \eps\sqrt{\Rez} = \order(1) \quad \Longleftrightarrow \quad \frac{R_0}{\ell} = \order(\eps^{-1}).
+\end{equation}
+当 $\Pi_R \gg 1$ 时一维 BEK 相似性理论定量有效；当 $\Pi_R \lesssim 1$ 时二维热--径向椭圆外层接管并正则化去局域化奇点（图~\ref{fig:fig8}b）。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig8_finite_disk_realizability_and_spectral_scaling.pdf}
+  \caption{径向扩散提升与有限圆盘可实现性相图。（a）$N=320$ 折返点径向算子投影 $|\widehat{c}_r|\propto\eps^{+1}$ 与 $|\widehat{c}_{rr}|\propto\eps^{-1}$ 的反向幂律；（b）$(\sqrt{\Rez}, \eps)$ 平面上的一维相似性核心区（$\Pi_R>5$）、二维热--径向外层过渡带（$\Pi_R\sim 1$）与有理 Chebyshev 谱分辨率底限。}
+  \label{fig:fig8}
+\end{figure}
+
+% ============================================================================
+\chapter{面向 \texorpdfstring{\textit{Physical Review Fluids}}{Physical Review Fluids} 的成稿映射指南}
+
+本专著第 2--7 章的公式体系与图~\ref{fig:fig1}--图~\ref{fig:fig8} 已按 \textit{Physical Review Fluids} / \textit{Journal of Fluid Mechanics} 标准完成一对一排布：
+\begin{itemize}
+  \item \textbf{Sec.~II (Formulation \& Closure Hierarchy)} $\leftrightarrow$ 第 2 章 + \textbf{Figure~1}；
+  \item \textbf{Sec.~III (Spectral Continuation \& Global Phase Diagrams)} $\leftrightarrow$ 第 3 章 + \textbf{Figure~2, Figure~3}；
+  \item \textbf{Sec.~IV (Outer Slow-Manifold DAE \& Convexity-Flip Theorem)} $\leftrightarrow$ 第 4 章 + \textbf{Figure~4}；
+  \item \textbf{Sec.~V (Singular Fold--Tail Crossover \& Graded Null Modes)} $\leftrightarrow$ 第 5 章 + \textbf{Figure~5}；
+  \item \textbf{Sec.~VI (Adjoint Sensitivity Anatomy \& Global Homotopies)} $\leftrightarrow$ 第 6 章 + \textbf{Figure~6, Figure~7}；
+  \item \textbf{Sec.~VII (Finite-Disk Realizability \& Conclusions)} $\leftrightarrow$ 第 7 章 + \textbf{Figure~8}。
+\end{itemize}
+所有矢量图文件（\texttt{figures/fig1\_*.pdf} 至 \texttt{fig8\_*.pdf}）均可直接由 \texttt{revtex4-2} 或 \texttt{jfm.cls} 调用，无需二次重绘。
+
+\end{document}

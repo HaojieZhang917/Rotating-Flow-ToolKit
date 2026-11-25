@@ -1,0 +1,12 @@
+# Fdb version 4
+["xdvipdfmx"] 0 "BEK_Boussinesq_Research_Learning_Manual.xdv" "BEK_Boussinesq_Research_Learning_Manual.pdf" "BEK_Boussinesq_Research_Learning_Manual" 0 -1
+  "BEK_Boussinesq_Research_Learning_Manual.xdv" 0 -1 0 "xelatex"
+  (generated)
+  "BEK_Boussinesq_Research_Learning_Manual.pdf"
+  (rewritten before read)
+["xelatex"] 1795420247.95235 "/home/zhj/Rotating-Flow-ToolKit/Boussinesq_Acceleration_Hierarchy/docs/learning_manual/BEK_Boussinesq_Research_Learning_Manual.tex" "BEK_Boussinesq_Research_Learning_Manual.xdv" "BEK_Boussinesq_Research_Learning_Manual" 1795420248.02017 2
+  (generated)
+  "BEK_Boussinesq_Research_Learning_Manual.aux"
+  "BEK_Boussinesq_Research_Learning_Manual.log"
+  "BEK_Boussinesq_Research_Learning_Manual.xdv"
+  (rewritten before read)

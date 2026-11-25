@@ -1,0 +1,247 @@
+\begin{thebibliography}{42}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\def\au#1{#1} \def\ed#1{#1} \def\yr#1{#1}\def\at#1{#1}\def\jt#1{\textit{#1}}
+  \def\bt#1{#1}\def\bvol#1{\textbf{#1}} \def\vol#1{#1} \def\pg#1{#1}
+  \def\publ#1{#1}\def\arxiv#1{#1}\def\org#1{#1}\def\st#1{\textit{#1}}
+
+\bibitem[Appelquist {\em et~al.\/}(2018)Appelquist, Schlatter, Alfredsson \&
+  Lingwood]{Appelquist2018}
+{\sc \au{Appelquist, E.}, \au{Schlatter, P.}, \au{Alfredsson, P.~H.} \&
+  \au{Lingwood, R.~J.}} \yr{2018}  \at{Transition to turbulence in the
+  rotating-disk boundary-layer flow with stationary vortices}.  \jt{Journal of
+  Fluid Mechanics}  \bvol{836},  \pg{43--71}.
+
+\bibitem[Batchelor(1951)]{Batchelor1951}
+{\sc \au{Batchelor, G.~K.}} \yr{1951}  \at{Note on a class of solutions of the
+  {Navier--Stokes} equations representing steady rotationally-symmetric flow}.
+  \jt{The Quarterly Journal of Mechanics and Applied Mathematics}
+  \bvol{4}~(1),  \pg{29--41}.
+
+\bibitem[Booker \& Bretherton(1967)]{BookerBretherton1967}
+{\sc \au{Booker, J.~R.} \& \au{Bretherton, F.~P.}} \yr{1967}  \at{The critical
+  layer for internal gravity waves in a shear flow}.  \jt{Journal of Fluid
+  Mechanics}  \bvol{27}~(3),  \pg{513--539}.
+
+\bibitem[Borodulin {\em et~al.\/}(2013)Borodulin, Ivanov, Kachanov \&
+  Roschektayev]{Borodulin2013}
+{\sc \au{Borodulin, V.~I.}, \au{Ivanov, A.~V.}, \au{Kachanov, Y.~S.} \&
+  \au{Roschektayev, A.~P.}} \yr{2013}  \at{Receptivity coefficients at
+  excitation of cross-flow waves by free-stream vortices in the presence of
+  surface roughness}.  \jt{Journal of Fluid Mechanics}  \bvol{716},
+  \pg{487--527}.
+
+\bibitem[Bridel-Bertomeu {\em et~al.\/}(2017)Bridel-Bertomeu, Gicquel \&
+  Staffelbach]{BridelBertomeu2017}
+{\sc \au{Bridel-Bertomeu, T.}, \au{Gicquel, L. Y.~M.} \& \au{Staffelbach, G.}}
+  \yr{2017}  \at{Large scale motions of multiple limit-cycle high {Reynolds}
+  number annular and toroidal rotor/stator cavities}.  \jt{Physics of Fluids}
+  \bvol{29}~(6),  \pg{065115}.
+
+\bibitem[Choudhari(1994)]{Choudhari1994}
+{\sc \au{Choudhari, M.}} \yr{1994}  \at{Roughness-induced generation of
+  crossflow vortices in three-dimensional boundary layers}.  \jt{Theoretical
+  and Computational Fluid Dynamics}  \bvol{6}~(1),  \pg{1--30}.
+
+\bibitem[Cochran(1934)]{Cochran1934}
+{\sc \au{Cochran, W.~G.}} \yr{1934}  \at{The flow due to a rotating disc}.
+  \jt{Mathematical Proceedings of the Cambridge Philosophical Society}
+  \bvol{30}~(3),  \pg{365--375}.
+
+\bibitem[Corke \& Knasiak(1998)]{CorkeKnasiak1998}
+{\sc \au{Corke, T.~C.} \& \au{Knasiak, K.~F.}} \yr{1998}  \at{Stationary
+  travelling cross-flow mode interactions on a rotating disk}.  \jt{Journal of
+  Fluid Mechanics}  \bvol{355},  \pg{285--315}.
+
+\bibitem[Crouch(1992)]{Crouch1992}
+{\sc \au{Crouch, J.~D.}} \yr{1992}  \at{Localized receptivity of boundary
+  layers}.  \jt{Physics of Fluids A: Fluid Dynamics}  \bvol{4}~(7),
+  \pg{1408--1414}.
+
+\bibitem[Daily \& Nece(1960)]{DailyNece1960}
+{\sc \au{Daily, J.~W.} \& \au{Nece, R.~E.}} \yr{1960}  \at{Chamber dimension
+  effects on induced flow and frictional resistance of enclosed rotating
+  disks}.  \jt{Journal of Basic Engineering}  \bvol{82}~(1),  \pg{217--230}.
+
+\bibitem[Du {\em et~al.\/}(2025)Du, Xie, Xie, Wang, Xu \& Zhu]{Du2025}
+{\sc \au{Du, Qiang}, \au{Xie, Yaguang}, \au{Xie, Lei}, \au{Wang, Ruonan},
+  \au{Xu, Qingzong} \& \au{Zhu, Junqiang}} \yr{2025}  \at{Instability
+  characteristics induced by roughness elements in the rotating-disk boundary
+  layer of a rotor-stator cavity}.  \jt{Physical Review Fluids}  \bvol{10}~(1),
+   \pg{013901}.
+
+\bibitem[Goldstein(1985)]{Goldstein1985}
+{\sc \au{Goldstein, M.~E.}} \yr{1985}  \at{Scattering of acoustic waves into
+  {Tollmien--Schlichting} waves by small streamwise variations in surface
+  geometry}.  \jt{Journal of Fluid Mechanics}  \bvol{154},  \pg{509--529}.
+
+\bibitem[Greenspan(1968)]{Greenspan1968}
+{\sc \au{Greenspan, H.~P.}} \yr{1968} {\em The Theory of Rotating Fluids\/}.
+  \publ{Cambridge University Press}.
+
+\bibitem[Gregory {\em et~al.\/}(1955)Gregory, Stuart \& Walker]{Gregory1955}
+{\sc \au{Gregory, N.}, \au{Stuart, J.~T.} \& \au{Walker, W.~S.}} \yr{1955}
+  \at{On the stability of three-dimensional boundary layers with application to
+  the flow due to a rotating disk}.  \jt{Philosophical Transactions of the
+  Royal Society of London. Series A, Mathematical and Physical Sciences}
+  \bvol{248}~(943),  \pg{155--199}.
+
+\bibitem[Grimshaw(1975)]{Grimshaw1975}
+{\sc \au{Grimshaw, R.}} \yr{1975}  \at{Internal gravity waves: critical layer
+  absorption in a rotating fluid}.  \jt{Journal of Fluid Mechanics}
+  \bvol{70}~(2),  \pg{287--304}.
+
+\bibitem[Guo \& Kloker(2026)]{GuoKloker2026}
+{\sc \au{Guo, Zhengfei} \& \au{Kloker, Markus~J.}} \yr{2026}  \at{Swept-wing
+  boundary-layer receptivity to free-stream vortical disturbances}.
+  \jt{Journal of Fluid Mechanics}  \bvol{1041},  \pg{A27}.
+
+\bibitem[Imayama {\em et~al.\/}(2014)Imayama, Alfredsson \&
+  Lingwood]{Imayama2014}
+{\sc \au{Imayama, S.}, \au{Alfredsson, P.~H.} \& \au{Lingwood, R.~J.}}
+  \yr{2014}  \at{On the laminar--turbulent transition of the rotating-disk
+  flow: the role of absolute instability}.  \jt{Journal of Fluid Mechanics}
+  \bvol{745},  \pg{132--163}.
+
+\bibitem[Itoh {\em et~al.\/}(1992)Itoh, Yamada, Imao \& Gonda]{Itoh1992}
+{\sc \au{Itoh, M.}, \au{Yamada, Y.}, \au{Imao, S.} \& \au{Gonda, M.}} \yr{1992}
+   \at{Experiments on turbulent flow due to an enclosed rotating disk}.
+  \jt{Experimental Thermal and Fluid Science}  \bvol{5}~(3),  \pg{359--368}.
+
+\bibitem[Kurz \& Kloker(2014)]{KurzKloker2014}
+{\sc \au{Kurz, H. B.~E.} \& \au{Kloker, M.~J.}} \yr{2014}  \at{Receptivity of a
+  swept-wing boundary layer to micron-sized discrete roughness elements}.
+  \jt{Journal of Fluid Mechanics}  \bvol{755},  \pg{62--82}.
+
+\bibitem[Launder {\em et~al.\/}(2010)Launder, Poncet \& Serre]{Launder2010}
+{\sc \au{Launder, B.~E.}, \au{Poncet, S.} \& \au{Serre, E.}} \yr{2010}
+  \at{Laminar, transitional, and turbulent flows in rotor-stator cavities}.
+  \jt{Annual Review of Fluid Mechanics}  \bvol{42},  \pg{229--248}.
+
+\bibitem[Li {\em et~al.\/}(2025)Li, Zhu, Xie, Xie, Wang, Du \&
+  Zhu]{Li2025EJMBF}
+{\sc \au{Li, Siyi}, \au{Zhu, Zihao}, \au{Xie, Lei}, \au{Xie, Yaguang},
+  \au{Wang, Ruonan}, \au{Du, Qiang} \& \au{Zhu, Junqiang}} \yr{2025}
+  \at{Direct numerical simulation and linear stability analysis of circular
+  waves in the stator boundary layer of rotor--stator cavity}.  \jt{European
+  Journal of Mechanics - B/Fluids}  \bvol{117},  \pg{204440}.
+
+\bibitem[Li {\em et~al.\/}(2026)Li, Zhu, Xie, Xie, Wang, Du \& Zhu]{Li2026PRF}
+{\sc \au{Li, Siyi}, \au{Zhu, Zihao}, \au{Xie, Lei}, \au{Xie, Yaguang},
+  \au{Wang, Ruonan}, \au{Du, Qiang} \& \au{Zhu, Junqiang}} \yr{2026}
+  \at{Transient flow dynamics following impulsive rotor speed acceleration in
+  laminar and turbulent rotor-stator cavities}.  \jt{Physical Review Fluids}
+  \bvol{11}~(4),  \pg{043902}.
+
+\bibitem[Lingwood(1995)]{Lingwood1995}
+{\sc \au{Lingwood, R.~J.}} \yr{1995}  \at{Absolute instability of the boundary
+  layer on a rotating disk}.  \jt{Journal of Fluid Mechanics}  \bvol{299},
+  \pg{17--33}.
+
+\bibitem[Lingwood(1997)]{Lingwood1997}
+{\sc \au{Lingwood, R.~J.}} \yr{1997}  \at{Absolute instability of the {Ekman}
+  layer and related rotating flows}.  \jt{Journal of Fluid Mechanics}
+  \bvol{331},  \pg{405--428}.
+
+\bibitem[Lygren \& Andersson(2001)]{LygrenAndersson2001}
+{\sc \au{Lygren, M.} \& \au{Andersson, H.~I.}} \yr{2001}  \at{Turbulent flow
+  between a rotating and a stationary disk}.  \jt{Journal of Fluid Mechanics}
+  \bvol{426},  \pg{297--326}.
+
+\bibitem[Malik(1986)]{Malik1986}
+{\sc \au{Malik, M.~R.}} \yr{1986}  \at{The neutral curve for stationary
+  disturbances in rotating-disk flow}.  \jt{Journal of Fluid Mechanics}
+  \bvol{164},  \pg{275--287}.
+
+\bibitem[Nosan {\em et~al.\/}(2021)Nosan, Burmann, Davidson \& Noir]{Nosan2021}
+{\sc \au{Nosan, {\v Z}iga}, \au{Burmann, Fabian}, \au{Davidson, P.~A.} \&
+  \au{Noir, J{\'e}r{\^o}me}} \yr{2021}  \at{Evanescent inertial waves}.
+  \jt{Journal of Fluid Mechanics}  \bvol{918},  \pg{R2}.
+
+\bibitem[Randriamampianina \& Poncet(2006)]{Randriamampianina2006}
+{\sc \au{Randriamampianina, A.} \& \au{Poncet, S.}} \yr{2006}  \at{Turbulence
+  characteristics of the {B\"odewadt} layer in a large enclosed rotor-stator
+  system}.  \jt{Physics of Fluids}  \bvol{18}~(5),  \pg{055104}.
+
+\bibitem[Ruban(1984)]{Ruban1984}
+{\sc \au{Ruban, A.~I.}} \yr{1984}  \at{On the generation of
+  {Tollmien--Schlichting} waves by sound}.  \jt{Fluid Dynamics}  \bvol{19}~(5),
+   \pg{709--716}.
+
+\bibitem[Saric {\em et~al.\/}(2003)Saric, Reed \& White]{Saric2003}
+{\sc \au{Saric, W.~S.}, \au{Reed, H.~L.} \& \au{White, E.~B.}} \yr{2003}
+  \at{Stability and transition of three-dimensional boundary layers}.
+  \jt{Annual Review of Fluid Mechanics}  \bvol{35},  \pg{413--440}.
+
+\bibitem[Schouveiler {\em et~al.\/}(2001)Schouveiler, Le~Gal \&
+  Chauve]{Schouveiler2001}
+{\sc \au{Schouveiler, L.}, \au{Le~Gal, P.} \& \au{Chauve, M.~P.}} \yr{2001}
+  \at{Instabilities of the flow between a rotating and a stationary disk}.
+  \jt{Journal of Fluid Mechanics}  \bvol{443},  \pg{329--350}.
+
+\bibitem[Schrader {\em et~al.\/}(2009)Schrader, Brandt \&
+  Henningson]{Schrader2009}
+{\sc \au{Schrader, Lars-Uve}, \au{Brandt, Luca} \& \au{Henningson, Dan~S.}}
+  \yr{2009}  \at{Receptivity mechanisms in three-dimensional boundary-layer
+  flows}.  \jt{Journal of Fluid Mechanics}  \bvol{618},  \pg{209--241}.
+
+\bibitem[Serre {\em et~al.\/}(2004)Serre, Tuliska-Sznitko \&
+  Bontoux]{Serre2004}
+{\sc \au{Serre, E.}, \au{Tuliska-Sznitko, E.} \& \au{Bontoux, P.}} \yr{2004}
+  \at{Coupled numerical and theoretical study of the flow transition between a
+  rotating and a stationary disk}.  \jt{Physics of Fluids}  \bvol{16}~(3),
+  \pg{688--706}.
+
+\bibitem[Stewartson(1953)]{Stewartson1953}
+{\sc \au{Stewartson, K.}} \yr{1953}  \at{On the flow between two rotating
+  coaxial disks}.  \jt{Mathematical Proceedings of the Cambridge Philosophical
+  Society}  \bvol{49}~(2),  \pg{333--341}.
+
+\bibitem[Thomas(2024)]{Thomas2024}
+{\sc \au{Thomas, Christian}} \yr{2024}  \at{Receptivity of the rotating disk
+  boundary layer to traveling disturbances}.  \jt{Physics of Fluids}
+  \bvol{36}~(1),  \pg{014117}.
+
+\bibitem[Thomas \& Davies(2021)]{ThomasDavies2021}
+{\sc \au{Thomas, Christian} \& \au{Davies, Christopher}} \yr{2021}  \at{An
+  adjoint approach for computing the receptivity of the rotating disc boundary
+  layer to surface roughness}.  \jt{Journal of Fluid Mechanics}  \bvol{926},
+  \pg{A16}.
+
+\bibitem[Viaud {\em et~al.\/}(2011)Viaud, Serre \& Chomaz]{Viaud2011}
+{\sc \au{Viaud, B.}, \au{Serre, E.} \& \au{Chomaz, J.-M.}} \yr{2011}
+  \at{Transition to turbulence through steep global-modes cascade in an open
+  rotating cavity}.  \jt{Journal of Fluid Mechanics}  \bvol{688},
+  \pg{493--506}.
+
+\bibitem[Viazzo {\em et~al.\/}(2012)Viazzo, Poncet, Serre, Randriamampianina \&
+  Bontoux]{Viazzo2012}
+{\sc \au{Viazzo, S.}, \au{Poncet, S.}, \au{Serre, E.}, \au{Randriamampianina,
+  A.} \& \au{Bontoux, P.}} \yr{2012}  \at{High-order large eddy simulations of
+  confined rotor--stator flows}.  \jt{Flow, Turbulence and Combustion}
+  \bvol{88}~(1--2),  \pg{63--75}.
+
+\bibitem[Wilkinson \& Malik(1985)]{WilkinsonMalik1985}
+{\sc \au{Wilkinson, S.~P.} \& \au{Malik, M.~R.}} \yr{1985}  \at{Stability
+  experiments in the flow over a rotating disk}.  \jt{AIAA Journal}
+  \bvol{23}~(4),  \pg{588--595}.
+
+\bibitem[Wu(2001)]{Wu2001}
+{\sc \au{Wu, Xuesong}} \yr{2001}  \at{Receptivity of boundary layers with
+  distributed roughness to vortical and acoustic disturbances: a second-order
+  asymptotic theory and comparison with experiments}.  \jt{Journal of Fluid
+  Mechanics}  \bvol{431},  \pg{91--133}.
+
+\bibitem[Xie {\em et~al.\/}(2025)Xie, Zhu, Xie, Wang, Li, Zhang, Du \&
+  Zhu]{Xie2025}
+{\sc \au{Xie, Yaguang}, \au{Zhu, Zihao}, \au{Xie, Lei}, \au{Wang, Ruonan},
+  \au{Li, Siyi}, \au{Zhang, Guangzu}, \au{Du, Qiang} \& \au{Zhu, Junqiang}}
+  \yr{2025}  \at{Local and global instability of the rotating-disk boundary
+  layer of a rotor--stator cavity}.  \jt{Journal of Fluid Mechanics}
+  \bvol{1021},  \pg{A35}.
+
+\bibitem[Zhang \& Liu(2026)]{ZhangLiu2026}
+{\sc \au{Zhang, Haojie} \& \au{Liu, Jianxin}} \yr{2026}  \at{Effects of surface
+  mass flux on the stability and receptivity of the rotor boundary layer in a
+  rotor--stator system}.  \jt{Physics of Fluids}  \bvol{38}~(10),  \pg{104105}.
+
+\end{thebibliography}

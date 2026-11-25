@@ -37,13 +37,37 @@ function approach_tw(ro,targets)
     solution
 end
 
+const OUTPUT_ROOT = option("--outdir=", joinpath(@__DIR__, "..", "results",
+    "corrected_energy_fold_tail_continuation"))
+
 function initial_fold()
-    targets = [1.10,1.20,1.30,1.40,1.50,1.60,1.65,1.68,1.70,
-               1.71,1.715,1.72,1.721,1.7215,1.72165]
-    seed = approach_tw(-0.5,targets)
-    seed = solve_consistent_fixed_h(-0.297584,seed;
-                                     tolerance=TOLERANCE)
-    solve_consistent_fold(seed;tolerance=TOLERANCE)
+    solution = approach_tw(-0.5, Float64[])
+    target = -0.10
+    nominal_step = 0.01
+    minimum_step = 1e-5
+    while solution.Hinf < target - 1e-12
+        local_step = min(nominal_step, target - solution.Hinf)
+        accepted = false
+        while local_step >= minimum_step
+            hnext = min(target, solution.Hinf + local_step)
+            try
+                solution = solve_consistent_fixed_h(hnext, solution; tolerance=TOLERANCE)
+                accepted = true
+                nominal_step = min(0.02, 1.25local_step)
+                break
+            catch
+                local_step *= 0.5
+            end
+        end
+        accepted || error("fixed-H seed path failed before Hinf=$target")
+    end
+    candidates = [solution]
+    for h in -0.098:0.002:-0.070
+        solution = solve_consistent_fixed_h(h, solution; tolerance=TOLERANCE)
+        push!(candidates, solution)
+    end
+    seed = candidates[argmax(getfield.(candidates, :Tw))]
+    solve_consistent_fold(seed; tolerance=TOLERANCE)
 end
 
 function fold_diagnostics(fold)
@@ -278,8 +302,8 @@ function make_plot(output,left,right,tail)
 end
 
 function main()
-    output = joinpath(@__DIR__,"..","results",
-        "consistent_fold_tail_continuation","$(TAG)_N$(DEGREE)")
+    root = isabspath(OUTPUT_ROOT) ? OUTPUT_ROOT : abspath(OUTPUT_ROOT)
+    output = joinpath(root, "$(TAG)_N$(DEGREE)")
     mkpath(output)
     println("Correcting Ro=-0.5 seed fold ...")
     center = initial_fold()

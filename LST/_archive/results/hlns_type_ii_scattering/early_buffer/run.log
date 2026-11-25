@@ -1,0 +1,14 @@
+Type-II scattering: n_f=-10, n_h=3, n_t=-7, omega_rot/Omega=8.0, N=52, dr=1.00, outlet=550
+  n=-10, ω_rot=8: 111459 unknowns, LU 16.84 s
+  incident residual 7.932e-14
+  kappa*delta=0.440, forcing carrier=-0.300, rotor incident shear slope=-0.15968
+  n=3, ω_rot=0: 111459 unknowns, LU 16.10 s
+  roughness residual 1.345e-12
+  Type-II target only: additional downstream damping begins at r/δ=195
+  n=-7, ω_rot=8: 111459 unknowns, LU 16.07 s
+  scattered relative residuals full / near / wall: 4.454e-14 / 5.516e-14 / 2.846e-11
+  Type-II LST spatial α over probe: +0.164080-0.010663i
+  Near-source projection spatial α: +0.162779-0.008968i
+  Near-source rotor-profile fit spatial α: +0.162799-0.009104i
+  Near-source rotor fit mismatch range in probe: 0.0114 to 0.0153
+Wrote Type-II fields and profiles to /home/zhj/Rotating-Flow-ToolKit/LST/results/hlns_type_ii_scattering/early_buffer

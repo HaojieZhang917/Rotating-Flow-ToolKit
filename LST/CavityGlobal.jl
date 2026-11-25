@@ -28,6 +28,10 @@ using LinearAlgebra, SparseArrays
 using ..CavityLST: cheb01, bary_interp, interior_diff, CavityBase
 
 export zgrid, rops, global_operator, local_symbol_operator, local_pencil, gindex
+export sponge_profile, hlns_rhs, velocity_field
+export HLNS_OUTLET
+
+const HLNS_OUTLET = 550.0  # r/δ, default for production runs
 
 # ---------------------------------------------------------------- zeta direction
 """Chebyshev grid on [0, Z] and base-flow samples (delta units). Returns a NamedTuple."""
@@ -78,12 +82,74 @@ function rops(r0, dr, Nr)
     return (r=collect(r), rh=collect(rh), dr=dr, Nr=Nr, Nh=Nh, D1=D1, D2=D2, Gph=Gph, Iph=Iph, Dhp=Dhp, Iip=Iip)
 end
 
+"""Uniform radial grid ending at `outer`, with both walls on grid points."""
+function rops(r0, dr; outer=HLNS_OUTLET)
+    intervals = round(Int, (outer-r0)/dr)
+    isapprox(r0 + intervals*dr, outer; rtol=0, atol=4eps(float(outer))) ||
+        throw(ArgumentError("radial step $dr does not place the outlet at $outer from $r0"))
+    return rops(r0, dr, intervals + 1)
+end
+
 """Index helpers: unknown vector [u; v; w; p], u/v/w on (i = 1..Nr, j = 1..nz), p on (k = 1..Nh, j = 2..nz-1)."""
 function gindex(R, Zg)
     nz = Zg.n; Nv = R.Nr*nz; Np = R.Nh*(nz - 2)
     vel(c, i, j) = (c - 1)*Nv + (i - 1)*nz + j
     pre(k, j) = 3Nv + (k - 1)*(nz - 2) + (j - 1)
     return (Nv=Nv, Np=Np, Ntot=3Nv + Np, vel=vel, pre=pre)
+end
+
+"""Quadratic damping ramps at the radial ends, in units of the rotor angular velocity."""
+function sponge_profile(R; inner_width=0.0, outer_width=0.0, inner_strength=0.0, outer_strength=0.0)
+    all(x -> isfinite(x) && x >= 0, (inner_width, outer_width, inner_strength, outer_strength)) ||
+        throw(ArgumentError("sponge widths and strengths must be finite and nonnegative"))
+    inner_width + outer_width <= R.r[end] - R.r[1] || throw(ArgumentError("sponge layers overlap"))
+    sigma = zeros(R.Nr)
+    if inner_width > 0
+        sigma .+= inner_strength .* max.(1 .- (R.r .- R.r[1]) ./ inner_width, 0).^2
+    end
+    if outer_width > 0
+        sigma .+= outer_strength .* max.(1 .- (R.r[end] .- R.r) ./ outer_width, 0).^2
+    end
+    return sigma
+end
+
+"""
+Right-hand side for `global_operator`. `body(r, ζ)` returns three momentum forces. Optional
+boundary callbacks prescribe three velocity components: `rotor(r)`, `stator(r)`, `inner(ζ)`,
+and `outer(ζ)`. The disk callbacks prescribe the corners. Omitted callbacks give zero data.
+Continuity rows are homogeneous. Length, velocity and force units are δ, Ωδ and Ω²δ.
+"""
+function hlns_rhs(Zg, R; body=nothing, rotor=nothing, stator=nothing, inner=nothing, outer=nothing)
+    ix = gindex(R, Zg)
+    rhs = zeros(ComplexF64, ix.Ntot)
+    for i in 1:R.Nr, j in 1:Zg.n
+        r, ζ = R.r[i], Zg.ζ[j]
+        values = if j == 1
+            rotor === nothing ? nothing : rotor(r)
+        elseif j == Zg.n
+            stator === nothing ? nothing : stator(r)
+        elseif i == 1
+            inner === nothing ? nothing : inner(ζ)
+        elseif i == R.Nr
+            outer === nothing ? nothing : outer(ζ)
+        else
+            body === nothing ? nothing : body(r, ζ)
+        end
+        values === nothing && continue
+        for c in 1:3
+            rhs[ix.vel(c, i, j)] = values[c]
+        end
+    end
+    return rhs
+end
+
+"""Views of the complex velocity amplitudes, with axial rows and radial columns."""
+function velocity_field(q, Zg, R)
+    Nv = R.Nr * Zg.n
+    u = reshape(view(q, 1:Nv), Zg.n, R.Nr)
+    v = reshape(view(q, Nv+1:2Nv), Zg.n, R.Nr)
+    w = reshape(view(q, 2Nv+1:3Nv), Zg.n, R.Nr)
+    return (; u, v, w)
 end
 
 # ---------------------------------------------------------------- 2-D operator

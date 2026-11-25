@@ -1,0 +1,65 @@
+% !TeX program = pdflatex
+% Official 2025 Cambridge University Press JFM manuscript master file.
+% Uses unmodified JFM-FLM_Au.cls, lineno-FLM.sty, and jfm.bst.
+% Note: JFM-FLM_Au.cls loads graphicx, hyperref, booktabs, amssymb,
+% newtxtext, newtxmath (which loads amsmath), lineno-FLM, and natbib internally.
+% Do not load geometry or re-load natbib/hyperref with conflicting options.
+
+\documentclass[lineno]{JFM-FLM_Au}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+% Running headers (replace \lefttitle with short author list)
+\lefttitle{A. Author and B. Coauthor}
+\righttitle{Journal of Fluid Mechanics}
+
+\title{Cross-gap filtering and roughness-mediated stator-to-rotor receptivity in a rotor--stator cavity}
+
+% Replace with actual author names, affiliations, and corresponding author details
+\author{First Author\aff{1} \and Second Author\aff{1}}
+
+\affiliation{\aff{1}Department, Institution, City, Country}
+
+\corresau{First Author, \email{author@institution.edu}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% Single-paragraph abstract (<= 250 words); must not spill onto page 2.
+Placeholder abstract for the manuscript on cross-gap filtering and
+roughness-mediated stator-to-rotor receptivity in a Batchelor rotor--stator
+cavity.
+\end{abstract}
+
+\begin{keywords}
+% Per JFM instructions, keywords are selected during online submission and
+% added during typesetting; keep this environment so JFM-FLM_Au draws the rule.
+\end{keywords}
+
+\input{introduction}
+
+% Planned manuscript sections:
+% \input{formulation}
+% \input{core_filtering}
+% \input{global_competition}
+% \input{physical_roughness}
+% \input{discussion_conclusions}
+
+% \begin{bmhead}[Acknowledgements.]
+% Acknowledgements text here.
+% \end{bmhead}
+
+% \begin{bmhead}[Funding.]
+% Funding statement here.
+% \end{bmhead}
+
+% \begin{bmhead}[Declaration of interests.]
+% The authors report no conflict of interest.
+% \end{bmhead}
+
+\bibliographystyle{jfm}
+\bibliography{references}
+
+\end{document}

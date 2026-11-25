@@ -1,0 +1,147 @@
+% !TeX root = main.tex
+% Standalone introduction section for inclusion in the JFM LaTeX template.
+% The bibliography keys used here are defined in references.bib.
+
+\section{Introduction}\label{sec:introduction}
+
+High-Reynolds-number flow between a rotating disc and a parallel stationary
+casing arises throughout turbomachinery internal-air systems and enclosed
+rotating machinery.  Away from the cylindrical shroud and inner hub, its basic
+state at sufficiently large gap Reynolds number descends from the similarity
+structure of \citet{Batchelor1951}---in contrast to the unshrouded zero-swirl
+core branch of \citet{Stewartson1953}---and corresponds to the separated
+boundary-layer regimes classified by \citet{DailyNece1960}.  In this Batchelor
+configuration, a thin centrifugally driven Ekman-type boundary layer of
+characteristic thickness $\delta = \sqrt{\nu/\Omega}$ forms on the rotor (angular
+velocity $\Omega$, kinematic viscosity $\nu$) and a centripetal B\"odewadt layer
+forms on the stator, separated by an inviscidly rotating core of angular
+velocity $\Omega_c = K\Omega$ with weak axial drift toward the rotor.  Because
+the decelerating inward B\"odewadt layer loses stability at much lower local
+Reynolds numbers than the accelerating outward rotor layer
+\citep{Lingwood1997,Schouveiler2001,Serre2004}, hot-wire measurements
+\citep{Itoh1992}, direct numerical simulations (DNS)
+\citep{Randriamampianina2006} and wall-resolved large-eddy simulations (LES)
+\citep{Viazzo2012,BridelBertomeu2017} consistently document a wide operating
+window in which the stator boundary layer is already transitional or fully
+turbulent while the rotor boundary layer remains laminar; see \citet{Launder2010}
+for a comprehensive review and \citet{LygrenAndersson2001} for higher Reynolds
+numbers at which both layers become turbulent.  Within this asymmetric regime,
+unsteady fluctuations generated on the stator provide a persistent internal
+disturbance environment for the laminar rotor layer.
+
+Like the single-disc von K\'arm\'an layer \citep{Cochran1934}, the rotor
+boundary layer supports inviscid inflectional cross-flow instabilities (Type~I;
+\citealp{Gregory1955}) alongside viscous streamline-curvature and Coriolis
+modes (Type~II; \citealp{Malik1986}).  Although local absolute instability
+eventually sets in at sufficiently large radius on both free discs
+\citep{Lingwood1995,Imayama2014} and cavity rotors
+\citep{Lingwood1997,Viaud2011,Xie2025}---supporting steep global-mode cascades
+or rapid breakdown \citep{Appelquist2018}---the rotor boundary layer behaves as
+a spatial amplifier of convective instabilities over a broad upstream radial
+range ($r/\delta \approx 285\text{--}500$).  Transition across this amplifier
+region is governed by receptivity.  Surface roughness fixed to the rotor is
+strictly steady in the rotor frame ($\omega_R = 0$) and can therefore linearly
+excite only stationary cross-flow vortices.  Yet experiments on patterned rough
+discs \citep{CorkeKnasiak1998} and recent simulations of enclosed rotor--stator
+cavities with discrete rotor roughness elements \citep{Du2025} observe energetic
+travelling waves ($\omega_R \neq 0$) emerging alongside or downstream of
+stationary vortices prior to turbulent breakdown.  Since non-zero rotor-frame
+frequencies must be supplied externally, stator-side unsteadiness is a primary
+candidate in an enclosed cavity, operating alongside possible hub or peripheral
+feedback routes revealed by recent cavity DNS of stator circular waves and
+transient spin-up \citep{Li2025EJMBF,Li2026PRF}.  How stator disturbances
+traverse the rotating core to reach the rotor, and how rotor surface roughness
+reshapes that excitation pathway, remain open questions.
+
+Unlike free-stream turbulence impinging directly onto an external boundary
+layer, perturbations leaving the stator must cross a finite fluid core in
+near-solid-body rotation before reaching the rotor boundary-layer edge.  Small
+disturbances in a rotating core obey Poincar\'e-type wave dynamics partitioned
+at twice the core rotation rate $2\Omega_c$ \citep{Greenspan1968}: components
+whose intrinsic Doppler-shifted frequency satisfies $|\sigma| < 2\Omega_c$
+propagate axially as oscillatory inertial waves, whereas higher-frequency
+components ($|\sigma| > 2\Omega_c$) become evanescent inertial waves that decay
+exponentially along the rotation axis \citep{Nosan2021}, with horizontal
+wavenumber $k_h$ controlling the spatial attenuation rate at high frequency.
+Near the inertial-band threshold or within the B\"odewadt velocity overshoot,
+weak axial throughflow, viscosity and shear critical layers where the local
+intrinsic frequency vanishes can further absorb wave action
+\citep{BookerBretherton1967,Grimshaw1975}.  The rotating core thus acts as a
+selective frequency--wavenumber low-pass filter: short-wavelength stator
+fluctuations matching the azimuthal and radial wavenumbers of a target rotor
+Type~I travelling wave undergo severe exponential truncation across the gap,
+whereas low-order, long-wavelength or near-inertial stator disturbances
+penetrate to the rotor edge far more readily.
+
+Long-wavelength disturbances arriving at the rotor boundary-layer edge cannot
+directly excite short-wavelength Type~I waves unless a local inhomogeneity
+bridges the horizontal wavenumber mismatch.  In aerodynamic boundary layers,
+asymptotic triple-deck and finite-Reynolds-number perturbation theories
+established how small wall roughness scatters long-wavelength acoustic or
+vortical disturbances into Tollmien--Schlichting and cross-flow waves
+\citep{Ruban1984,Goldstein1985,Crouch1992,Choudhari1994,Wu2001}.  Swept-wing
+DNS, adjoint analyses and controlled wind-tunnel experiments subsequently
+confirmed that bilinear interaction between unsteady free-stream vortices and
+micron-sized surface roughness efficiently generates travelling cross-flow modes
+\citep{Saric2003,Schrader2009,Borodulin2013,KurzKloker2014}, with recent
+simulations showing that inviscid distortion upstream of the boundary layer
+strongly modulates the arriving disturbance field and downstream receptivity
+\citep{GuoKloker2026}.  On rotating discs, by contrast, receptivity theory has
+predominantly addressed first-order mechanisms: stationary vortices excited by
+wall roughness \citep{WilkinsonMalik1985,ThomasDavies2021}, single-disc
+travelling waves forced directly by unsteady wall motion or body forces
+\citep{Thomas2024}, and local rotor-wall mass-flux or momentum forcing in a
+rotor--stator system \citep{ZhangLiu2026}.  None of these first-order frameworks
+captures the two-stage cavity process in which core low-pass filtering
+suppresses direct short-wave transmission while promoting bilinear scattering of
+core-penetrating long waves by stationary rotor roughness.
+
+Here we formulate and quantify the competition between direct cross-gap
+excitation and roughness-mediated scattering in a Batchelor rotor--stator
+cavity by combining local spatial stability and bi-orthogonal adjoint residue
+theory with two-dimensional, non-parallel harmonically linearised
+Navier--Stokes (HLNS) computations.  Smooth-cavity HLNS solutions and windowed
+radial wavenumber spectra first demonstrate that direct stator forcing of a
+representative rotor Type~I travelling wave ($n_{\mathrm{out}} = 16$,
+$\omega_R/\Omega = 8$) decays by a factor of $443$ as the gap Reynolds number
+increases from $Re_h = (H/\delta)^2 = 1000$ to $2000$, whereas long-wavelength
+evanescent and inertial-band disturbances agree closely with local spectral
+transfer predictions once radial non-parallel pole drift and wavepacket group
+delay are accounted for.  Global second-order $O(\varepsilon h)$ scattering
+calculations---evaluated on wake-free downstream modal plateaus and
+cross-checked between spatial adjoint projection and velocity-profile
+fitting---then uncover two distinct rotor-side scattering regimes separated by a
+local Briggs--Bers causal audit.  When the roughness harmonic excites a
+subcritical decaying stationary cross-flow wake ($n_f = -8$, $n_h = 24$),
+scattering is dominated by volumetric cross-advection inside the rotor boundary
+layer ($18\text{--}20$ times stronger than the Taylor-expanded wall-displacement
+contribution), arrival-normalised receptivity decouples across the two gap
+widths, and the critical harmonic roughness height $h^*/\delta$ at which
+scattering overtakes direct transmission falls by a factor of $198$ between
+$Re_h = 1000$ and $2000$.  When the roughness harmonic instead crosses into the
+linearly unstable stationary cross-flow band ($n_f = -10$, $n_h = 26$) and
+interacts with a growing core-incident mode, spatially extended triadic
+advection amplifies the scattered Type~I wave by a further order of magnitude.
+Rescaling to equal stator-edge disturbance velocities, validating unmodulated
+Gaussian bumps ($c/\delta = 1.5, 3.0, 6.0$) against an extended-incident-wave
+overlap model, and bounding stator forcing-polarisation sensitivity ($e_r$
+versus $e_\theta$) finally map these mechanisms onto physical micron-scale
+roughness tolerances and stator spectral balance $\mathcal{R}_s$.  Across
+realistic long-wave-rich stator spectra, precision-machined rotors
+($5\,\mu\mathrm{m}$) and wider cavities ($Re_h = 2000$) lie squarely in the
+roughness-scattering regime, leaving direct cross-gap transmission competitive
+only on mirror-polished ($0.1\,\mu\mathrm{m}$) rotors in narrow cavities without
+periodic roughness arrays.
+
+The remainder of the paper is organised as follows.  In \S\,2 we present the
+laminar and turbulent-stator base flows, the local spatial and adjoint
+receptivity formulation, the two-dimensional global HLNS operator and the
+second-order bilinear scattering decomposition.  Cross-gap wave filtering by the
+rotating core across evanescent and inertial bands is examined in \S\,3.  In
+\S\,4 we quantify the global competition between direct transmission and
+roughness scattering, contrasting subcritical roughness wakes with resonant
+triadic amplification.  Section~5 translates the harmonic thresholds into
+physical three-dimensional roughness geometries and constructs the
+stator-spectrum competition map.  Local arrival--coupling collapse tests,
+sensitivity to turbulent-stator mean flows and the scope and limitations of the
+linearised framework are discussed in \S\,6, together with concluding remarks.

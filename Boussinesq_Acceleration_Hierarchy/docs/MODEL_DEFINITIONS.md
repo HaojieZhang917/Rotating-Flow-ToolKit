@@ -112,3 +112,15 @@ Re-derivation from the Lingwood velocity scale gives
 pre-2026-09-06 non-von-Karman result using `T''-Pr*H*T'` is historical evidence
 only and is superseded by the corrected outputs under
 `work/results/corrected_energy_*`.
+
+## 8. Matched zero-Mach variable-density endpoint (2026-11-23)
+
+The matched `Mr -> 0` variable-density BEK hierarchy (`work/src/BEKLowMach.jl`, full specification and verified tables in `docs/LOW_MACH_VARIABLE_DENSITY_HIERARCHY_2026-11-23.md`) is defined on the identical Chebyshev–Pier rational map (`(a, b, c) = (2.0, 0.6, 0.5)`, `Pr = 0.72`) using axial mass-flux variable `M(eta) = chi(T) H(eta)`:
+
+- **Self-consistent physical endpoints (`mass_continuity = true`, `chi(T) = 1/T`)**:
+  - `LowMach_ConstProp` (`mu = kappa = 1`),
+  - `LowMach_Chapman` (`mu = kappa = T`, plus `sigma = 0.7` power-law check).
+- **Term-isolation diagnostic (`mass_continuity = false`, `chi(T) = 1/T`, `mu = kappa = 1`)**:
+  - `Solenoidal_IdealGas` (labeled strictly as a diagnostic separating state-equation nonlinearity from velocity-divergence dilatation).
+
+Note: `work/src/CompressibleBEKBaseflowResiduals.jl` multiplies local `rho` onto the entire radial centrifugal-pressure term (`rho * ((s + Ro*G)^2 - omega^2)/Ro`), which is exact only at `Ro = -1` (`omega = 0`). For `Ro != -1`, the far-field radial pressure gradient `+omega^2 / Ro` is scaled by ambient `rho_inf = 1`; `BEKLowMach.jl` enforces `-chi(T) * q^2 / Ro + omega^2 / Ro` exactly.

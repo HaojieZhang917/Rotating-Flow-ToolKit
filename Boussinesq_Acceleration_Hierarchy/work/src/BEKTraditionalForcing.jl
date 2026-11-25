@@ -81,7 +81,7 @@ function _residual_jacobian(state, Ro, B, op::BEKOperators)
     J[rF,rTheta] .= B .* I_n
     J[rG,rF] .= Ro .* Diagonal(2 .* G) + Co .* I_n
     J[rG,rH] .= Ro .* Diagonal(Gp)
-    J[rG,rG] .= D2 + Ro .* Diagonal(H) * D
+    J[rG,rG] .= D2 + Ro .* Diagonal(2 .* F) + Ro .* Diagonal(H) * D
     J[rTheta,rH] .= PR .* Ro .* Diagonal(Thetap)
     J[rTheta,rTheta] .= D2 + PR .* Ro .* Diagonal(H) * D
 

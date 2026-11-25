@@ -1,0 +1,19 @@
+\contentsline {chapter}{\numberline {第一章\hspace {.3em}}核心科学问题与三层物理裁决全景}{3}{chapter.1}%
+\contentsline {section}{\numberline {1.1}研究背景：旋转热边界层中的``Boussinesq 存在性悖论''}{3}{section.1.1}%
+\contentsline {section}{\numberline {1.2}三层物理裁决核心结论总览}{4}{section.1.2}%
+\contentsline {chapter}{\numberline {第二章\hspace {.3em}}第一性原理父方程、Lingwood 归约与四级闭合推导}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}柱坐标零马赫数（$\mathrm {Ma}_r \to 0$）变密度父方程组}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Lingwood 相似性归约与校正能量方程逐项推导}{6}{section.2.2}%
+\contentsline {section}{\numberline {2.3}四级闭合体系、盘系六通道分解与 $\mathrm {Ro}=-1$ 不变性}{6}{section.2.3}%
+\contentsline {chapter}{\numberline {第三章\hspace {.3em}}有理 Chebyshev 谱离散、增广 Fold--Cusp 算子与全局相图}{9}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Pier 三次--有理半无限映射与 $\mathcal {O}(N^{-2})$ 分辨率判据}{9}{section.3.1}%
+\contentsline {section}{\numberline {3.2}行均衡增广鞍结--尖点系统与全局分岔相图}{9}{section.3.2}%
+\contentsline {chapter}{\numberline {第四章\hspace {.3em}}抽吸关断极限的外层慢流形 DAE 与凹凸性翻转定理}{11}{chapter.4}%
+\contentsline {section}{\numberline {4.1}慢外层尺度变换与壁面离心--环境压差中和定律}{11}{section.4.1}%
+\contentsline {section}{\numberline {4.2}外层慢流形凹凸性翻转定理}{11}{section.4.2}%
+\contentsline {chapter}{\numberline {第五章\hspace {.3em}}奇异 \texttt {Fold--Tail} 跨尺度渐近匹配与分级零模}{13}{chapter.5}%
+\contentsline {chapter}{\numberline {第六章\hspace {.3em}}六通道伴随结构敏感度理论与跨模型全局同伦机理}{14}{chapter.6}%
+\contentsline {section}{\numberline {6.1}左零向量伴随敏感度公式与 $\mathcal {O}(\epsilon ^4)$ 子午退化}{14}{section.6.1}%
+\contentsline {section}{\numberline {6.2}全局同伦逃逸律与热尾奇点成核机理}{14}{section.6.2}%
+\contentsline {chapter}{\numberline {第七章\hspace {.3em}}非相似径向响应、径向热扩散提升与有限圆盘可实现性}{16}{chapter.7}%
+\contentsline {chapter}{\numberline {第八章\hspace {.3em}}面向 \textit {Physical Review Fluids} 的成稿映射指南}{17}{chapter.8}%
