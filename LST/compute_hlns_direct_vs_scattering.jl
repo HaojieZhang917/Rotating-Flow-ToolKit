@@ -18,11 +18,7 @@ const DS_ROTOR_FIT_ZMAX = 6.0
 const DS_WINDOW_WIDTH = 8.0
 
 function ds_direct_rhs(Zg, R, carrier)
-    hlns_rhs(Zg, R; body=(r, ζ) -> begin
-        e = exp(-0.5 * ((r - DS_CENTER) / 12)^2 -
-                0.5 * ((Zg.Z - ζ - DS_D1) / DS_ZWIDTH)^2)
-        (e * cis(carrier * (r - DS_CENTER)), 0, 0)
-    end)
+    return first(nl_stator_rhs_2d(Zg, R; r0=DS_CENTER, W_f=12.0, n_em=DS_NT, alpha_em=carrier))
 end
 
 function ds_rough_height(R, κ)
@@ -132,21 +128,15 @@ function ds_local_hstar_pair(re, nf; r=DS_CENTER)
     y = refine_mode(transpose(target.L0), transpose(target.L1), transpose(target.L2), αt).vector
     x = m.vector
 
-    function forcing(op)
-        f = zeros(ComplexF64, 4op.n)
-        center = 1.0 - DS_D1 / sqrt(op.Re_h)
-        width = DS_ZWIDTH / sqrt(op.Re_h)
-        f[1:op.n] .= exp.(-0.5 .* ((op.z .- center) ./ width).^2)
-        return f
-    end
-
-    Ldir = residue_coefficient(target, αt, x, y, forcing(target)[target.keep])
+    f_dir = nl_stator_rhs_1d_lst(target; r0=r, n_em=DS_NT, alpha_em=real(αt))
+    Ldir = residue_coefficient(target, αt, x, y, f_dir[target.keep])
     nh = DS_NT - nf
     opf = cavity_pencil(base, r, nf / r, ω; N, pressure=:PN2)
     oph = cavity_pencil(base, r, nh / r, 0.0; N, pressure=:PN2)
     qf = zeros(ComplexF64, 4opf.n)
     P = opf.raw[1] + DS_CARRIER * opf.raw[2] + DS_CARRIER^2 * opf.raw[3]
-    qf[opf.keep] .= P[opf.keep, opf.keep] \ forcing(opf)[opf.keep]
+    f_inc = nl_stator_rhs_1d_lst(opf; r0=r, n_em=nf, alpha_em=DS_CARRIER)
+    qf[opf.keep] .= P[opf.keep, opf.keep] \ f_inc[opf.keep]
     κ = real(αt) - DS_CARRIER
     qh = roughness_response(oph, κ)
     src = scattering_rhs(target, αt, qh, κ, nh / r, qf, DS_CARRIER, nf / r)
@@ -203,6 +193,8 @@ function ds_run_direct_check(; only_re2000_high=false)
          (1000, 72, 0.25, 220.0, 460.0, 40.0, 30.0, 348.0:1.0:400.0),
          (2000, 64, 0.5, 220.0, 460.0, 40.0, 30.0, 348.0:1.0:400.0),
          (2000, 72, 0.25, 220.0, 460.0, 40.0, 30.0, 348.0:1.0:400.0),
+         (2000, 80, 0.5, 230.0, 430.0, 30.0, 30.0, 348.0:1.0:390.0),
+         (2000, 96, 0.5, 230.0, 430.0, 30.0, 30.0, 348.0:1.0:390.0),
          (2000, 112, 0.5, 230.0, 430.0, 30.0, 30.0, 348.0:1.0:390.0),
          (2000, 128, 0.5, 230.0, 430.0, 30.0, 30.0, 348.0:1.0:390.0)]
     end
@@ -255,7 +247,7 @@ function ds_run_for_re(out, re; N, dr, save_nf_fields=-8)
     for nf in DS_NFS
         nh = DS_NT - nf
         op_in, iF = ie_factored_operator(Zg, R, nf, DS_OM, sig)
-        rhs_i = v2_source_rhs(Zg, R, :radial, DS_D1)
+        rhs_i = v2_source_rhs(Zg, R, :radial, DS_D1; n_em=nf, alpha_em=DS_CARRIER)
         qi, eri = ie_solve(iF, op_in, rhs_i, "incident Re=$re nf=$nf")
         incident = velocity_field(qi, Zg, R)
         op_in = nothing; iF = nothing; GC.gc()

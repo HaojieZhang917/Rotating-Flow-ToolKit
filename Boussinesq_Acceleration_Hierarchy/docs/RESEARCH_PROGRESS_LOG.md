@@ -1271,3 +1271,24 @@
   2. **`Ro=-0.60` 一致 Fold 的热尾成核与方位耦合效应**：仅恢复实验室系总离心力 `-q^2/Ro` 的诊断模型 `(1,1,1,0,0,0)` 其外层 DAE 临界点位于 `Ro_t^lab = -0.6127388407`（故 `Ro=-0.60` 尚无 fold）；恢复方位科氏与方位对流密度耦合（`eta_cor_t, eta_adv_t: 0 -> 1`）将 `Ro_t` 上推 `+0.1424` 至 `-0.4703674165`。反向追踪 `Ro=-0.60` 一致 fold 可见 `Hinf_c -> 0-` 且 `Tw_c -> 1.78446..1.78451` 收敛至解析热尾值 `Tw,tail(-0.60)=1.78443878`，证明该 fold 直接从 `Hinf=0-` 热尾退化点成核生出。
 - **证据范围**：中间 `eta` 轨迹严格作为揭示项级耦合机制的数学同伦诊断，不作为独立自洽流体闭合宣称；不涉及三维线性稳定性。
 - **输出**：`work/src/BEKHomotopy.jl`；`work/scripts/run_acceleration_sensitivity_20261123.jl`；`work/results/acceleration_sensitivity_20261123/`；`docs/ACCELERATION_SENSITIVITY_AND_HOMOTOPY_2026-11-23.md`。
+
+
+### 2026-11-26 — L093：热力学凸性指标 $\Gamma_{\mathrm{EoS}} > 3/2$ 任意 $\mathrm{Pr}$ 抽吸障碍定理、Sutherland 真实空气验证、全 $\mathrm{Ro}\in[-1,+1]$ 冷热统一存在律与相似性子空间时间特征谱
+
+- **状态**：完成；实现跨全区间 $\mathrm{Ro}\in[-1, +1]$（含精确 $\mathrm{Ro}=0$ 刚体旋转 Ekman）均匀正则的物理速度–质量通量求解器 `work/src/BEKUnifiedPhysics.jl` 及 `BEKLowMach.jl` 非等温变 Prandtl 数真实空气 Sutherland 物性扩展，通过 `Gate U1` 解析导数与三求解器机器精度对等验证（相对有限差分误差 `5.3e-10..1.9e-9`，跨求解器 `|Delta Winf| <= 4.15e-10`）。
+- **文献纠偏与三项简化（三减）**：
+  1. 订正任意加速参考系广义 Boussinesq 的规范出处为 `Blackburn, Lopez, Singh & Smits (2021, JFM 924, R1)` 与 `Lopez, Marques & Avila (2013, JFM 737, 56–77)`；主文仅保留三大物理自洽闭合（传统纯离心 Boussinesq、标架协变一致 Boussinesq、零马赫理想气体边界层），中间切片归入机理小节。
+  2. 在物理速度变量 $(W, U, V, T)$ 下，传统与一致模型的径向浮力差直化为 $(1-\chi(T))(V^2-s^2)$：在 $\mathrm{Ro}=-1$（$\omega=0$）热尾外缘（$V\to 0$，实验室系完全静止），传统模型对无旋转热气体施加虚假向内“幽灵浮力” $-\gamma(T-1)s^2$，一针见血解释 $T_{w,c1}=1.04802$ 伪鞍结。
+  3. 用外层厚度 $\delta_{\mathrm{outer}}\sim\ell/\epsilon$ 相对盘径与间隙的几何–扩散纵横比判据（$\Pi_R = \epsilon\sqrt{\mathrm{Re}_R} \gg 1,\ \Pi_H = \epsilon H_c/\ell \gg 1,\ g\beta^*\Delta T^*/(\Omega^2\ell)\ll\epsilon^3$）替代未闭合的四场 Mellin 振幅方程，消除纵横比 $z/R=\mathcal{O}(1)$ 下的边界层截断漏洞。
+- **加法 1（状态律热力学凸性判据 $\Gamma_{\mathrm{EoS}} > 3/2$、任意 $\mathrm{Pr}$ 障碍定理与 Sutherland 空气检验）**：
+  - 对一般等压状态方程 $\chi(\theta)>0,\ \chi'(\theta)<0$，证明外层慢流形曲率比为 $\theta_{gg}/\theta_g = (\mathrm{Ro}/q)(2\Gamma_{\mathrm{EoS}}-3)$，其中 $\Gamma_{\mathrm{EoS}}\equiv \chi\chi''/(\chi')^2$；在反向相空间触零面 $\tilde{h}=0$ 上 $\mathrm{Pr}$ 精确消去，给出 $\mathrm{d}\tilde{h}/\mathrm{d}(1-g)|_{\tilde{h}=0} = (\mathrm{Ro}\,p/q^2)(2\Gamma_{\mathrm{EoS}}-3)$。
+  - **理想气体（$\chi=1/\theta,\ \Gamma_{\mathrm{EoS}}=2>3/2$）**：对一切 $\mathrm{Pr}\in(0,\infty)$ 均构成严格负斜率障碍，保证 $h_0^{\mathrm{LM}}(\mathrm{Ro};\mathrm{Pr})<0$ 无条件成立（`Pr in [0.1, 20.0]` 全网格实测验证，如 `Pr=20, Ro=-0.95` 时 `h_0 = -5.456e-3 < 0`）；而**线性状态律（$\Gamma_{\mathrm{EoS}}=0<3/2$）**障碍反号，对任意 $\mathrm{Pr}>0$ 均发生 `fold–tail` 换号（`Pr = 0.20, 0.72, 2.00, 7.00` 下 `Ro_t = -0.626993, -0.470367, -0.335521, -0.190692`，并在 `Pr=2.0, Ro=-0.44` 由全谱 BVP 独立证实越界折返 `Tw,max=1.652488 > Tw,tail=1.630017`）。
+  - **真实空气 Sutherland 物性（`S_mu=110.4/300, S_k=194.0/300`）**：跨 `N=160,240` 与 `Ro in {-1.0,-0.75,-0.50,-0.25}` 验证**零鞍结**，且 `Minf -> 0-` 时严格收敛至同一中和上限 $(s/\omega)^2 = (\Omega_D/\Omega_F)^2$。
+- **加法 2（全 $\mathrm{Ro}\in[-1, +1]$ 与冷/热壁面统一存在律）**：
+  - 半无限热边界层指数衰减等价于轴向抽吸 $W_\infty < 0 \iff \rho_w^*\Omega_D^2 > \rho_\infty^*\Omega_F^2$。对低马赫理想气体，同向旋转全家族 $\mathrm{Ro}\in[-1, +1)$ 统一由单一母曲线 $0 < T_w < (\Omega_D/\Omega_F)^2 = (s/\omega)^2$ 支配：$-1\le\mathrm{Ro}<0$ 为加热上限；$\mathrm{Ro}=0$ 冷壁（$0<T_w<1$）驱动纯离心自然对流（`Tw=0.20 -> Winf=-0.5115` [Sutherland]，`Tw->1-` 时 `Winf->0-`）；$0<\mathrm{Ro}<1$（Bödewadt 侧）强冷却至 $T_w < (\Omega_D/\Omega_F)^2 < 1$ 时重冷壁层离心力逆转 Bödewadt 轴向吹离为抽吸（跨 `Ro=+0.05..+0.70` 实测验证）。
+  - 揭示线性状态律在冷却 Bödewadt 侧的**第二处物理失效**：因 $\chi(0)=2$ 封顶冷流体密度上限，$T_{\mathrm{tail}}^{\mathrm{Bouss}}(\mathrm{Ro}) = 2 - (\Omega_F/\Omega_D)^2$ 在 $\Omega_F/\Omega_D=\sqrt{2}$（$\mathrm{Ro}=+0.32623792$）跌破绝对零度 $T_w=0$，错误预言 $\mathrm{Ro}\in[0.3262,1)$ 内一切正温冷却无解。
+- **加法 3（相似性子空间时间特征谱与 Lopez/Blackburn 质量阵对比）**：
+  - **传统 $\mathrm{Ro}=-1$ 三解 S 曲线（`N=120,160`）**：等温相连下支 `unstable_count=0`；越过第一鞍结（`Tw=1.04802173`）第 1 个实特征值过零变正（中支 `unstable_count=1`，峰值 `+4.472e-2`）；越过第二鞍结（`Tw=1.03014466`）**第 2 个实特征值继续由负变正（上支 `unstable_count=2`）而非重稳定**，故 $T_w > 1.04802173$ 全域不存在任何相似性子空间渐近稳定定常解。
+  - **一致 $\mathrm{Ro}=-0.60$ 鞍结（`N=120,160,200`）**：远场连续谱边界精确落在科氏惯性振荡频率 $\mathrm{Im}(\lambda)=\pm 2\omega(-0.60)=\pm 1.040000$（实部按 $\mathcal{O}(N^{-2})$ 趋于 $0^-$）；在鞍结 `Tw,c=1.8208614` 处纯实离散模（$\mathrm{Im}(\lambda)=0$）在 `Lopez (2013)`（单位动量质量阵）与 `Blackburn (2021)`（$\chi(T)$ 加权质量阵）下于同一临界点精确过零；折返后（三网格达 7–8 位一致）`Blackburn` 因高温气体动量惯性减小（$\chi<1$）使热容项主导，失稳增长率较 `Lopez` 缓和 `16%–32%`（如 `Winf=-0.100` 处 `+7.514e-3` vs `+1.050e-2`）。
+- **证据范围**：时间特征谱严格限定于轴对称相似性子空间扰动，不等同于三维 Type-I/II 流体力学稳定性。
+- **输出**：`work/src/BEKUnifiedPhysics.jl`；`work/scripts/run_three_additions_physics_20261126.jl`；`work/results/three_additions_physics_20261126/`；`docs/THREE_ADD_THREE_CUT_PHYSICS_UPGRADE_2026-11-26.md`；更新 `docs/MODEL_DEFINITIONS.md`。

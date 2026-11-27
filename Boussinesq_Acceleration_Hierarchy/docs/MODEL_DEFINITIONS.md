@@ -124,3 +124,22 @@ The matched `Mr -> 0` variable-density BEK hierarchy (`work/src/BEKLowMach.jl`, 
   - `Solenoidal_IdealGas` (labeled strictly as a diagnostic separating state-equation nonlinearity from velocity-divergence dilatation).
 
 Note: `work/src/CompressibleBEKBaseflowResiduals.jl` multiplies local `rho` onto the entire radial centrifugal-pressure term (`rho * ((s + Ro*G)^2 - omega^2)/Ro`), which is exact only at `Ro = -1` (`omega = 0`). For `Ro != -1`, the far-field radial pressure gradient `+omega^2 / Ro` is scaled by ambient `rho_inf = 1`; `BEKLowMach.jl` enforces `-chi(T) * q^2 / Ro + omega^2 / Ro` exactly.
+
+## 9. Uniform-in-`Ro` physical formulation, Sutherland air, and unsteady mass matrices (2026-11-26)
+
+To eliminate the coordinate singularity of Lingwood's `Ro`-divided perturbation variables at `Ro = 0` and unify sub-rotating (`-1 <= Ro < 0`), solid-body Ekman (`Ro = 0`), and super-rotating (`0 < Ro <= 1`) thermal states across both wall heating (`Tw > 1`) and wall cooling (`0 < Tw < 1`), `work/src/BEKUnifiedPhysics.jl` implements the physical velocity-flux similarity variables:
+
+```text
+u_r* = r * Omega * U(eta),
+u_phi* = r * Omega * V(eta),
+rho* u_z* = rho_inf* * ell * Omega * W(eta)   (or u_z* = ell * Omega * W for div(u)=0),
+T* = T_inf* * T(eta),
+```
+
+with `V(0) = s(Ro) = (2 - Ro - Ro^2)/2`, `V(inf) = omega(Ro) = s(Ro) + Ro`, and downward axial suction corresponding uniformly to `W_inf = W(inf) < 0` for all `Ro in [-1, 1]`. For `Ro != 0`, `(W, U, V, T) = (-Ro*M, -Ro*F, s(Ro) + Ro*G, T)` identically.
+
+Three additional specifications are recorded (`work/scripts/run_three_additions_physics_20261126.jl` -> `work/results/three_additions_physics_20261126/`):
+
+1. **Three-model physical core**: Main-text physical comparisons retain only three self-consistent closures — (i) Traditional centrifugal-only Boussinesq (`chi(T)*s^2 + (V^2 - s^2) - omega^2`), (ii) Frame-consistent Boussinesq (`Lopez, Marques & Avila 2013, JFM 737, 56-77`; `Blackburn, Lopez, Singh & Smits 2021, JFM 924, R1`: `chi(T)*V^2 - omega^2` with `chi = 1 - gamma*(T-1)` and `div(u) = 0`), and (iii) Zero-Mach ideal gas (`chi = 1/T`, `div(rho*u) = 0`). `Solenoidal_IdealGas` and `Lab-Frame Centrifugal` are retained strictly as mechanism diagnostics.
+2. **Sutherland air transport**: `BEKLowMach.jl` and `BEKUnifiedPhysics.jl` add `lowmach_sutherland_config` / `unified_sutherland_model` with unequal reference-300 K air constants `S_mu = 110.4/300 = 0.368` and `S_k = 194.0/300 = 0.646667` (allowing local `Pr(T) = Pr_inf * mu(T)/kappa(T)` to vary with temperature), alongside arbitrary-`Pr in (0, inf)` outer slow-manifold verification.
+3. **Similarity-subspace unsteady mass matrices**: Inside the axisymmetric similarity subspace (`J * q_hat = lambda * B * q_hat`, strictly distinct from 3D Type-I/Type-II hydrodynamic stability), `Lopez et al. (2013)` uses unit momentum mass blocks `B_UU = B_VV = I`, whereas `Blackburn et al. (2021)` uses density-weighted momentum mass blocks `B_UU = B_VV = diag(chi(T))` (`B_TT = Pr * I`, `B_WW = 0`). Both share identical steady states and zero-crossing fold loci (`lambda = 0`).

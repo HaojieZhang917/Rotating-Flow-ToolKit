@@ -6,8 +6,8 @@ using ..BEKIsothermal
 
 export LowMachConfig, LowMachSolution,
        lowmach_constprop_config, lowmach_chapman_config,
-       lowmach_powerlaw_config, solenoidal_idealgas_config,
-       consistent_boussinesq_config,
+       lowmach_powerlaw_config, lowmach_sutherland_config,
+       solenoidal_idealgas_config, consistent_boussinesq_config,
        solve_lowmach_isothermal, solve_lowmach_fixed_tw,
        solve_lowmach_fixed_m, solve_lowmach_pseudoarclength,
        lowmach_fixed_tw_condition, lowmach_primitive_h,
@@ -18,27 +18,38 @@ const DEFAULT_PR = 0.72
 struct LowMachConfig
     eos::Symbol           # :ideal_gas (chi = 1/T) or :linear (chi = 1 - gamma*(T-1))
     mass_continuity::Bool # true: div(rho*u)=0 with M=chi*H; false: div(u)=0 diagnostic with M=H
-    sigma::Float64        # mu(T) = kappa(T) = T^sigma
+    transport::Symbol     # :powerlaw or :sutherland
+    sigma::Float64        # used when transport == :powerlaw: mu(T) = kappa(T) = T^sigma
+    S_mu::Float64         # used when transport == :sutherland: S_mu* / T_inf*
+    S_k::Float64          # used when transport == :sutherland: S_k* / T_inf*
     gamma::Float64        # used only when eos == :linear
     Pr::Float64
     label::String
 end
 
+LowMachConfig(eos::Symbol, mass_continuity::Bool, sigma::Float64,
+              gamma::Float64, Pr::Float64, label::String) =
+    LowMachConfig(eos, mass_continuity, :powerlaw, sigma, 0.0, 0.0, gamma, Pr, label)
+
 lowmach_constprop_config(; Pr=DEFAULT_PR) =
-    LowMachConfig(:ideal_gas, true, 0.0, 1.0, Float64(Pr), "lowmach_constprop")
+    LowMachConfig(:ideal_gas, true, :powerlaw, 0.0, 0.0, 0.0, 1.0, Float64(Pr), "lowmach_constprop")
 
 lowmach_chapman_config(; Pr=DEFAULT_PR) =
-    LowMachConfig(:ideal_gas, true, 1.0, 1.0, Float64(Pr), "lowmach_chapman")
+    LowMachConfig(:ideal_gas, true, :powerlaw, 1.0, 0.0, 0.0, 1.0, Float64(Pr), "lowmach_chapman")
 
 lowmach_powerlaw_config(sigma::Real; Pr=DEFAULT_PR) =
-    LowMachConfig(:ideal_gas, true, Float64(sigma), 1.0, Float64(Pr),
+    LowMachConfig(:ideal_gas, true, :powerlaw, Float64(sigma), 0.0, 0.0, 1.0, Float64(Pr),
                   "lowmach_sigma_$(sigma)")
 
+lowmach_sutherland_config(; S_mu::Real=110.4/300.0, S_k::Real=194.0/300.0, Pr=DEFAULT_PR) =
+    LowMachConfig(:ideal_gas, true, :sutherland, 0.0, Float64(S_mu), Float64(S_k), 1.0,
+                  Float64(Pr), "lowmach_sutherland_air")
+
 solenoidal_idealgas_config(; Pr=DEFAULT_PR) =
-    LowMachConfig(:ideal_gas, false, 0.0, 1.0, Float64(Pr), "solenoidal_idealgas_diag")
+    LowMachConfig(:ideal_gas, false, :powerlaw, 0.0, 0.0, 0.0, 1.0, Float64(Pr), "solenoidal_idealgas_diag")
 
 consistent_boussinesq_config(; gamma=1.0, Pr=DEFAULT_PR) =
-    LowMachConfig(:linear, false, 0.0, Float64(gamma), Float64(Pr), "consistent_boussinesq")
+    LowMachConfig(:linear, false, :powerlaw, 0.0, 0.0, 0.0, Float64(gamma), Float64(Pr), "consistent_boussinesq")
 
 struct LowMachSolution
     Ro::Float64
@@ -70,19 +81,38 @@ unpack(state, n) = permutedims(reshape(state, n, 4))
     end
 end
 
-@inline function _transport(T::AbstractVector{Float64}, sigma::Float64)
-    if sigma == 0.0
-        n = length(T)
-        return ones(n), zeros(n), zeros(n)
-    elseif sigma == 1.0
-        n = length(T)
-        return collect(T), ones(n), zeros(n)
+@inline function _sutherland_law(T::AbstractVector{Float64}, S::Float64)
+    any(t -> t <= 0.0, T) && error("non-positive temperature encountered in Sutherland law")
+    f = (T .^ 1.5) .* ((1.0 + S) ./ (T .+ S))
+    gp = (1.5 ./ T) .- (1.0 ./ (T .+ S))
+    gpp = (-1.5 ./ (T .^ 2)) .+ (1.0 ./ ((T .+ S) .^ 2))
+    fp = f .* gp
+    fpp = f .* (gp .^ 2 .+ gpp)
+    return f, fp, fpp
+end
+
+@inline function _transport_pair(T::AbstractVector{Float64}, cfg::LowMachConfig)
+    if cfg.transport === :powerlaw
+        sigma = cfg.sigma
+        if sigma == 0.0
+            n = length(T)
+            o, z = ones(n), zeros(n)
+            return (o, z, z), (o, z, z)
+        elseif sigma == 1.0
+            n = length(T)
+            t, o, z = collect(T), ones(n), zeros(n)
+            return (t, o, z), (t, o, z)
+        else
+            any(t -> t <= 0.0, T) && error("non-positive temperature encountered in power-law viscosity")
+            mu = T .^ sigma
+            mu_T = sigma .* (T .^ (sigma - 1.0))
+            mu_TT = (sigma * (sigma - 1.0)) .* (T .^ (sigma - 2.0))
+            return (mu, mu_T, mu_TT), (mu, mu_T, mu_TT)
+        end
+    elseif cfg.transport === :sutherland
+        return _sutherland_law(T, cfg.S_mu), _sutherland_law(T, cfg.S_k)
     else
-        any(t -> t <= 0.0, T) && error("non-positive temperature encountered in power-law viscosity")
-        mu = T .^ sigma
-        mu_T = sigma .* (T .^ (sigma - 1.0))
-        mu_TT = (sigma * (sigma - 1.0)) .* (T .^ (sigma - 2.0))
-        return mu, mu_T, mu_TT
+        error("unsupported transport=$(cfg.transport)")
     end
 end
 
@@ -121,7 +151,7 @@ function _residual_jacobian(state, Ro::Float64, tw::Float64,
     T = view(state, 3n+1:4n)
 
     chi, chi_T = _eos(T, cfg)
-    mu, mu_T, mu_TT = _transport(T, cfg.sigma)
+    (mu, mu_T, mu_TT), (kappa, kappa_T, kappa_TT) = _transport_pair(T, cfg)
 
     D, D2 = op.deta, op.deta2
     Fp, Fpp = D * F, D2 * F
@@ -144,7 +174,7 @@ function _residual_jacobian(state, Ro::Float64, tw::Float64,
                 Ro .* (chi .* F.^2 .+ M .* Fp) .- chi .* (q.^2 ./ Ro) .+ (omega^2 / Ro)
         res_G = mu .* Gpp .+ mu_T .* Tp .* Gp .+
                 Ro .* (2.0 .* chi .* F .* G .+ M .* Gp) .+ chi .* Co .* F
-        res_T = mu .* Tpp .+ mu_T .* (Tp .^ 2) .+ Pr .* Ro .* M .* Tp
+        res_T = kappa .* Tpp .+ kappa_T .* (Tp .^ 2) .+ Pr .* Ro .* M .* Tp
 
         J[rM, rM] .= D
         J[rM, rF] .= Diagonal(2.0 .* chi)
@@ -169,9 +199,9 @@ function _residual_jacobian(state, Ro::Float64, tw::Float64,
                      Diagonal(mu_T .* Gp) * D
 
         J[rT, rM] .= Diagonal(Pr * Ro .* Tp)
-        J[rT, rT] .= Diagonal(mu) * D2 +
-                     Diagonal(2.0 .* mu_T .* Tp .+ Pr * Ro .* M) * D +
-                     Diagonal(mu_T .* Tpp .+ mu_TT .* (Tp .^ 2))
+        J[rT, rT] .= Diagonal(kappa) * D2 +
+                     Diagonal(2.0 .* kappa_T .* Tp .+ Pr * Ro .* M) * D +
+                     Diagonal(kappa_T .* Tpp .+ kappa_TT .* (Tp .^ 2))
     else
         # Solenoidal velocity diagnostic (M == H, div(u) = 0)
         Ar = Ro .* (F.^2 .+ M .* Fp) .- q.^2 ./ Ro
@@ -179,7 +209,7 @@ function _residual_jacobian(state, Ro::Float64, tw::Float64,
         res_M = D * M .+ 2.0 .* F
         res_F = mu .* Fpp .+ mu_T .* Tp .* Fp .+ chi .* Ar .+ (omega^2 / Ro)
         res_G = mu .* Gpp .+ mu_T .* Tp .* Gp .+ chi .* Atheta
-        res_T = mu .* Tpp .+ mu_T .* (Tp .^ 2) .+ Pr .* Ro .* M .* Tp
+        res_T = kappa .* Tpp .+ kappa_T .* (Tp .^ 2) .+ Pr .* Ro .* M .* Tp
 
         J[rM, rM] .= D
         J[rM, rF] .= 2.0 .* I_n
@@ -201,9 +231,9 @@ function _residual_jacobian(state, Ro::Float64, tw::Float64,
                      Diagonal(mu_T .* Gp) * D
 
         J[rT, rM] .= Diagonal(Pr * Ro .* Tp)
-        J[rT, rT] .= Diagonal(mu) * D2 +
-                     Diagonal(2.0 .* mu_T .* Tp .+ Pr * Ro .* M) * D +
-                     Diagonal(mu_T .* Tpp .+ mu_TT .* (Tp .^ 2))
+        J[rT, rT] .= Diagonal(kappa) * D2 +
+                     Diagonal(2.0 .* kappa_T .* Tp .+ Pr * Ro .* M) * D +
+                     Diagonal(kappa_T .* Tpp .+ kappa_TT .* (Tp .^ 2))
     end
 
     residual = vcat(res_M, res_F, res_G, res_T)

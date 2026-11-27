@@ -23,6 +23,141 @@ const V2_ZNORM = 0.0478 * sqrt(1000.0)
 const V2_ZWIDTH = 0.02 * sqrt(1000.0)
 const V2_CARRIER = 0.10
 
+# Canonical solenoidal stator Bödewadt spiral-roll triad parameters for nonlinear RHS forcing
+# f_NL = -div(u_a ⊗ u_b + u_b ⊗ u_a) = -[(u_a·∇)u_b + (u_b·∇)u_a]
+const STATOR_ELL_S = 1.60      # Stator vortex roll wall-normal scale (in δ; |f_NL| peaks at Z - ζ ≈ 1.52δ)
+const STATOR_TILT_DEG = 16.0   # Bödewadt spiral roll tilt angle ±16° (Schouveiler et al. 2001, JFM)
+const STATOR_DN_EDDY = 16      # Parent eddy azimuthal wavenumber offset Δn
+const STATOR_DA_EDDY = 0.35    # Parent eddy radial wavenumber offset Δα (in 1/δ)
+
+function stator_eddy_triad_params(n_em::Integer, alpha_em::Real;
+                                  dn::Int=STATOR_DN_EDDY, da::Real=STATOR_DA_EDDY)
+    na = fld(Int(n_em), 2) + dn
+    nb = Int(n_em) - na
+    aa = 0.5 * Float64(alpha_em) + Float64(da)
+    ab = Float64(alpha_em) - aa
+    return na, aa, nb, ab
+end
+
+"""
+Exact divergence-free 3D cylindrical stator boundary-layer eddy wavepacket u_m = curl(Psi_m)
+localized in the stator Bödewadt layer (eta = Z - zeta >= 0), normalized at r0 so max_zeta ||u_m(r0,zeta)||_2 = amp.
+"""
+function solenoidal_stator_eddy_2d(Zg, R; r0::Real=V2_CENTER, W_pkt::Real=12.0*sqrt(2.0),
+                                   n_m::Int, alpha_m::Real, ell_s::Real=STATOR_ELL_S,
+                                   tilt_deg::Real=STATOR_TILT_DEG, amp::Real=1.0)
+    nz = Zg.n; Nr = R.Nr; Z = Zg.Z
+    ct = cosd(tilt_deg); cr = sind(tilt_deg)
+    chi = zeros(Float64, nz); dchi = zeros(Float64, nz)
+    for j in 2:nz-1
+        eta = Z - Zg.ζ[j]
+        s = eta / ell_s
+        ex = exp(-0.5 * s^2)
+        chi[j] = 0.5 * ell_s * s^2 * ex
+        dchi[j] = s * (1.0 - 0.5 * s^2) * ex
+    end
+    dPhi0 = im * alpha_m + 1.0 / r0
+    u0 = ct .* dchi; v0 = -cr .* dchi
+    w0 = (ct * dPhi0 - cr * (im * n_m / r0)) .* chi
+    sc = amp / maximum(sqrt.(abs2.(u0) .+ abs2.(v0) .+ abs2.(w0)))
+
+    u = zeros(ComplexF64, nz, Nr); v = zeros(ComplexF64, nz, Nr); w = zeros(ComplexF64, nz, Nr)
+    for (i, r) in enumerate(R.r)
+        dr = r - r0
+        Phi = sc * exp(-0.5 * (dr / W_pkt)^2) * cis(alpha_m * dr)
+        dPhi = (-dr / W_pkt^2 + im * alpha_m) * Phi
+        wf = ct * (dPhi + Phi / r) - cr * (im * n_m / r) * Phi
+        @inbounds for j in 1:nz
+            u[j, i] = ct * Phi * dchi[j]
+            v[j, i] = -cr * Phi * dchi[j]
+            w[j, i] = wf * chi[j]
+        end
+    end
+    return (; u, v, w)
+end
+
+"""
+2D global HLNS quadratic Reynolds-stress RHS f_NL = -[(u_a·∇)u_b + (u_b·∇)u_a] for emitted wave (n_em, alpha_em).
+"""
+function nl_stator_rhs_2d(Zg, R; r0::Real=V2_CENTER, W_f::Real=12.0, n_em::Integer, alpha_em::Real,
+                          ell_s::Real=STATOR_ELL_S, tilt_deg::Real=STATOR_TILT_DEG, amp::Real=1.0)
+    na, aa, nb, ab = stator_eddy_triad_params(n_em, alpha_em)
+    Wp = sqrt(2.0) * W_f
+    ua = solenoidal_stator_eddy_2d(Zg, R; r0, W_pkt=Wp, n_m=na, alpha_m=aa, ell_s, tilt_deg=+tilt_deg, amp)
+    ub = solenoidal_stator_eddy_2d(Zg, R; r0, W_pkt=Wp, n_m=nb, alpha_m=ab, ell_s, tilt_deg=-tilt_deg, amp)
+    dua = ie_velocity_gradient(ua, Zg, R); dub = ie_velocity_gradient(ub, Zg, R)
+    src = map((x, y) -> -(x .+ y),
+              ie_cylindrical_advection(ua, ub, dub, nb, R),
+              ie_cylindrical_advection(ub, ua, dua, na, R))
+    body(r, ζ) = ntuple(c -> src[c][searchsortedfirst(Zg.ζ, ζ), searchsortedfirst(R.r, r)], 3)
+    return hlns_rhs(Zg, R; body), src
+end
+
+"""
+1D Fourier-transformed stator Reynolds-stress divergence at radial wavenumber `alpha_eval` on `CavityGlobal` Zg
+(in Ω²δ units, matching `local_pencil(Zg, r0, n_em, ω)`).
+"""
+function nl_stator_rhs_1d_global(Zg, r0::Real, n_em::Integer, alpha_eval::Real;
+                                 alpha_carrier::Real=LONG_CARRIER, ell_s::Real=STATOR_ELL_S,
+                                 tilt_deg::Real=STATOR_TILT_DEG, amp::Real=1.0)
+    na, aa, nb, ab = stator_eddy_triad_params(n_em, alpha_carrier)
+    nz = Zg.n; Z = Zg.Z
+    function eddy1d(nm, am, td)
+        ct = cosd(td); cr = sind(td)
+        chi = zeros(Float64, nz); dchi = zeros(Float64, nz)
+        for j in 2:nz-1
+            s = (Z - Zg.ζ[j]) / ell_s
+            ex = exp(-0.5 * s^2)
+            chi[j] = 0.5 * ell_s * s^2 * ex
+            dchi[j] = s * (1.0 - 0.5 * s^2) * ex
+        end
+        u0 = ct .* dchi; v0 = -cr .* dchi
+        w0 = (ct * (im * am + 1.0 / r0) - cr * (im * nm / r0)) .* chi
+        sc = amp / maximum(sqrt.(abs2.(u0) .+ abs2.(v0) .+ abs2.(w0)))
+        return ComplexF64.(sc .* u0), ComplexF64.(sc .* v0), ComplexF64.(sc .* w0)
+    end
+    ua, va, wa = eddy1d(na, aa, +tilt_deg)
+    ub, vb, wb = eddy1d(nb, ab, -tilt_deg)
+    Trr = 2.0 .* ua .* ub
+    Trt = ua .* vb .+ ub .* va
+    Trz = ua .* wb .+ ub .* wa
+    Ttt = 2.0 .* va .* vb
+    Ttz = va .* wb .+ vb .* wa
+    Tzz = 2.0 .* wa .* wb
+    fr = -(im * alpha_eval + 1.0 / r0) .* Trr .- (im * n_em / r0) .* Trt .- (Zg.Dz * Trz) .+ Ttt ./ r0
+    ft = -(im * alpha_eval + 2.0 / r0) .* Trt .- (im * n_em / r0) .* Ttt .- (Zg.Dz * Ttz)
+    fz = -(im * alpha_eval + 1.0 / r0) .* Trz .- (im * n_em / r0) .* Ttz .- (Zg.Dz * Tzz)
+    fr[1] = fr[nz] = ft[1] = ft[nz] = fz[1] = fz[nz] = 0.0
+    return vcat(fr, ft, fz, zeros(ComplexF64, nz - 2))
+end
+
+"""
+1D local stator Reynolds-stress RHS on `CavityLST.cavity_pencil` `op` (in CavityLST R*Ω*δ units via `cross_source`).
+"""
+function nl_stator_rhs_1d_lst(op; r0::Real=op.R, n_em::Integer=round(Int, op.beta * op.R),
+                              alpha_em::Real, ell_s::Real=STATOR_ELL_S,
+                              tilt_deg::Real=STATOR_TILT_DEG, amp::Real=1.0)
+    na, aa, nb, ab = stator_eddy_triad_params(n_em, alpha_em)
+    nz = op.n; Z = sqrt(op.Re_h); zv = Z .* op.z
+    function eddy_lst(nm, am, td)
+        ct = cosd(td); cr = sind(td)
+        chi = zeros(Float64, nz); dchi = zeros(Float64, nz)
+        for j in 2:nz-1
+            s = (Z - zv[j]) / ell_s
+            ex = exp(-0.5 * s^2)
+            chi[j] = 0.5 * ell_s * s^2 * ex
+            dchi[j] = s * (1.0 - 0.5 * s^2) * ex
+        end
+        u0 = ct .* dchi; v0 = -cr .* dchi
+        w0 = (ct * (im * am + 1.0 / r0) - cr * (im * nm / r0)) .* chi
+        sc = (amp / maximum(sqrt.(abs2.(u0) .+ abs2.(v0) .+ abs2.(w0)))) / r0
+        return vcat(ComplexF64.(sc .* u0), ComplexF64.(sc .* v0), ComplexF64.(sc .* w0), zeros(ComplexF64, nz))
+    end
+    qa = eddy_lst(na, aa, +tilt_deg)
+    qb = eddy_lst(nb, ab, -tilt_deg)
+    return cross_source(op, qa, aa, na / r0, qb, ab, nb / r0)
+end
+
 function normalized_local_mode(op, Zg, r, guess, reference_height, label)
     m = refine_mode(op.L0, op.L1, op.L2, guess)
     m.converged && abs(m.alpha - guess) < 0.05 || error("lost $label branch at r=$r")
@@ -231,6 +366,13 @@ function v2_state(op, Zg, guess)
     return m.alpha, q
 end
 
-function v2_source_rhs(Zg, R, kind, depth)
-    hlns_rhs(Zg, R; body=(r, ζ) -> v2_source(r, ζ, Zg.Z, kind, depth))
+function v2_source_rhs(Zg, R, kind, depth; n_em::Integer=-8, alpha_em::Real=V2_CARRIER, W_f::Real=12.0, r0::Real=V2_CENTER)
+    td = if kind == :radial
+        STATOR_TILT_DEG
+    elseif kind == :azimuthal
+        90.0 - STATOR_TILT_DEG
+    else
+        error("unknown source kind: $kind")
+    end
+    return first(nl_stator_rhs_2d(Zg, R; r0, W_f, n_em, alpha_em, tilt_deg=td))
 end

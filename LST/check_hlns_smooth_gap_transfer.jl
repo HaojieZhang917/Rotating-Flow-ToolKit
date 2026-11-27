@@ -150,9 +150,8 @@ function write_local_transfer(output, bases, edges, N)
                 η = Zg.ζ ./ Zg.Z
                 for n in GAP_HARMONICS
                     op = local_pencil(Zg, GAP_STATION, n, TARGET_OMEGA_ROT+n)
-                    rhs = zeros(ComplexF64, size(op.raw[1], 1))
-                    rhs[1:Zg.n] .= [first(gap_force(GAP_STATION, z, Zg.Z)) for z in Zg.ζ]
                     function local_field(a)
+                        rhs = nl_stator_rhs_1d_global(Zg, GAP_STATION, n, a; alpha_carrier=LONG_CARRIER)
                         q = zero(rhs)
                         q[op.keep] .= (op.L0 + a*op.L1 + a^2*op.L2) \ rhs[op.keep]
                         return q
@@ -170,7 +169,7 @@ function write_local_transfer(output, bases, edges, N)
                     # Fourier superposition at the packet center with r frozen at the measurement station.
                     # Use two nested trapezoidal quadratures over six spectral standard deviations.
                     t = SPECTRUM_T
-                    fine, coarse = zero(rhs), zero(rhs)
+                    fine, coarse = zero(carrier), zero(carrier)
                     for (j, x) in enumerate(t)
                         a = LONG_CARRIER + x/GAP_WIDTH
                         q = iszero(x) ? carrier : local_field(a)
@@ -228,8 +227,8 @@ function check_smooth_gap_transfer()
     end
     for (re, base, edge) in zip(GAP_RE, bases, edges)
         Zg = zgrid(base, N)
-        rhs = hlns_rhs(Zg, R; body=(r, z) -> gap_force(r, z, Zg.Z))
         for n in GAP_HARMONICS
+            rhs, _ = nl_stator_rhs_2d(Zg, R; r0=GAP_STATION, W_f=GAP_WIDTH, n_em=n, alpha_em=LONG_CARRIER)
             A, F = factored_operator(Zg, R, n, TARGET_OMEGA_ROT, sigma)
             q, residual = solved(F, A, rhs, "smooth gap Re=$re n=$n")
             write_gap_fields(output, re, n, Zg, R, q, edge, residual)

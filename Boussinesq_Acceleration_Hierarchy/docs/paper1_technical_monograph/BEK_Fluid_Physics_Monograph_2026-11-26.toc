@@ -1,0 +1,12 @@
+\contentsline {chapter}{\numberline {第一章\hspace {.3em}}离心泵送的物理本质、文献脉络与三大核心发现}{3}{chapter.1}%
+\contentsline {section}{\numberline {1.1}旋转热边界层的核心物理引擎}{3}{section.1.1}%
+\contentsline {section}{\numberline {1.2}文献版图定位与三大物理裁决}{3}{section.1.2}%
+\contentsline {chapter}{\numberline {第二章\hspace {.3em}}全 $\mathrm {Ro}\in [-1,+1]$ 统一物理方程与``幽灵向心浮力''}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}消除 $\mathrm {Ro}=0$ 奇点的物理速度--质量通量方程组}{5}{section.2.1}%
+\contentsline {chapter}{\numberline {第三章\hspace {.3em}}跨越加热与冷却的全 BEK 存在性相图}{7}{chapter.3}%
+\contentsline {chapter}{\numberline {第四章\hspace {.3em}}外层慢流形、热力学凸性判据 $\Gamma _{\mathrm {EoS}}>3/2$ 与任意 $\mathrm {Pr}$ 障碍定理}{9}{chapter.4}%
+\contentsline {chapter}{\numberline {第五章\hspace {.3em}}近壁泵送退化、力敏感度解剖与时间特征谱动力学}{11}{chapter.5}%
+\contentsline {section}{\numberline {5.1}外层卷吸归零引发的内层泵送退化与 $\Lambda $ 跨尺度层}{11}{section.5.1}%
+\contentsline {section}{\numberline {5.2}伴随力平衡解剖、双重时间失稳与 Lopez/Blackburn 质量阵对比}{11}{section.5.2}%
+\contentsline {chapter}{\numberline {第六章\hspace {.3em}}真实有限圆盘上的物理可实现性窗口与 JFM 成稿架构}{13}{chapter.6}%
+\contentsline {section}{\numberline {6.1}面向 \textit {Journal of Fluid Mechanics} 的六节物理架构}{13}{section.6.1}%

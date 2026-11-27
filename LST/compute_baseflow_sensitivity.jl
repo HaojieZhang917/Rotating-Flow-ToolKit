@@ -17,9 +17,9 @@ Output: results/baseflow_sensitivity/{report.md, scan.csv}
 include(joinpath(@__DIR__, "CavityLST.jl")); using .CavityLST
 include(joinpath(@__DIR__, "local_mode_tracking.jl"))
 using LinearAlgebra, Printf
-BLAS.set_num_threads(min(8, Sys.CPU_THREADS))
+BLAS.set_num_threads(1)
 const OUT = joinpath(@__DIR__, "results", "baseflow_sensitivity"); mkpath(OUT)
-const Re_h, N, NB = 1000.0, 149, 300
+const Re_h, N, NB = 1000.0, 149, 180
 const ZS, SIG = 0.955, 0.02
 const TARGETS = [(name="TypeI_R330_n16", R=330.0, n_t=16, wbar=8.0, alpha0=0.448780 - 0.014605im),
                  (name="TypeII_R100_n-7", R=100.0, n_t=-7, wbar=8.0, alpha0=0.279541 + 0.000615im)]
@@ -31,7 +31,26 @@ io = open(joinpath(OUT, "report.md"), "w")
 say(s) = (print(s); print(io, s); flush(io))
 blend(a, b, t) = CavityBase(a.Re_h, a.a_s, a.z, (1-t).*a.F .+ t.*b.F, (1-t).*a.G .+ t.*b.G, (1-t).*a.H .+ t.*b.H,
                             (1-t)*a.Pi + t*b.Pi, a.D, 0.0, 0)
-forcing(op) = (f = zeros(ComplexF64, 4op.n); f[1:op.n] .= exp.(-((op.z .- ZS).^2)./(2SIG^2)); f)
+function nl_forcing_lst(op, alpha_em; ell_s=1.60, tilt_deg=16.0)
+    r0 = op.R; n_em = round(Int, op.beta * r0)
+    na = fld(n_em, 2) + 16; nb = n_em - na
+    aa = 0.5 * real(alpha_em) + 0.35; ab = real(alpha_em) - aa
+    nz = op.n; Z = sqrt(op.Re_h); zv = Z .* op.z
+    function eddy_lst(nm, am, td)
+        ct = cosd(td); cr = sind(td)
+        chi = zeros(Float64, nz); dchi = zeros(Float64, nz)
+        for j in 2:nz-1
+            s = (Z - zv[j]) / ell_s; ex = exp(-0.5 * s^2)
+            chi[j] = 0.5 * ell_s * s^2 * ex
+            dchi[j] = s * (1.0 - 0.5 * s^2) * ex
+        end
+        u0 = ct .* dchi; v0 = -cr .* dchi
+        w0 = (ct * (im * am + 1.0 / r0) - cr * (im * nm / r0)) .* chi
+        sc = (1.0 / maximum(sqrt.(abs2.(u0) .+ abs2.(v0) .+ abs2.(w0)))) / r0
+        return vcat(ComplexF64.(sc .* u0), ComplexF64.(sc .* v0), ComplexF64.(sc .* w0), zeros(ComplexF64, nz))
+    end
+    return cross_source(op, eddy_lst(na, aa, +tilt_deg), aa, na / r0, eddy_lst(nb, ab, -tilt_deg), ab, nb / r0)
+end
 function solve_full(op, α, rhs)
     q = zeros(ComplexF64, 4op.n); P = op.raw[1] + α*op.raw[2] + α^2*op.raw[3]
     q[op.keep] .= P[op.keep, op.keep] \ rhs; q
@@ -70,7 +89,7 @@ for T in TARGETS
         xf = full_state(opt, x); n = opt.n
         zz = range(0, 0.3, length=3001); vz(t) = bary_interp(opt.z, xf[n+1:2n], t)
         zstar = zz[argmax(abs.(vz.(zz)))]; x = x ./ vz(zstar)
-        Λdir = residue_coefficient(opt, α, x, y, forcing(opt)[opt.keep])
+        Λdir = residue_coefficient(opt, α, x, y, nl_forcing_lst(opt, real(α))[opt.keep])
         say(@sprintf("| %s | %.4f | %.4f | %.6f %+.6fi | %.3f（全谱最近 %.1e） |\n", M, bb.K, 1 - bb.K, real(α), imag(α), jump, dmin))
         for nf in NF
             nh = T.n_t - nf; bf = nf/R; bh = nh/R
@@ -79,7 +98,7 @@ for T in TARGETS
             for af in AF
                 κ = α - af
                 qh = roughness_response(oph, κ)
-                qf = solve_full(opf, af, forcing(opf)[opf.keep])
+                qf = solve_full(opf, af, nl_forcing_lst(opf, af)[opf.keep])
                 Λ = residue_coefficient(opt, α, x, y, scattering_rhs(opt, α, qh, κ, bh, qf, af, bf).total)
                 push!(rows, join((T.name, M, bb.K, real(α), imag(α), nf, -T.wbar/nf, af, abs(Λdir), abs(Λ),
                                   abs(Λdir)/abs(Λ)*sqrt(Re_h)), ","))

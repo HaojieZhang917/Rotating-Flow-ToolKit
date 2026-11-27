@@ -1,0 +1,266 @@
+\documentclass[UTF8,zihao=-4,openany]{ctexbook}
+
+\usepackage[a4paper,margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,longtable,tabularx,array,multirow}
+\usepackage{graphicx}
+\graphicspath{{docs/paper1_technical_monograph/figures/}{figures/}}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\definecolor{DeepBlue}{HTML}{184E77}
+\definecolor{SoftBlue}{HTML}{EAF4FB}
+\definecolor{DeepGreen}{HTML}{1B7837}
+\definecolor{SoftGreen}{HTML}{EDF7F1}
+\definecolor{DeepOrange}{HTML}{B45309}
+\definecolor{SoftOrange}{HTML}{FFF4E6}
+\definecolor{DeepRed}{HTML}{9B2226}
+\definecolor{SoftRed}{HTML}{FFF0F0}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=DeepBlue,
+  urlcolor=DeepGreen,
+  citecolor=DeepOrange,
+  pdftitle={旋转热边界层的离心泵送、Boussinesq闭合失真与全BEK存在性物理专著},
+  pdfauthor={Rotating-Flow-ToolKit Research Monograph (2026-11-26)}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small 旋转热边界层物理专著（2026-11-26 流体物理升级版）}
+\fancyhead[RE,LO]{\small\leftmark}
+\fancyfoot[C]{\thepage}
+
+\setlist[itemize]{itemsep=0.25em,topsep=0.35em}
+\setlist[enumerate]{itemsep=0.25em,topsep=0.35em}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.3em}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\eps}{\epsilon}
+\newcommand{\Ro}{\mathrm{Ro}}
+\newcommand{\Pran}{\mathrm{Pr}}
+\newcommand{\Co}{\mathrm{Co}}
+\newcommand{\Rez}{\mathrm{Re}_R}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\order}{\mathcal{O}}
+\newcommand{\Winf}{W_\infty}
+\newcommand{\Hinf}{H_\infty}
+\newcommand{\Minf}{M_\infty}
+\newcommand{\Twt}{T_{w,t}}
+\newcommand{\Rot}{\Ro_t}
+\newcommand{\Geos}{\Gamma_{\mathrm{EoS}}}
+
+\newtcolorbox{keyresult}[1][]{
+  enhanced,breakable,colback=SoftGreen,colframe=DeepGreen,
+  title={核心流体物理定律与定理#1},fonttitle=\bfseries}
+\newtcolorbox{warningbox}[1][]{
+  enhanced,breakable,colback=SoftRed,colframe=DeepRed,
+  title={物理机制洞察与证据边界#1},fonttitle=\bfseries}
+\newtcolorbox{derivationbox}[1][]{
+  enhanced,breakable,colback=SoftBlue!45,colframe=DeepBlue,
+  title={精炼力学平衡与解析推导#1},fonttitle=\bfseries}
+
+\title{\textbf{\LARGE 旋转热边界层的离心泵送、Boussinesq 闭合失真\\与全 BEK 存在性物理专著}\\[0.8em]
+\large 流体物理主线版（融合三加三减：全 $\Ro\in[-1,+1]$ 冷热统一律、$\Geos>3/2$ 障碍定理、\\Sutherland 真实空气与 Lopez/Blackburn 时间谱，对应验证记录 \texttt{L001}--\texttt{L093}）}
+\author{Rotating-Flow-ToolKit 课题组技术文档}
+\date{2026 年 11 月 26 日}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\chapter{离心泵送的物理本质、文献脉络与三大核心发现}
+
+\section{旋转热边界层的核心物理引擎}
+
+B\"odewadt--Ekman--von K\'arm\'an（BEK）旋转边界层描述以角速度 $\Omega_D$ 旋转的平盘与上方以刚体角速度 $\Omega_F$ 旋转的环境流体之间的三维黏性--热耦合流动。维持半无限域定常自相似热边界层的\textbf{唯一物理引擎}，是近壁流体向外离心力 $\rho_w^* \Omega_D^2 r$ 与环境核心区向内径向压力梯度 $\partial_r p_{\mathrm{dyn}}^* = \rho_\infty^* \Omega_F^2 r$ 的对抗：
+\begin{itemize}
+  \item 当 $\rho_w^* \Omega_D^2 > \rho_\infty^* \Omega_F^2$ 时，近壁流体被离心甩出并诱发朝向盘面的\textbf{向下轴向抽吸}（$u_z^*(\infty) < 0$），这股迎面抽吸流将壁面热扩散限制在有限厚度内；
+  \item 一旦温度改变使 $\rho_w^* \Omega_D^2 \le \rho_\infty^* \Omega_F^2$，离心泵送关断或反转为向上吹离（$u_z^*(\infty) \ge 0$），热量向无穷远逃逸，热边界层发生物理上的\textbf{去局域化（delocalization）}。
+\end{itemize}
+
+\section{文献版图定位与三大物理裁决}
+
+快速旋转流的广义 Boussinesq 理论由 Lopez, Marques \& Avila (2013, \textit{JFM} 737, 56--77) 与 Blackburn, Lopez, Singh \& Smits (2021, \textit{JFM} 924, R1) 在封闭腔体中奠定（另见 Mayeli \& Sheard 2021, \textit{JFM}）；而在转盘与盘腔文献中（Soong 1996; Pitz et al.\ 2017, \textit{JFM}; Wang et al.\ 2023; Du et al.\ 2024, \textit{Phys.\ Rev.\ Fluids}）传统纯离心闭合仍广泛使用。另一方面，旋转边界层的吹吸去局域化、多层崩溃与有限盘有效域可追溯至 Kuiken (1971, \textit{JFM})、Bodonyi (1975, \textit{JFM})、Brady \& Durlofsky (1987, \textit{JFM}) 及 Hewitt, Duck \& Foster (1999, \textit{JFM})。本研究打通上述脉络，完成三层物理裁决（表~\ref{tab:three_closures}）。
+
+\begin{table}[htbp]
+\centering
+\caption{三大物理自洽闭合在旋转热边界层中的力学机制与存在性裁决}
+\label{tab:three_closures}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.5cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.7cm} X}
+\toprule
+物理闭合模型 & 旋流--浮力与物态特征 & 关键分岔与存在阈值 & 流体物理本质定性 \\
+\midrule
+I. 传统纯离心 Boussinesq & $\chi(T)s^2 + (V^2-s^2) - \omega^2$，$\nabla\cdot\bm{u}=0$ & $\Ro=-1$: $T_{w,c1}=1.04802173$, $T_{w,c2}=1.03014466$；尖点 $(-0.993729, 1.054586)$；上支含 2 个不稳定实模 & \textbf{静止热尾上的``幽灵向心浮力''伪影}。对实验室静止热气体（$V\to 0$）施加虚假向内推力 $-\gamma(T-1)s^2$，扼杀离心泵送。 \\
+\addlinespace
+II. 标架协变一致 Boussinesq (Lopez 2013; Blackburn 2021) & $\chi(T)V^2 - \omega^2$，$\chi=2-T$，$\nabla\cdot\bm{u}=0$ & 加热侧 $\Ro\in[-0.7141,-0.4704]$（$\Pran=0.72$）生出 \texttt{fold--tail} 多解楔；冷却侧 $\Ro=+0.3262$ 跌破 $T_w=0$ & \textbf{状态律线性化伪影（$\Geos=0<3/2$）}。高温侧过度减密迫使外层卷吸反号（$h_0>0$）；低温侧把冷流体密度封顶于 $2\rho_\infty^*$。 \\
+\addlinespace
+III. 零马赫理想气体（恒物性 / Chapman / Sutherland 空气） & $\chi(T)V^2 - \omega^2$，$\chi=1/T$，$\nabla\cdot(\rho^*\bm{u}^*)=0$ & 全区间 $\Ro\in[-1,+1)$ 与任意 $\Pran>0$ \textbf{零鞍结}；唯一母定律 $0 < T_w < (\Omega_D/\Omega_F)^2$ & \textbf{真实流体物理规律}。理想气体热力学凸性 $\Geos=2>3/2$ 构筑绝对抽吸障碍（$h_0<0$），统一支配加热关断与冷壁抽吸反转。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\chapter{全 \texorpdfstring{$\Ro\in[-1,+1]$}{Ro in [-1,+1]} 统一物理方程与``幽灵向心浮力''}
+
+\section{消除 \texorpdfstring{$\Ro=0$}{Ro=0} 奇点的物理速度--质量通量方程组}
+
+记 $s(\Ro) = (2-\Ro-\Ro^2)/2 = \Omega_D/\Omega^*$，$\omega(\Ro) = s(\Ro)+\Ro = \Omega_F/\Omega^*$。引入跨全区间 $\Ro\in[-1,+1]$（含精确 $\Ro=0$ 刚体共转态）均匀正则的物理相似变量（$\eta = z/\ell$）：
+\begin{equation}
+  \begin{aligned}
+    u_r^* &= r\Omega^*\,U(\eta), & u_\phi^* &= r\Omega^*\,V(\eta), \\
+    \rho^* u_z^* &= \rho_\infty^*\ell\Omega^*\,W(\eta), & T^* &= T_\infty^*\,T(\eta).
+  \end{aligned}
+  \label{eq:phys_vars}
+\end{equation}
+对任意 $\Ro\in[-1,+1]$，朝向盘面的向下抽吸恒对应 $\Winf \equiv W(\infty) < 0$（当 $\Ro\ne 0$ 时，$U=-\Ro F,\ V=s+\Ro G,\ W=-\Ro M$）。零马赫父方程组简化为直观的四条力学与热平衡：
+\begin{align}
+  W' + 2\chi(T)\,U &= 0, \label{eq:uni_W}\\
+  \bigl(\mu(T) U'\bigr)' - \bigl(\chi(T) U^2 + W U'\bigr) + \chi(T) V^2 - \omega(\Ro)^2 &= 0, \label{eq:uni_U}\\
+  \bigl(\mu(T) V'\bigr)' - \bigl(2\chi(T) U V + W V'\bigr) &= 0, \label{eq:uni_V}\\
+  \bigl(\kappa(T) T'\bigr)' - \Pran\,W T' &= 0, \label{eq:uni_T}
+\end{align}
+边界条件为：$W(0)=0,\ U(0)=0,\ V(0)=s(\Ro),\ T(0)=T_w$；$U(\infty)=0,\ V(\infty)=\omega(\Ro),\ T(\infty)=1$。真实空气采用非等比例 Sutherland 物性（$T_\infty^*=300\,\mathrm{K}$）：$\mu(T)=T^{3/2}(1+S_\mu)/(T+S_\mu)$（$S_\mu=0.368$），$\kappa(T)=T^{3/2}(1+S_k)/(T+S_k)$（$S_k=0.6467$）。
+
+\begin{warningbox}[：一句力学平衡点破 $\Ro=-1$ 传统伪鞍结（幽灵向心浮力）]
+传统纯离心闭合将式~\eqref{eq:uni_U} 中的旋流--压差项写为 $\chi(T)s^2 + (V^2-s^2) - \omega^2 = [\chi(T)V^2-\omega^2] + (1-\chi(T))(s^2-V^2)$。在 $\Ro=-1$（$s=1,\ \omega=0$）的热层外缘，流体在实验室系中\textbf{完全静止}（$V\to 0$），真实向心加速度为零；但传统模型漏乘科氏与相对曲率密度因子，对静止不动的热空气施加了虚假向内推力 $-\gamma(T-1)s^2 < 0$，在 $\Delta T = 0.04802$ 处人为扼杀了离心泵送（图~\ref{fig:fig1}）。
+\end{warningbox}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_von_karman_hierarchy_and_small_dT.pdf}
+  \caption{$\Ro=-1$ von K\'arm\'an 三大物理闭合对比与小温差误差层级。（a）传统模型因``幽灵向心浮力''在 $T_{w,c1}=1.04802$ 伪折返（右下插图），一致模型平滑延伸至 $T_w=2$，而零马赫恒物性、Chapman（DH 精确水平线）与 \textbf{Sutherland 真实空气}全程单调无折叠直达 $T_w=4$；（b）小温差下传统模型呈 $\order(\Delta T^1)$ 幽灵浮力误差，一致模型相对不可压理想气体精确达 $\order(\Delta T^2)$。}
+  \label{fig:fig1}
+\end{figure}
+
+% ============================================================================
+\chapter{跨越加热与冷却的全 BEK 存在性相图}
+
+由式~\eqref{eq:uni_T} 知，$T(\eta)\to 1$ 指数衰减要求远场维持向下抽吸 $\Winf < 0$，其充要物理条件是壁面离心力大于环境向心压差 $\rho_w^*\Omega_D^2 > \rho_\infty^*\Omega_F^2 \iff \chi(T_w)s(\Ro)^2 > \omega(\Ro)^2$。
+
+\begin{keyresult}[ 3.1（同向旋转全 BEK 家族的冷热统一存在律）]
+对零马赫理想气体（$\chi=1/T$，任意物性律与任意 $\Pran>0$），定常半无限自相似热边界层在全区间 $\Ro\in[-1,+1)$ 内存在的充要条件由\textbf{同一条物理母曲线}给出：
+\begin{equation}
+  0 < T_w < T_{w,\mathrm{tail}}^{\mathrm{LM}}(\Ro) \equiv \left(\frac{s(\Ro)}{\omega(\Ro)}\right)^2 = \left(\frac{\Omega_D}{\Omega_F}\right)^2.
+  \label{eq:master_bek}
+\end{equation}
+\begin{enumerate}
+  \item \textbf{亚旋转区（$-1\le\Ro<0,\ \Omega_D>\Omega_F$）}：$(s/\omega)^2 > 1$ 为加热上限，冷却侧恒存在；
+  \item \textbf{刚体共转 Ekman 点（$\Ro=0,\ \Omega_D=\Omega_F$）}：母曲线穿过 $(\Ro=0, T_w=1)$；任何盘面冷却 $0<T_w<1$ 均驱动纯离心自然对流抽吸（$\Winf < 0$），加热侧无衰减定常层；
+  \item \textbf{超旋转 B\"odewadt 区（$0<\Ro<1,\ \Omega_D<\Omega_F$）}：等温与加热壁（$T_w \ge 1 > (s/\omega)^2$）呈轴向吹离（$\Winf>0$），无衰减热层；\textbf{强冷却至 $T_w < (\Omega_D/\Omega_F)^2 < 1$ 时，致密冷壁层离心力反超核心压差，逆转吹离为抽吸并成核出自相似解}！而线性状态律 $\chi=2-T$ 将冷流体密度封顶于 $\chi(0)=2$，在 $\Ro=+0.326238$（$\Omega_F/\Omega_D=\sqrt{2}$）处跌破绝对零度 $T_w=0$，造成第二处物理失真（图~\ref{fig:fig2}、图~\ref{fig:fig3}）。
+\end{enumerate}
+\end{keyresult}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_global_phase_diagrams_boussinesq_vs_lowmach.pdf}
+  \caption{横跨全区间 $\Ro\in[-1,+1]$ 与冷热壁面的统一存在性总相图。（a）单一物理母定律 $0<T_w<(\Omega_D/\Omega_F)^2$ 统一支配亚旋转加热上限、$\Ro=0$ Ekman 冷壁对流与 $0<\Ro<1$ B\"odewadt 强冷却抽吸反转（圆点与三角为恒物性及 Sutherland 实测外推极限），而线性状态律在 $\Ro=+0.3262$ 假截断于 $T_w=0$；（b）亚旋转加热区放大：传统模型的幽灵浮力尖点环与一致模型的状态律伪影楔形区。}
+  \label{fig:fig2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_representative_branches_and_cusp_unfolding.pdf}
+  \caption{跨闭合与跨冷热流态的代表性平衡分支。（a）传统模型尖点退折叠；（b）一致模型折返与 Sutherland 空气在 $\Ro=-0.50$ 直达中和点 $3.24$ 的单调对比；（c）Sutherland 真实空气在 $\Ro=0$ Ekman 及 $\Ro=+0.10\dots+0.70$ 超旋转 B\"odewadt 区的冷壁抽吸反转分支。}
+  \label{fig:fig3}
+\end{figure}
+
+% ============================================================================
+\chapter{外层慢流形、热力学凸性判据 \texorpdfstring{$\Geos>3/2$}{Gamma\_EoS > 3/2} 与任意 \texorpdfstring{$\Pran$}{Pr} 障碍定理}
+
+在 $-1 < r \equiv \Ro < 0$ 抽吸趋近关断（$\eps = -\Minf \to 0^+$）时，外层厚度膨胀至 $\delta_{\mathrm{outer}} \sim \ell/\eps$（慢坐标 $Y = \eps\eta$，质量拉伸 $\dd\zeta = \theta^{-\sigma}\dd Y$），径向平衡退化为代数慢流形 $\chi(\theta(g))\,q(g)^2 = \omega^2$（$q=s+rg$），耦合外层输运 $g_{\zeta\zeta} + r\tilde{h}g_\zeta - q\tilde{h}_\zeta = 0$ 与 $\theta_{\zeta\zeta} + \Pran r\tilde{h}\theta_\zeta = 0$。
+
+\begin{derivationbox}[：一般状态律的热力学凸性指标 $\Geos$ 与任意 $\Pran\in(0,\infty)$ 相空间抽吸障碍]
+对任意光滑减密状态律 $\chi(\theta)>0,\ \chi'(\theta)<0$，沿慢流形 $\ln\chi(\theta(g)) + 2\ln q(g) = 2\ln|\omega|$ 求导两次得普适曲率比：
+\begin{equation}
+  \frac{\theta_{gg}(g)}{\theta_g(g)} = \frac{r}{q(g)}\bigl(2\,\Geos(\theta) - 3\bigr), \qquad \Geos(\theta) \equiv \frac{\chi(\theta)\,\chi''(\theta)}{\bigl(\chi'(\theta)\bigr)^2}.
+  \label{eq:gamma_eos}
+\end{equation}
+令 $p(g) \equiv g_\zeta > 0$，自远场 $g=1\ (\tilde{h}(1)=-1<0)$ 沿 $s_{\mathrm{back}} = 1-g$ 向壁面入口 $g=0$ 积分。在任何假设首次触及零抽吸面 $\tilde{h}(s_*)=0$ 处，含 $\Pran$ 项精确为零：
+\begin{equation}
+  \left.\frac{\dd\tilde{h}}{\dd(1-g)}\right|_{\tilde{h}=0} = -\frac{|\Ro|\,p(s_*)}{q(s_*)^2}\bigl(2\,\Geos - 3\bigr).
+  \label{eq:barrier_slope}
+\end{equation}
+\begin{itemize}
+  \item \textbf{理想气体（$\chi=1/\theta \implies \Geos \equiv 2 > 3/2$）}：式~\eqref{eq:barrier_slope} 严格为负（$-|\Ro|p/q^2 < 0$），零轴构成\textbf{绝对不可穿透障碍}！故对\textbf{一切 $\Pran\in(0,\infty)$ 与一切 $\Ro\in(-1,0)$} 恒有 $h_0^{\mathrm{LM}}(\Ro;\Pran) < 0$，外层永不反号、绝无 \texttt{fold--tail} 分岔；
+  \item \textbf{线性状态律（$\chi=1-\gamma(\theta-1) \implies \Geos \equiv 0 < 3/2$）}：零轴斜率反号为正（$+3|\Ro|p/(\chi q^2) > 0$），在任意 $\Pran>0$ 下均迫使外层入口速度越零变正，触发折返奇点 $\Rot(\Pran)$（图~\ref{fig:fig4}）。
+\end{itemize}
+\end{derivationbox}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_outer_dae_convexity_and_profile_collapse.pdf}
+  \caption{热力学凸性判据 $\Geos > 3/2$ 与任意 $\Pran$ 抽吸障碍验证。（a）线性状态律（$\Geos=0$，凹）与理想气体（$\Geos=2$，凸）慢流形对比；（b）跨 $\Pran\in[0.72, 20]$ 理想气体 $h_0$ 均被锁死在 $\tilde{h}=0$ 抽吸障碍下方，而线性状态律在所有 $\Pran$ 下均越零进入 $h_0>0$（右上插图为 $\Rot(\Pran)$ 轨迹）；（c）$N=320$ 外层慢流形空间塌缩与低马赫 $\order(\eps^1)$ 收敛率。}
+  \label{fig:fig4}
+\end{figure}
+
+% ============================================================================
+\chapter{近壁泵送退化、力敏感度解剖与时间特征谱动力学}
+
+\section{外层卷吸归零引发的内层泵送退化与 \texorpdfstring{$\Lambda$}{Lambda} 跨尺度层}
+
+在线性状态律内部，当 $\Ro \to \Rot$ 使外层卷吸 $h_0(\Ro) = c_h(\Ro-\Rot) \to 0$ 时，近壁 $\eta=\order(1)$ 黏性 Ekman 层的一阶径向泵送剪切 $F_1'(0) = c_D(\Ro-\Rot)$ 同步退化为零，选出跨尺度参数 $\Lambda = (\Ro-\Rot)/\eps = \order(1)$（$\Lambda_f \to -0.30$），且鞍结零模呈现内--外双层分级塌缩（图~\ref{fig:fig5}），与 Kuiken (1971) 及 Bodonyi (1975) 的双层去局域化结构形成热浮力对偶。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_crossover_scaling_and_nullmode_structure.pdf}
+  \caption{线性状态律内层泵送退化与跨尺度匹配。（a）$N=320$ 鞍结链以 $\Lambda_f\to -0.30$ 进入 $\order(\eps)$ 跨尺度层；（b）内--外泵送在固定 $\Lambda$ 下的塌缩；（c）剥离近壁无滑移层后四分量零模在纯外层的 $1.01\%$ 塌缩。}
+  \label{fig:fig5}
+\end{figure}
+
+\section{伴随力平衡解剖、双重时间失稳与 Lopez/Blackburn 质量阵对比}
+
+通过左零模伴随投影（图~\ref{fig:fig6}）与轴对称相似性子空间广义特征谱 $\bm{J}\widehat{\bm{q}} = \lambda\bm{\mathcal{B}}\widehat{\bm{q}}$（图~\ref{fig:fig7}，严格区别于三维螺旋涡稳定性），完成动力学闭环：
+\begin{enumerate}
+  \item \textbf{幽灵浮力占比与子午 $\order(\eps^4)$ 解耦}：传统 $\Ro=-1$ 折叠处径向科氏与曲率浮力占漏项净敏感度的 $95.2\%$；一致模型慢外层中径向平流敏感度按 $\propto\eps^4$ 暴跌五个数量级（图~\ref{fig:fig6}）。
+  \item \textbf{传统 $\Ro=-1$ 上支的``双重时间失稳''}：穿过第一鞍结（$1.04802$）第 1 个实模失稳，穿过第二鞍结（$1.03014$）\textbf{第 2 个实模继续由负变正（上支含 2 个不稳定模，而非重稳定）}，故 $T_w > 1.04802$ 全域无任何稳定相似性定常态（图~\ref{fig:fig7}a）。
+  \item \textbf{Lopez (2013) 与 Blackburn (2021) 的非定常分野}：远场连续谱精确锚定于科氏惯性波频率 $\mathrm{Im}(\lambda)=\pm 2\omega(\Ro)$；Lopez（单位质量阵 $\mathcal{M}_\rho=1$）与 Blackburn（变密度质量阵 $\mathcal{M}_\rho=\chi(\overline{T})$）在完全相同的鞍结点 $T_{w,c}=1.82086$ 处过零，而 Blackburn 因高温轻气体动量惯性降低使热容项占优，将折返后失稳增长率缓和约 $28\%$（图~\ref{fig:fig7}b）。
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig6_six_channel_adjoint_sensitivities.pdf}
+  \caption{力平衡伴随敏感度解剖。（a）传统 $\Ro=-1$ 幽灵浮力的科氏--曲率配对占比（$95.2\%$）与 36 组有限差分校验；（b）随抽吸减弱径向子午平流通道呈 $\propto\eps^4$ 高阶解耦。}
+  \label{fig:fig6}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig7_global_homotopy_escape_and_nucleation.pdf}
+  \caption{相似性子空间时间特征谱与全局同伦逃逸。（a）传统 $\Ro=-1$ 三解分支的 $0\to 1\to 2$ 双重失稳；（b）一致 $\Ro=-0.60$ 鞍结处 Lopez (2013) 与 Blackburn (2021) 质量阵的同点过零与 $28\%$ 热容调制（$N=200$）；（c）消除幽灵浮力时折叠点的 $(1-s)^{-1}$ 零密度逃逸。}
+  \label{fig:fig7}
+\end{figure}
+
+% ============================================================================
+\chapter{真实有限圆盘上的物理可实现性窗口与 JFM 成稿架构}
+
+当抽吸减弱为 $\eps = |\Winf|/|\Ro| \ll 1$ 时，热与旋流外层厚度增厚至 $\delta_{\mathrm{outer}} \sim \ell/\eps$。由完整轴对称 Navier--Stokes 方程的尺度竞争（衔接 Brady \& Durlofsky 1987, \textit{JFM}），一维 BEK 自相似理论在真实有限装置上的物理可实现性由三重无量纲准则刻画（图~\ref{fig:fig8}）：
+\begin{equation}
+  \Pi_R \equiv \frac{R}{\delta_{\mathrm{outer}}} = \eps\sqrt{\Rez} \gg 1, \qquad
+  \Pi_H \equiv \frac{H_c}{\delta_{\mathrm{outer}}} = \eps\,\frac{H_c}{\ell} \gg 1, \qquad
+  \frac{g\beta^*|T_w^*-T_\infty^*|}{\Omega^{*2}\ell} \ll \eps^3.
+  \label{eq:realizability}
+\end{equation}
+一旦逼近中和阈值使 $\delta_{\mathrm{outer}} \sim R$（$\Pi_R \sim 1$），纵横比升至 $z/R \sim 1$，径向拉普拉斯扩散与法向扩散同阶（$|\widehat{c}_{rr}/\widehat{c}_r| \propto \eps^{-2}$），流动自然过渡为二维轴对称椭圆外层区。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig8_finite_disk_realizability_and_spectral_scaling.pdf}
+  \caption{有限圆盘物理可实现性窗口。（a）外层增厚 $\delta_{\mathrm{outer}}\sim\ell/\eps$ 驱动径向拉普拉斯扩散按 $\eps^{-1}$ 跃升；（b）盘径纵横比判据 $\Pi_R = \eps\sqrt{\Rez}$、顶盖间隙判据 $\Pi_H$ 与轴向重力阈值共同围成的三维物理有效域。}
+  \label{fig:fig8}
+\end{figure}
+
+\section{面向 \texorpdfstring{\textit{Journal of Fluid Mechanics}}{Journal of Fluid Mechanics} 的六节物理架构}
+
+本专著第 2--6 章与图~\ref{fig:fig1}--图~\ref{fig:fig8} 已完全对齐 JFM 流体物理叙事：Sec.~2 统一物理方程与幽灵浮力（Fig.~1）$\to$ Sec.~3 全 BEK 冷热统一存在律（Figs.~2--3）$\to$ Sec.~4 热力学凸性 $\Geos>3/2$ 与任意 $\Pran$ 抽吸障碍定理（Fig.~4）$\to$ Sec.~5 内层泵送退化、伴随力解剖与 Lopez/Blackburn 时间谱（Figs.~5--7）$\to$ Sec.~6 有限圆盘物理可实现窗口与结论（Fig.~8）。
+
+\end{document}

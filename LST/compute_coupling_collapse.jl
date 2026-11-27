@@ -38,9 +38,28 @@ function edges(b)
     return zq[k+1], 1 - ys
 end
 m_inviscid(alpha, beta, omega, K) = (sig = omega + beta*(1 - K); f = 2K/R; sqrt(complex((alpha^2 + beta^2)*sig^2/(sig^2 - f^2))))
-function forcings(op, Re)
-    zc = 1 - 0.045*sqrt(1000/Re); sg = 0.02*sqrt(1000/Re); g = exp.(-((op.z .- zc).^2) ./ (2sg^2))
-    return [(f = zeros(ComplexF64, 4op.n); f[(k-1)*op.n+1:k*op.n] .= g; f[op.keep]) for k in 1:3]
+function forcings(op, alpha_em)
+    r0 = op.R; n_em = round(Int, op.beta * r0)
+    na = fld(n_em, 2) + 16; nb = n_em - na
+    aa = 0.5 * real(alpha_em) + 0.35; ab = real(alpha_em) - aa
+    nz = op.n; Z = sqrt(op.Re_h); zv = Z .* op.z
+    function eddy_lst(nm, am, td)
+        ct = cosd(td); cr = sind(td)
+        chi = zeros(Float64, nz); dchi = zeros(Float64, nz)
+        for j in 2:nz-1
+            s = (Z - zv[j]) / 1.60; ex = exp(-0.5 * s^2)
+            chi[j] = 0.5 * 1.60 * s^2 * ex
+            dchi[j] = s * (1.0 - 0.5 * s^2) * ex
+        end
+        u0 = ct .* dchi; v0 = -cr .* dchi
+        w0 = (ct * (im * am + 1.0 / r0) - cr * (im * nm / r0)) .* chi
+        sc = (1.0 / maximum(sqrt.(abs2.(u0) .+ abs2.(v0) .+ abs2.(w0)))) / r0
+        return vcat(ComplexF64.(sc .* u0), ComplexF64.(sc .* v0), ComplexF64.(sc .* w0), zeros(ComplexF64, nz))
+    end
+    f1 = cross_source(op, eddy_lst(na, aa, +16.0), aa, na / r0, eddy_lst(nb, ab, -16.0), ab, nb / r0)[op.keep]
+    f2 = cross_source(op, eddy_lst(na, aa, +74.0), aa, na / r0, eddy_lst(nb, ab, -74.0), ab, nb / r0)[op.keep]
+    f3 = cross_source(op, eddy_lst(na, aa, +16.0), aa, na / r0, eddy_lst(nb, ab, +64.0), ab, nb / r0)[op.keep]
+    return [f1, f2, f3]
 end
 embed(op, x) = (f = zeros(ComplexF64, 4op.n); f[op.keep] .= x; f)
 blend(a, b, t) = CavityBase(a.Re_h, a.a_s, a.z, (1-t).*a.F .+ t.*b.F, (1-t).*a.G .+ t.*b.G, (1-t).*a.H .+ t.*b.H,
@@ -87,7 +106,7 @@ for C in CASES
     zz = range(0, 0.3, length=3001); vz(t) = bary_interp(opt.z, xf[n+1:2n], t)
     x = x ./ vz(zz[argmax(abs.(vz.(zz)))]); xf = embed(opt, x)
     Q = transpose(y)*(opt.L1 + 2α*opt.L2)*x
-    F = forcings(opt, Re)
+    F = forcings(opt, real(α))
     # ---------------- direct path: regular part at alpha_n, per forcing direction
     Ldir = [(transpose(y)*f)/Q for f in F]
     function qreg(f, L, d)
@@ -116,8 +135,8 @@ for C in CASES
         opf = cavity_pencil(b, R, bf, om; N=N, pressure=:PN2); oph = cavity_pencil(b, R, bh, 0.0; N=N, pressure=:PN2)
         ef = [m.alpha for m in cavity_spectrum(opf; shift=0.2+0im, maxabs=3.0)]
         eh = [m.alpha for m in cavity_spectrum(oph; shift=0.3+0im, maxabs=3.0)]
-        Ff = forcings(opf, Re)
         for af in AF
+            Ff = forcings(opf, af)
             κ = α - af; qh = roughness_response(oph, κ)
             lu = lu!(Matrix(pmat(opf, af)[opf.keep, opf.keep]))
             U = ComplexF64[]; V = ComplexF64[]; L = ComplexF64[]; Ar = Float64[]; As = Float64[]

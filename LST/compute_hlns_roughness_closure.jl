@@ -106,13 +106,7 @@ end
 Direct (`n_t=16`) stator body-force vector with either `:radial` or `:azimuthal` polarization.
 """
 function ds_direct_rhs_dir(Zg, R, carrier, kind=:radial)
-    hlns_rhs(Zg, R; body=(r, ζ) -> begin
-        e = exp(-0.5 * ((r - DS_CENTER) / 12)^2 -
-                0.5 * ((Zg.Z - ζ - DS_D1) / DS_ZWIDTH)^2) * cis(carrier * (r - DS_CENTER))
-        kind == :radial && return (e, 0, 0)
-        kind == :azimuthal && return (0, e, 0)
-        error("unknown forcing kind: $kind")
-    end)
+    return v2_source_rhs(Zg, R, kind, DS_D1; n_em=DS_NT, alpha_em=carrier)
 end
 
 """
@@ -170,7 +164,7 @@ function rc_compute_stator_scaling(direct_conv, scat_ref)
 
         for nf in DS_NFS
             op_inc, iF = ie_factored_operator(Zg, R, nf, DS_OM, sig)
-            rhs_inc = v2_source_rhs(Zg, R, :radial, DS_D1)
+            rhs_inc = v2_source_rhs(Zg, R, :radial, DS_D1; n_em=nf, alpha_em=DS_CARRIER)
             qi, resid_inc = ie_solve(iF, op_inc, rhs_inc, "stator-edge incident Re=$re nf=$nf")
             vi = velocity_field(qi, Zg, R)
             _, ui_tup = ds_stator_edge(vi, Zg, R, base, DS_CENTER)
@@ -265,8 +259,8 @@ function rc_spot_checks_and_polarization(scat_ref, direct_conv)
     i360 = findfirst(==(360.0), DS_RADII)
 
     op_in, iF = ie_factored_operator(Zg, R, nf, DS_OM, sig)
-    qi_r, resid_inc_r = ie_solve(iF, op_in, v2_source_rhs(Zg, R, :radial, DS_D1), "inc e_r Re=$re nf=$nf")
-    qi_t, resid_inc_t = ie_solve(iF, op_in, v2_source_rhs(Zg, R, :azimuthal, DS_D1), "inc e_theta Re=$re nf=$nf")
+    qi_r, resid_inc_r = ie_solve(iF, op_in, v2_source_rhs(Zg, R, :radial, DS_D1; n_em=nf, alpha_em=DS_CARRIER), "inc e_r Re=$re nf=$nf")
+    qi_t, resid_inc_t = ie_solve(iF, op_in, v2_source_rhs(Zg, R, :azimuthal, DS_D1; n_em=nf, alpha_em=DS_CARRIER), "inc e_theta Re=$re nf=$nf")
     inc_r = velocity_field(qi_r, Zg, R)
     inc_t = velocity_field(qi_t, Zg, R)
     op_in = nothing; iF = nothing; qi_r = nothing; qi_t = nothing; GC.gc()
