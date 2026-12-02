@@ -275,20 +275,22 @@ end
 function main()
     mkpath(OUTDIR)
 
-    println("=== Experiment 1: Ro=-1 full-branch comparison (Tw in [1, 3]) ===")
-    r1 = run_ro_minus1_comparison(160)
-    open(joinpath(OUTDIR, "ro_minus1_hierarchy_branches.csv"), "w") do io
-        println(io, "model,Tw,Minf_or_Hinf,tau_r_wall,tau_phi_wall,q_wall,sigma_ratio,residual")
-        for r in r1
-            @printf(io, "%s,%.6f,%.12f,%.12f,%.12f,%.12f,%.4e,%.4e\n",
-                r.model, r.Tw, r.Minf, r.tau_r_wall, r.tau_phi_wall, r.q_wall, r.sigma_ratio, r.residual)
+    if !("--skip-exp1" in ARGS)
+        println("=== Experiment 1: Ro=-1 full-branch comparison (Tw in [1, 3]) ===")
+        r1 = run_ro_minus1_comparison(160)
+        open(joinpath(OUTDIR, "ro_minus1_hierarchy_branches.csv"), "w") do io
+            println(io, "model,Tw,Minf_or_Hinf,tau_r_wall,tau_phi_wall,q_wall,sigma_ratio,residual")
+            for r in r1
+                @printf(io, "%s,%.6f,%.12f,%.12f,%.12f,%.12f,%.4e,%.4e\n",
+                    r.model, r.Tw, r.Minf, r.tau_r_wall, r.tau_phi_wall, r.q_wall, r.sigma_ratio, r.residual)
+            end
         end
-    end
-    for m in ("consistent_boussinesq", "solenoidal_idealgas_diag", "lowmach_constprop", "lowmach_sigma_0.7", "lowmach_chapman")
-        sub = filter(x -> x.model == m, r1)
-        last_r = sub[end]
-        @printf("  %-26s reached Tw=%.2f Minf=%+.8f min(sig_ratio)=%.3e\n",
-            m, last_r.Tw, last_r.Minf, minimum(getfield.(sub, :sigma_ratio)))
+        for m in ("consistent_boussinesq", "solenoidal_idealgas_diag", "lowmach_constprop", "lowmach_sigma_0.7", "lowmach_chapman")
+            sub = filter(x -> x.model == m, r1)
+            last_r = sub[end]
+            @printf("  %-26s reached Tw=%.2f Minf=%+.8f min(sig_ratio)=%.3e\n",
+                m, last_r.Tw, last_r.Minf, minimum(getfield.(sub, :sigma_ratio)))
+        end
     end
 
     println("\n=== Experiment 2: Multi-Ro heated-branch phase-diagram & monotonicity audit (N=160, 240) ===")

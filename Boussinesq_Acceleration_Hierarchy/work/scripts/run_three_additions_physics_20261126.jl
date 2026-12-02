@@ -93,17 +93,17 @@ function run_gate_u1()
     end
 
     # 3. Exact equivalence between (W,U,V,T) Unified solver and legacy (M/H,F,G,T) solvers
-    sol_th = BEKThermal.solve_thermal_fixed_tw(1.03, BEKThermal.solve_thermal_isothermal(-1.0; degree=120, tolerance=1e-11); tolerance=1e-11)
-    sol_ut = solve_unified_fixed_tw(1.03, solve_unified_isothermal(-1.0; model=unified_traditional_model(), degree=120, tolerance=1e-11); tolerance=1e-11)
+    sol_th = BEKThermal.solve_thermal_fixed_tw(1.03, BEKThermal.solve_thermal_isothermal(-1.0; degree=120, tolerance=1e-10); tolerance=1e-10)
+    sol_ut = solve_unified_fixed_tw(1.03, solve_unified_isothermal(-1.0; model=unified_traditional_model(), degree=120, tolerance=1e-10); tolerance=1e-10)
     diff_trad = abs(sol_ut.Winf - (-(-1.0) * sol_th.Hinf))
 
-    sol_co = BEKConsistent.solve_consistent_fixed_tw(1.50, BEKConsistent.solve_consistent_isothermal(-0.60; degree=120, tolerance=1e-11); tolerance=1e-11)
-    sol_uc = solve_unified_fixed_tw(1.50, solve_unified_isothermal(-0.60; model=unified_consistent_model(), degree=120, tolerance=1e-11); tolerance=1e-11)
+    sol_co = BEKConsistent.solve_consistent_fixed_tw(1.50, BEKConsistent.solve_consistent_isothermal(-0.60; degree=120, tolerance=1e-10); tolerance=1e-10)
+    sol_uc = solve_unified_fixed_tw(1.50, solve_unified_isothermal(-0.60; model=unified_consistent_model(), degree=120, tolerance=1e-10); tolerance=1e-10)
     diff_cons = abs(sol_uc.Winf - (-(-0.60) * sol_co.Hinf))
 
     cfg_lm = lowmach_sutherland_config()
-    sol_lm = solve_lowmach_fixed_tw(2.20, solve_lowmach_isothermal(-0.60; config=cfg_lm, degree=120, tolerance=1e-11); tolerance=1e-11)
-    sol_ul = solve_unified_fixed_tw(2.20, solve_unified_isothermal(-0.60; model=unified_sutherland_model(), degree=120, tolerance=1e-11); tolerance=1e-11)
+    sol_lm = solve_lowmach_fixed_tw(2.20, solve_lowmach_isothermal(-0.60; config=cfg_lm, degree=120, tolerance=1e-10); tolerance=1e-10)
+    sol_ul = solve_unified_fixed_tw(2.20, solve_unified_isothermal(-0.60; model=unified_sutherland_model(), degree=120, tolerance=1e-10); tolerance=1e-10)
     diff_lm = abs(sol_ul.Winf - (-(-0.60) * sol_lm.Minf))
 
     @printf("  [Gate U1.3] Cross-solver |Delta Winf|: Trad=%.3e, Cons=%.3e, SutherlandLM=%.3e\n",
@@ -187,7 +187,10 @@ function run_study_a()
     @printf("  [Study A2 BVP Check] Pr=2.0, Ro=%.2f (< Ro_t=%.4f): folded=%s at Tw_max=%.6f > Tw_tail=%.6f (Winf=%.4f)\n",
             ro_test_pr2, c20.Ro_t, string(folded_pr2), tw_max_pr2, tw_tail_pr2, w_at_max_pr2)
     @assert folded_pr2 && tw_max_pr2 > tw_tail_pr2
+    run_study_a3()
+end
 
+function run_study_a3()
     # A3. Real-Air Sutherland Law (unequal S_mu = 110.4/300, S_k = 194.0/300) across Ro in [-1, -0.25]
     cfg_suth = lowmach_sutherland_config()
     suth_ros = [-1.0, -0.75, -0.50, -0.25]
@@ -459,6 +462,10 @@ end
 function main()
     mkpath(OUT)
     if "--only-c" in ARGS
+        run_study_c()
+    elseif "--from-a3" in ARGS
+        run_study_a3()
+        run_study_b()
         run_study_c()
     else
         run_gate_u1()

@@ -149,26 +149,39 @@ def plot_wavenumber_spectrum(output):
             band = (alpha >= 0.02) & (alpha <= 0.16)
             gur, gvr = (complex_column(g, c) for c in ("ur", "vr"))
             lur, lvr = (complex_column(l, c) for c in ("ur", "vr"))
-            gtu = complex_column(g, "tu")
-            ltu = complex_column(l, "tu")
+            gtv = complex_column(g, "tv")
+            ltv = complex_column(l, "tv")
             g_uhr = np.hypot(abs(gur), abs(gvr))
             l_uhr = np.hypot(abs(lur), abs(lvr))
+            ab = alpha[band]
 
-            axes[0, column].semilogy(alpha[band], g_uhr[band], "-", color=color,
+            axes[0, column].semilogy(ab, g_uhr[band], "-", color=color,
                                      label=fr"HLNS, $Re_h={re}$")
-            axes[0, column].semilogy(alpha[band], l_uhr[band], "--", color=color,
+            axes[0, column].semilogy(ab, l_uhr[band], "--", color=color,
                                      label=fr"Local, $Re_h={re}$")
-            axes[1, column].semilogy(alpha[band], g["Th"][band], "-", color=color)
-            axes[1, column].semilogy(alpha[band], l["Th"][band], "--", color=color)
-            axes[2, column].plot(alpha[band], np.rad2deg(np.angle(gtu[band])), "-", color=color)
-            axes[2, column].plot(alpha[band], np.rad2deg(np.angle(ltu[band])), "--", color=color)
+            axes[1, column].semilogy(ab, g["Th"][band], "-", color=color)
+            axes[1, column].semilogy(ab, l["Th"][band], "--", color=color)
+
+            def unwrap_pair(g_arr, l_arr, a_sub, a0=0.10):
+                ga, la = np.angle(g_arr), np.angle(l_arr)
+                gu, lu = np.unwrap(ga), np.unwrap(la)
+                i0 = int(np.argmin(np.abs(a_sub - a0)))
+                tg = ga[i0] - (2 * np.pi if ga[i0] > np.deg2rad(100.0) else 0.0)
+                gu = gu - 2 * np.pi * np.round((gu[i0] - tg) / (2 * np.pi))
+                lu = lu - 2 * np.pi * np.round((lu[i0] - gu[i0]) / (2 * np.pi))
+                return np.rad2deg(gu), np.rad2deg(lu)
+
+            gp, lp = unwrap_pair(gtv[band], ltv[band], ab)
+            axes[2, column].plot(ab, gp, "-", color=color)
+            axes[2, column].plot(ab, lp, "--", color=color)
 
             for a_sample in (0.04, 0.0461, 0.06, 0.08, 0.10, 0.12, 0.14):
                 idx = int(np.argmin(np.abs(alpha - a_sample)))
+                ib = int(np.argmin(np.abs(ab - alpha[idx])))
                 rows.append((re, n, float(alpha[idx]), float(g_uhr[idx]), float(l_uhr[idx]),
                              float(g["Th"][idx]), float(l["Th"][idx]),
-                             float(abs(gtu[idx])), float(abs(ltu[idx])),
-                             float(np.angle(gtu[idx], deg=True)), float(np.angle(ltu[idx], deg=True))))
+                             float(abs(gtv[idx])), float(abs(ltv[idx])),
+                             float(gp[ib]), float(lp[ib])))
 
         for ax in axes[:, column]:
             ax.axvline(0.10, color="0.5", lw=0.8, ls=":")
@@ -176,17 +189,16 @@ def plot_wavenumber_spectrum(output):
                 ax.axvline(0.0464, color="0.35", lw=0.8, ls="-.")
             ax.grid(axis="y", alpha=0.2)
         axes[2, column].set_xlabel(r"Radial wavenumber $\alpha\delta$")
-        axes[2, column].set_ylim(-185, 185)
     axes[0, 0].set_ylabel(r"$|\tilde U_{h,r}(\alpha)|$")
     axes[1, 0].set_ylabel(r"Spectral transfer $T_h(\alpha)$")
-    axes[2, 0].set_ylabel(r"Spectral phase $\arg T_u(\alpha)$ [deg]")
+    axes[2, 0].set_ylabel(r"Unwrapped phase $\arg T_v(\alpha)$ [deg]")
     axes[0, 1].legend(frameon=False, fontsize=8)
     fig.suptitle(r"Radial wavenumber spectrum comparison, $\omega_R/\Omega=8$")
     fig.savefig(output / "wavenumber_spectrum.png", dpi=240)
     plt.close(fig)
 
     header = ("Re,n,alpha,hlns_Uhr,local_Uhr,hlns_Th,local_Th,"
-              "hlns_Tu_amp,local_Tu_amp,hlns_Tu_phase_deg,local_Tu_phase_deg")
+              "hlns_Tv_amp,local_Tv_amp,hlns_Tv_phase_deg,local_Tv_phase_deg")
     np.savetxt(output / "wavenumber_comparison.csv", rows, delimiter=",", header=header,
                comments="", fmt=["%d", "%d"] + ["%.10g"] * 9)
 

@@ -1,9 +1,9 @@
-This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.11.23)  26 NOV 2026 17:36
+This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.11.28)  28 NOV 2026 19:13
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
-**docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2026-11-26.tex
-(./docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2026-11-26.tex
+**BEK_Fluid_Physics_Monograph_2026-11-26.tex
+(./BEK_Fluid_Physics_Monograph_2026-11-26.tex
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
 (/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexbook.cls
@@ -1046,7 +1046,7 @@ File: bkm-dvipdfm.def 2023-12-10 v1.31 bookmark driver for dvipdfm (HO)
 ))
 Package hyperref Info: Option `colorlinks' set `true' on input line 32.
 
-(docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2026-11-26.aux)
+(./BEK_Fluid_Physics_Monograph_2026-11-26.aux)
 \openout1 = `BEK_Fluid_Physics_Monograph_2026-11-26.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 76.
@@ -1192,7 +1192,7 @@ Package fontspec Info: Font family 'FandolFang-Regular(0)' created for font
 [1
 
 
-] (docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2026-11-26.toc)
+] (./BEK_Fluid_Physics_Monograph_2026-11-26.toc)
 \tf@toc=\write4
 \openout4 = `BEK_Fluid_Physics_Monograph_2026-11-26.toc'.
 
@@ -1200,82 +1200,101 @@ Package fontspec Info: Font family 'FandolFang-Regular(0)' created for font
 
 ]
 第一章
-
-Underfull \hbox (badness 1189) in paragraph at lines 109--109
-[]|\TU/FandolSong-Regular(0)/b/n/9.03374 真 实 流 体 物 理 规 律\TU/FandolSong-Regular(
-0)/m/n/9.03374 。|  理 想 气 体 热 力 学 凸 性
- []
-
 [3
 
-] [4]
+]
+Overfull \hbox (1.48132pt too wide) in paragraph at lines 112--112
+\OT1/cmr/m/n/9.03374 [\OMS/cmsy/m/n/9.03374 ^^@\OT1/cmr/m/n/9.03374 0\OML/cmm/m
+/it/9.03374 :\OT1/cmr/m/n/9.03374 71414615\OML/cmm/m/it/9.03374 ; \OMS/cmsy/m/n
+/9.03374 ^^@\OT1/cmr/m/n/9.03374 0\OML/cmm/m/it/9.03374 :\OT1/cmr/m/n/9.03374 4
+7036742]$ 
+ []
+
+
+Underfull \hbox (badness 1946) in paragraph at lines 112--112
+[]|\TU/FandolSong-Regular(0)/b/n/9.03374 状 态 方 程 线 性 化 伪 影  |（$\OT1/cmr/m/n/9.0
+3374 ^^@[] = 0 \OML/cmm/m/it/9.03374 <
+ []
+
+[4]
 第二章
-File: docs/paper1_technical_monograph/figures/fig1_von_karman_hierarchy_and_sma
-ll_dT.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig1_von_karman_hierarchy_and_smal
-l_dT.pdf>
 [5
 
-] [6]
+]
+File: figures/fig1_von_karman_hierarchy_and_small_dT.pdf Graphic file (type pdf
+)
+<use figures/fig1_von_karman_hierarchy_and_small_dT.pdf>
+ [6] [7]
 第三章
-File: docs/paper1_technical_monograph/figures/fig2_global_phase_diagrams_boussi
-nesq_vs_lowmach.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig2_global_phase_diagrams_boussin
-esq_vs_lowmach.pdf>
-File: docs/paper1_technical_monograph/figures/fig3_representative_branches_and_
-cusp_unfolding.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig3_representative_branches_and_c
-usp_unfolding.pdf>
-[7
+[8
 
-] [8]
+]
+File: figures/fig2_global_phase_diagrams_boussinesq_vs_lowmach.pdf Graphic file
+ (type pdf)
+<use figures/fig2_global_phase_diagrams_boussinesq_vs_lowmach.pdf>
+File: figures/fig3_representative_branches_and_cusp_unfolding.pdf Graphic file 
+(type pdf)
+<use figures/fig3_representative_branches_and_cusp_unfolding.pdf>
+
+Underfull \hbox (badness 10000) in paragraph at lines 249--249
+[]|\TU/FandolSong-Regular(0)/m/n/7.52812 外 层 \TU/lmr/m/n/7.52812 DAE $\OML/cmm/
+m/it/7.52812 h[]\OT1/cmr/m/n/7.52812 ([][]) = 0$\TU/FandolSong-Regular(0)/m/n/7
+.52812 ，| $\OML/cmm/m/it/7.52812 T[] \OT1/cmr/m/n/7.52812 =
+ []
+
+[9] [10]
 第四章
-File: docs/paper1_technical_monograph/figures/fig4_outer_dae_convexity_and_prof
-ile_collapse.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig4_outer_dae_convexity_and_profi
-le_collapse.pdf>
-[9
-
-] [10]
-第五章
-File: docs/paper1_technical_monograph/figures/fig5_crossover_scaling_and_nullmo
-de_structure.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig5_crossover_scaling_and_nullmod
-e_structure.pdf>
 [11
 
 ]
-File: docs/paper1_technical_monograph/figures/fig6_six_channel_adjoint_sensitiv
-ities.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig6_six_channel_adjoint_sensitivi
-ties.pdf>
-File: docs/paper1_technical_monograph/figures/fig7_global_homotopy_escape_and_n
-ucleation.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig7_global_homotopy_escape_and_nu
-cleation.pdf>
+File: figures/fig4_outer_dae_convexity_and_profile_collapse.pdf Graphic file (t
+ype pdf)
+<use figures/fig4_outer_dae_convexity_and_profile_collapse.pdf>
  [12]
-第六章
-File: docs/paper1_technical_monograph/figures/fig8_finite_disk_realizability_an
-d_spectral_scaling.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig8_finite_disk_realizability_and
-_spectral_scaling.pdf>
-[13
+第五章
+File: figures/fig5_crossover_scaling_and_nullmode_structure.pdf Graphic file (t
+ype pdf)
+<use figures/fig5_crossover_scaling_and_nullmode_structure.pdf>
 
-] [14]
-(docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2026-11-26.aux)
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [13
+
+]
+File: figures/fig6_six_channel_adjoint_sensitivities.pdf Graphic file (type pdf
+)
+<use figures/fig6_six_channel_adjoint_sensitivities.pdf>
+File: figures/fig7_global_homotopy_escape_and_nucleation.pdf Graphic file (type
+ pdf)
+<use figures/fig7_global_homotopy_escape_and_nucleation.pdf>
+
+[14] [15]
+第六章
+
+Underfull \hbox (badness 1231) in paragraph at lines 422--424
+\TU/FandolSong-Regular(0)/m/n/12.045 柱 坐 标 伴 随 算 子 投 影 直 接 印 证 了 这 一 几 何 机 制：| 
+ 随 $\OML/cmm/m/it/12.045 ^^O \OMS/cmsy/m/n/12.045 ! \OT1/cmr/m/n/12.045 0[]$\TU
+/FandolSong-Regular(0)/m/n/12.045 ，|  一 阶 径 向 平 流 漂 移 按
+ []
+
+File: figures/fig8_finite_disk_realizability_and_spectral_scaling.pdf Graphic f
+ile (type pdf)
+<use figures/fig8_finite_disk_realizability_and_spectral_scaling.pdf>
+[16
+
+] [17] (./BEK_Fluid_Physics_Monograph_2026-11-26.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2022/08/05>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 35527 strings out of 476415
- 818048 string characters out of 5792681
- 1939627 words of memory out of 5000000
- 56864 multiletter control sequences out of 15000+600000
- 583291 words of font info for 167 fonts, out of 8000000 for 9000
+ 35671 strings out of 476415
+ 822766 string characters out of 5792681
+ 1965627 words of memory out of 5000000
+ 56986 multiletter control sequences out of 15000+600000
+ 585905 words of font info for 193 fonts, out of 8000000 for 9000
  264 hyphenation exceptions out of 8191
- 93i,14n,99p,1256b,896s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 93i,16n,99p,1224b,1002s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2
-026-11-26.pdf (14 pages).
+Output written on BEK_Fluid_Physics_Monograph_2026-11-26.pdf (17 pages).

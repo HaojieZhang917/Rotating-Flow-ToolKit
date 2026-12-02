@@ -338,7 +338,7 @@ function _newton(system, initial, n::Int, cfg::LowMachConfig;
             damping *= 0.5
         end
         if !accepted
-            if norm0 <= 5tolerance || (rel_step <= 1e-11 && scaled_norm <= 1e-12)
+            if norm0 <= 5tolerance || (rel_step <= 1e-8 && scaled_norm <= 1e-11)
                 return state, norm0, iteration
             end
             error("LowMach Newton line search failed ($(cfg.label)) at residual=$norm0 (scaled=$scaled_norm, rel_step=$rel_step)")

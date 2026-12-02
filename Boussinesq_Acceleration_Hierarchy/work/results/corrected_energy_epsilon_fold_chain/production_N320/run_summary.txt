@@ -5,5 +5,5 @@ c=0.500000
 Pr=0.720000
 gamma=1.000000
 points=5
-last_delta_Ro=1.262727879005e-03
-last_delta_Tw=-1.300564682825e-03
+last_delta_Ro=1.262727879279e-03
+last_delta_Tw=-1.300564682726e-03

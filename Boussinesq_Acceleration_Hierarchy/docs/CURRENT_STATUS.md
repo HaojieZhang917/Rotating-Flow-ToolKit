@@ -1,5 +1,34 @@
 # Current research status
 
+Last updated: 2026-11-28 (through `L094` in `docs/RESEARCH_PROGRESS_LOG.md`; historical 2026-09-03 baseline audit preserved below).
+
+## Completed Synthesis & Full Regeneration Status (2026-11-28, `L088`–`L094`)
+
+All numerical datasets (`work/results/`), publication-grade figure suites (`docs/paper1_technical_monograph/figures/` and `figures_20261124/`), and compiled technical monographs have been fully recomputed, verified to 9–12 significant digits on Linux (`Julia 1.13.4` + `XeLaTeX`), and documented:
+
+1. **Three Self-Consistent Physical Closures & "Ghost Inward Buoyancy" (`L088`–`L093`)**:
+   - Uniform physical velocity–mass-flux formulation `(W, U, V, T)` (`work/src/BEKUnifiedPhysics.jl`) removes the artificial `Ro = 0` coordinate singularity across `Ro in [-1, +1]`.
+   - At `Ro = -1` (`omega = 0`), the Traditional centrifugal-only Boussinesq saddle-nodes (`Tw,c1 = 1.04802173`, `Tw,c2 = 1.03014466`) and nearby codimension-2 cusp (`Ro_cusp = -0.99372920389`, `Tw_cusp = 1.05458616912`) are caused by a fictitious inward force `-gamma*(T-1)*s^2` acting on laboratory-stationary hot gas (`V -> 0`) in the outer thermal tail; radial Coriolis + curvature buoyancy account for `95.2%` and `96.7%` of the omitted-term adjoint fold sensitivity (`L089`, `L092`).
+   - Small-`Delta T` verification (`Gate LM3`) confirms `O(Delta T^2)` momentum tangency of Frame-Consistent Boussinesq (Lopez et al. 2013; Blackburn et al. 2021) relative to `Solenoidal_IdealGas`, whereas Traditional incurs an `O(Delta T^1)` inertia error (`L090`).
+2. **Master Full-BEK Thermal Existence Law & Two-Sided Linear-EoS Breakdown (`L091`, `L093`)**:
+   - Across the entire co-rotating BEK family `Ro in [-1, +1)`, steady half-line zero-Mach ideal-gas boundary layers (constant properties, Chapman `sigma = 1`, power-law `sigma = 0.7`, and **real-air Sutherland transport**) have **zero saddle-node folds** and obey a single transport- and `Pr`-independent existence law:
+     `0 < Tw < (s(Ro)/omega(Ro))^2 = (Omega_D / Omega_F)^2`
+     governing sub-rotating heating (`-1 <= Ro < 0`), solid-body Ekman cooled natural convection (`Ro = 0, 0 < Tw < 1`), and super-rotating Bödewadt cooled suction reversal (`0 < Ro < 1, Tw < (Omega_D/Omega_F)^2`).
+   - Linearized Boussinesq state law (`chi = 2 - T`) fails symmetrically at `O(1)` thermal contrast: on the heated side (`Ro in [-0.71414615, -0.47036742]` for `Pr = 0.72`) it generates an overshoot `fold–tail` wedge, while on the cooled Bödewadt side its cold-density cap `chi(0) = 2` crosses absolute zero `Tw = 0` at `Ro = +0.32623792`.
+3. **Thermodynamic Convexity Criterion `Gamma_EoS > 3/2` & Arbitrary-`Pr` Suction Barrier (`L091`, `L093`)**:
+   - Along the `epsilon -> 0+` outer inviscid–diffusive slow manifold, `theta_gg / theta_g = (Ro/q)*(2*Gamma_EoS - 3)` with `Gamma_EoS = chi * chi'' / (chi')^2`. Evaluating the backward phase-space slope on `h_tilde = 0` eliminates `Pr` identically, proving that `Gamma_EoS > 3/2` (ideal gas `Gamma_EoS = 2`) creates a strict suction barrier `h_0^LM(Ro; Pr) < 0` for **all** `Pr in (0, inf)`, whereas `Gamma_EoS = 0 < 3/2` (linear Boussinesq) inverts the slope and forces `fold–tail` sign change `Ro_t(Pr)` at every `Pr > 0`.
+   - Within the linear-EoS PDE, vanishing `h_0(Ro_t) = 0` degenerates first-order inner Ekman pumping (`F_1'''' + 4*chi_w^2*s^2*F_1 = 0`), selecting the crossover coordinate `Lambda = (Ro - Ro_t)/epsilon = O(1)` (`Lambda_f -> -0.298` at `N = 320`) and two-deck graded null-mode collapse (`1.007%` on pure outer `Y in [0.5, 10]`, `L048`, `L088`).
+4. **Similarity-Subspace Temporal Spectra & Finite-Disk Realizability (`L066`–`L069`, `L093`)**:
+   - Within the **axisymmetric similarity subspace** (strictly distinct from 3D Type-I/Type-II hydrodynamic stability), the Traditional `Ro = -1` S-curve undergoes a `0 -> 1 -> 2` double real-mode instability (upper branch is doubly unstable, not restabilized); at the Consistent `Ro = -0.60` fold, Lopez (2013, unit momentum mass) and Blackburn (2021, `chi(T)` momentum mass) cross zero identically at `Tw,c = 1.8208614`, while Blackburn's reduced hot-gas inertia moderates post-fold growth rates by `16%–32%`.
+   - On a finite disk of radius `R`, shroud gap `H_c`, and axial gravity `g`, 1D self-similarity holds in the window `Pi_R = epsilon * sqrt(Re_R) >> 1` (where radial Laplace diffusion scales as `|c_hat_rr| ~ 4.91 * epsilon^-1`), `Pi_H = epsilon * H_c / ell >> 1`, and `g * beta* * |Delta T*| / (Omega*^2 * ell) << epsilon^3`.
+5. **Completed Technical Monographs**:
+   - Flagship Fluid-Physics Monograph: `docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2026-11-26.{md,tex,pdf}` (with `figures/fig1..fig8.{pdf,png}`).
+   - Four-Level Closure-Hierarchy Monograph: `docs/paper1_technical_monograph/BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.{md,tex,pdf}` (with `figures_20261124/fig1..fig8.{pdf,png}`).
+
+---
+
+## Historical Stage-by-Stage Audit Record (2026-09-03 / 2026-09-06)
+
 Audit date: 2026-09-03.
 
 Correction note (2026-09-06): the thermal advection coefficient has been

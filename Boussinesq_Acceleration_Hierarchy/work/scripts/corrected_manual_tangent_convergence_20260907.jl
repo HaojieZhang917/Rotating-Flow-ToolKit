@@ -14,6 +14,7 @@ end
 
 const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const DEGREE = parse(Int, option("--degree=", "240"))
+const TOLERANCE = parse(Float64, option("--tol=", "1e-9"))
 const PR = 0.72
 const GAMMA = 1.0
 const EPSILONS = [0.02, 0.015, 0.01]
@@ -94,7 +95,7 @@ function main()
     fold = source_fold()
     rows = NamedTuple[]
     for epsilon in EPSILONS
-        fold = solve_consistent_fold_at_h(-epsilon, fold; tolerance=1e-9)
+        fold = solve_consistent_fold_at_h(-epsilon, fold; tolerance=TOLERANCE)
         tangent = fold_hinf_tangent(fold)
         adjoint, sigma, ratio = left_slope(fold)
         hratio, fratio, tratio = save_mode(joinpath(outdir,

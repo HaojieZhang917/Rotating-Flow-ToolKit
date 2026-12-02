@@ -4,7 +4,7 @@ using LinearAlgebra, Printf, Statistics
 
 const DS_OUT = joinpath(@__DIR__, "results", "hlns_direct_vs_scattering")
 const DS_RNAMES = (1000, 2000)
-const DS_NFS = (-10, -8)
+const DS_NFS = (-11, -10, -8)
 const DS_RADII = 348.0:1.0:420.0
 const DS_CENTER = 304.0
 const DS_CARRIER = 0.10
@@ -222,7 +222,7 @@ function ds_run_direct_check(; only_re2000_high=false)
     println("Direct-path convergence check written to $outpath")
 end
 
-function ds_run_for_re(out, re; N, dr, save_nf_fields=-8)
+function ds_run_for_re(out, re; N, dr, save_nf_fields=-8, nfs=DS_NFS)
     println("=== Running Re_h=$re (N=$N, dr=$dr, r in [180, 550]) ===")
     base = cavity_baseflow(Float64(re); N=300)
     Zg = zgrid(base, N)
@@ -244,7 +244,7 @@ function ds_run_for_re(out, re; N, dr, save_nf_fields=-8)
             dir_ext.mismatch[searchsortedfirst(radii, 360.0)])
 
     results = NamedTuple[]
-    for nf in DS_NFS
+    for nf in nfs
         nh = DS_NT - nf
         op_in, iF = ie_factored_operator(Zg, R, nf, DS_OM, sig)
         rhs_i = v2_source_rhs(Zg, R, :radial, DS_D1; n_em=nf, alpha_em=DS_CARRIER)
@@ -420,6 +420,58 @@ function ds_main()
         ds_run_direct_check(; only_re2000_high=true)
         return
     elseif "--reprocess" in ARGS
+        ds_reprocess_refined()
+        return
+    elseif "--append-nf-11" in ARGS
+        out = joinpath(DS_OUT, "refined")
+        results = NamedTuple[]
+        for re in DS_RNAMES
+            append!(results, ds_run_for_re(out, re; N=64, dr=0.5, save_nf_fields=0, nfs=(-11,)))
+        end
+        amp_path = joinpath(out, "amplitudes.csv")
+        old_amp = filter(l -> !isempty(strip(l)) && !startswith(l, "1000,-11,") && !startswith(l, "2000,-11,"), readlines(amp_path))
+        open(amp_path, "w") do io
+            for l in old_amp
+                println(io, l)
+            end
+            for x in results, k in eachindex(x.radii)
+                da = x.dir_ext.adj[k]; df = x.dir_ext.fit[k]; dm = x.dir_ext.mismatch[k]
+                sa = x.scat_ext.adj[k]; sf = x.scat_ext.fit[k]; sm = x.scat_ext.mismatch[k]
+                na = x.near_ext.adj[k]; wa = x.wall_ext.adj[k]; va = x.vol_ext.adj[k]
+                println(io, join((x.re, x.nf, x.radii[k],
+                                  abs(da), abs(df), dm, abs(sa), abs(sf), sm, abs(na), abs(wa), abs(va),
+                                  real(da), imag(da), real(sa), imag(sa), real(df), imag(df), real(sf), imag(sf)), ','))
+            end
+        end
+        sum_path = joinpath(out, "case_summary.csv")
+        conv_direct = ds_load_converged_direct()
+        old_sum = filter(l -> !isempty(strip(l)) && !startswith(l, "1000,-11,") && !startswith(l, "2000,-11,"), readlines(sum_path))
+        open(sum_path, "w") do io
+            for l in old_sum
+                println(io, l)
+            end
+            for x in results
+                r = x.radii
+                dir_raw = abs(ds_window_mean(r, x.dir_ext.adj, 360.0, 384.0))
+                da_w = haskey(conv_direct, x.re) ? conv_direct[x.re].adj_win : dir_raw
+                df_w = haskey(conv_direct, x.re) ? conv_direct[x.re].fit_win : abs(ds_window_mean(r, x.dir_ext.fit, 360.0, 384.0))
+                sa348 = abs(x.scat_ext.adj[1])
+                sa_w = abs(ds_window_mean(r, x.scat_ext.adj, 396.0, 420.0))
+                sf_w = abs(ds_window_mean(r, x.scat_ext.fit, 396.0, 420.0))
+                sa_360 = abs(ds_window_mean(r, x.scat_ext.adj, 360.0, 384.0))
+                wa_w = abs(ds_window_mean(r, x.wall_ext.adj, 396.0, 420.0))
+                va_w = abs(ds_window_mean(r, x.vol_ext.adj, 396.0, 420.0))
+                na_w = abs(ds_window_mean(r, x.near_ext.adj, 396.0, 420.0))
+                i360 = searchsortedfirst(r, 360.0)
+                i400 = searchsortedfirst(r, 400.0)
+                h_adj = DS_ROUGH_HEIGHT * da_w / sa_w
+                sens = sa_w / x.edge_norm
+                println(io, join((x.re, x.nf, x.αtarget, x.κ, x.edge_norm,
+                                  da_w, df_w, dir_raw, sa348, sa_w, sf_w, x.scat_ext.mismatch[i400],
+                                  sa_360, x.scat_ext.mismatch[i360],
+                                  wa_w, va_w, na_w, h_adj, x.h_local, x.h_local_pw, sens), ','))
+            end
+        end
         ds_reprocess_refined()
         return
     end

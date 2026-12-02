@@ -117,9 +117,9 @@ def plot_direct_vs_scattering():
     fig, ax = plt.subplots(1, 3, figsize=(15.6, 5.1), layout="constrained")
 
     # Left panel: true folded-back amplitudes on semilogy
-    colors = {-8: "#d1495b", -10: "#1769aa"}
-    role_tag = {-8: "primary", -10: "resonant"}
-    for nf in (-8, -10):
+    colors = {-8: "#d1495b", -11: "#117a65", -10: "#1769aa"}
+    role_tag = {-8: "primary", -11: "inertial", -10: "resonant"}
+    for nf in (-8, -11, -10):
         for re, ls in ((1000, "-"), (2000, "--")):
             rr = [r for r in amp if int(r["nf"]) == nf and int(r["re"]) == re]
             rr.sort(key=lambda r: float(r["r"]))
@@ -147,10 +147,10 @@ def plot_direct_vs_scattering():
     ax[0].set_ylabel(r"$|A_{\rm fold}(r_*=348\delta)|$")
     ax[0].set_title(r"Folded-back Type-I amplitudes (adjoint)")
     ax[0].set_ylim(1e-9, 1e-1)
-    ax[0].legend(fontsize=6.9, ncol=1, frameon=True, framealpha=0.90, loc="center right")
+    ax[0].legend(fontsize=6.4, ncol=1, frameon=True, framealpha=0.90, loc="center right")
 
     # Middle panel: global HLNS h*/delta vs finite-Gaussian local 1D h*/delta on semilogy
-    for nf in (-8, -10):
+    for nf in (-8, -11, -10):
         c = colors[nf]
         res = [1000, 2000]
         h_glob = []
@@ -166,19 +166,20 @@ def plot_direct_vs_scattering():
         ax[1].semilogy(res, h_loc, "--s", color=c, lw=1.4, ms=6.5, mfc="white",
                        label=fr"Local 1D Gaussian ($n_f={nf}$)")
         for re, hg, hl in zip(res, h_glob, h_loc):
+            yoff = 6 if nf == -8 else (-14 if nf == -11 else -13)
             ax[1].annotate(f"{hg:.2e}", (re, hg), textcoords="offset points",
-                           xytext=(6 if re == 1000 else -42, -13 if nf == -10 else 6),
-                           fontsize=7.8, color=c, fontweight="bold")
+                           xytext=(6 if re == 1000 else -46, yoff),
+                           fontsize=7.5, color=c, fontweight="bold")
     ax[1].set_xticks([1000, 2000])
     ax[1].set_xlim(820, 2180)
-    ax[1].set_ylim(1e-9, 1e-4)
+    ax[1].set_ylim(1e-9, 2e-4)
     ax[1].set_xlabel(r"$Re_h$")
     ax[1].set_ylabel(r"$h^*/\delta$")
     ax[1].set_title(r"Critical roughness height (Global vs Local 1D)")
-    ax[1].legend(fontsize=7.5, frameon=True, framealpha=0.90, loc="lower left")
+    ax[1].legend(fontsize=6.9, frameon=True, framealpha=0.90, loc="lower left")
 
     # Right panel: arrival-normalized scattering sensitivity on clean [396, 420] window
-    for nf in (-8, -10):
+    for nf in (-8, -11, -10):
         c = colors[nf]
         res = [1000, 2000]
         vals = []
@@ -187,11 +188,11 @@ def plot_direct_vs_scattering():
             val = float(row["sens_adj_win"])
             vals.append(val)
             ax[2].annotate(f"{val:.3f}", (re, val), textcoords="offset points",
-                           xytext=(6 if re == 1000 else -30, 6), fontsize=8.5, color=c, fontweight="bold")
-        ax[2].plot(res, vals, "-o", color=c, lw=2.1, ms=7, label=fr"$n_f={nf}$ ({role_tag[nf]})")
+                           xytext=(6 if re == 1000 else -34, 6 if nf != -11 else -13), fontsize=8.0, color=c, fontweight="bold")
+        ax[2].semilogy(res, vals, "-o", color=c, lw=2.1, ms=7, label=fr"$n_f={nf}$ ({role_tag[nf]})")
     ax[2].set_xticks([1000, 2000])
     ax[2].set_xlim(820, 2180)
-    ax[2].set_ylim(0, 5.6)
+    ax[2].set_ylim(0.1, 20.0)
     ax[2].set_xlabel(r"$Re_h$")
     ax[2].set_ylabel(r"$|A_{\rm scat}| / |U_{\rm edge}|$")
     ax[2].set_title("Arrival sensitivity (clean plateau [396, 420])")

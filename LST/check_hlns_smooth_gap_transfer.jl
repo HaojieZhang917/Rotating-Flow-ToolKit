@@ -17,14 +17,15 @@ function trap_weights(x)
     return [first(w); w[1:end-1] .+ w[2:end]; last(w)]
 end
 
-function cosine_taper(r; center=GAP_STATION, half_support=GAP_STATION-EDGE_R_MIN, flat_half=GAP_WIDTH)
-    d = abs(r - center)
-    if d >= half_support
+function cosine_taper(r; left_zero=EDGE_R_MIN, flat_lo=270.0, flat_hi=420.0, right_zero=465.0)
+    if r <= left_zero || r >= right_zero
         return 0.0
-    elseif d <= flat_half
+    elseif flat_lo <= r <= flat_hi
         return 1.0
+    elseif r < flat_lo
+        return 0.5 * (1 - cos(π * (r - left_zero) / (flat_lo - left_zero)))
     else
-        return 0.5 * (1 + cos(π * (d - flat_half) / (half_support - flat_half)))
+        return 0.5 * (1 + cos(π * (r - flat_hi) / (right_zero - flat_hi)))
     end
 end
 
@@ -40,7 +41,9 @@ end
 
 function gap_prediction(base, n, edges)
     K = bary_interp(base.z, base.G, 0.5)
-    U = GAP_STATION * bary_interp(base.z, base.F, 0.5)
+    zq = collect(range(edges[1], edges[2]; length=1001))
+    fq = [bary_interp(base.z, base.F, t) for t in zq]
+    U = GAP_STATION * sum(trap_weights(zq) .* fq) / (edges[2] - edges[1])
     omega_lab = TARGET_OMEGA_ROT + n
     f = 2K
     sigma = omega_lab - n*K

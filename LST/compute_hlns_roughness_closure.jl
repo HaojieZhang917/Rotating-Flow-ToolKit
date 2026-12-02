@@ -223,6 +223,7 @@ end
 Analytical overlap ratio assuming the rotor-arriving incident field retains the finite forcing envelope `Wf`.
 """
 function rc_eta_conv(c, kappa; Wf=RC_WF, W0=RC_W0)
+    isfinite(Wf) || return rc_eta_flat(c, kappa; W0=W0)
     sigma_c = (c * Wf) / hypot(c, Wf)
     sigma_0 = (W0 * Wf) / hypot(W0, Wf)
     return (sigma_c / sigma_0) * exp(-0.5 * kappa^2 * sigma_c^2)
@@ -542,7 +543,7 @@ function rc_main(args=ARGS)
          "h_3d_U_flat", "h_3d_U_wf12", "h_3d_U_flat_um", "h_3d_U_wf12_um", "h_3d_f_flat"],
         sweep_rows,
     )
-    rc_write_csv(
+        rc_write_csv(
         joinpath(RC_OUT, "optimal_widths.csv"),
         ["re", "nf", "nh", "beta_h",
          "c_arr_opt_flat", "h_arr_opt_U_flat", "h_arr_opt_U_flat_um",
@@ -553,9 +554,227 @@ function rc_main(args=ARGS)
          "h_3d_c3_U_flat", "h_3d_c3_U_flat_um"],
         opt_rows,
     )
+    rc_spot_checks_re2000(scat_ref)
+    rc_inertial_closure()
     println("Wrote updated closure CSVs to $RC_OUT")
 end
 
+"""
+    rc_spot_checks_re2000(scat_ref)
+
+Evaluate unmodulated (`kappa_mod=0`) 2D HLNS Gaussian bump scattering at wide gap `Re_h=2000, n_f=-8`
+across `c = (1.5, 3.0, 6.0) delta` on `N=72, dr=0.5, r in [180, 550]` (sequentially factoring one operator
+at a time to minimize peak RAM), and measure local arriving wavenumber `alpha_arr` and envelope half-width `W_eff`.
+"""
+function rc_spot_checks_re2000(scat_ref=rc_load_refined_summary())
+    re = 2000
+    nf = -8
+    nh = DS_NT - nf # 24
+    base = cavity_baseflow(re)
+    Zg = zgrid(base, 72)
+    R = rops(180.0, 0.5; outer=550.0)
+    sig = sponge_profile(R; inner_width=40.0, inner_strength=4.0,
+                         outer_width=30.0, outer_strength=4.0)
+    sections = ds_sections(Zg, R; radii=DS_RADII)
+    fold = ds_fold_factor(sections)
+    ref = scat_ref[(re, nf)]
+    i400 = findfirst(==(400.0), DS_RADII)
+
+    # Step 1: Incident field (factor -> solve -> free)
+    op_in, iF = ie_factored_operator(Zg, R, nf, DS_OM, sig)
+    qi_r, resid_inc = ie_solve(iF, op_in, v2_source_rhs(Zg, R, :radial, DS_D1; n_em=nf, alpha_em=DS_CARRIER), "inc e_r Re=2000 nf=-8")
+    inc_r = velocity_field(qi_r, Zg, R)
+    op_in = nothing; iF = nothing; qi_r = nothing; GC.gc()
+
+    # Step 2: Roughness wakes for modulated ref + 3 unmodulated widths (factor -> solve -> free)
+    op_h, hF = ie_factored_operator(Zg, R, nh, 0.0, sig)
+    h_mod = ds_rough_height(R, ref.kappa)
+    qh_mod, resid_rm = ie_solve(hF, op_h, ds_rough_rhs(Zg, R, h_mod), "rough mod Re=2000")
+    rough_mod = velocity_field(qh_mod, Zg, R)
+    mod_rhs, _, _ = ds_scatter_rhs(Zg, R, inc_r, rough_mod, h_mod, nf, nh)
+    qh_mod = nothing; rough_mod = nothing
+
+    unmod_rhs_list = NamedTuple[]
+    for c_val in RC_SPOT_WIDTHS
+        h_u = DS_ROUGH_HEIGHT .* exp.(-0.5 .* ((R.r .- DS_CENTER) ./ c_val) .^ 2) .+ 0im
+        qh_u, res_ru = ie_solve(hF, op_h, ds_rough_rhs(Zg, R, h_u), "rough unmod Re=2000 c=$c_val")
+        ru = velocity_field(qh_u, Zg, R)
+        tot_rhs, wall_rhs, vol_rhs = ds_scatter_rhs(Zg, R, inc_r, ru, h_u, nf, nh)
+        push!(unmod_rhs_list, (; c_val=Float64(c_val), tot_rhs, wall_rhs, vol_rhs, res_ru))
+    end
+    op_h = nothing; hF = nothing; inc_r = nothing; GC.gc()
+
+    # Step 3: Scattered target solves (factor -> solve -> free)
+    op_t, tF = ie_factored_operator(Zg, R, DS_NT, DS_OM, sig)
+    qt_mod, resid_sm = ie_solve(tF, op_t, mod_rhs, "scat mod Re=2000")
+    ext_mod = ds_extract_all(qt_mod, Zg, R, sections, fold)
+    A_mod_400 = abs(ds_window_mean(DS_RADII, ext_mod.adj, 396.0, 420.0))
+
+    rows = NamedTuple[]
+    for item in unmod_rhs_list
+        c_val = item.c_val
+        qt_tot, res_su = ie_solve(tF, op_t, item.tot_rhs, "scat unmod Re=2000 c=$c_val")
+        qt_wall, _ = ie_solve(tF, op_t, item.wall_rhs, "wall unmod Re=2000 c=$c_val")
+        qt_vol, _  = ie_solve(tF, op_t, item.vol_rhs, "vol unmod Re=2000 c=$c_val")
+        ext_tot  = ds_extract_all(qt_tot, Zg, R, sections, fold)
+        ext_wall = ds_extract_all(qt_wall, Zg, R, sections, fold)
+        ext_vol  = ds_extract_all(qt_vol, Zg, R, sections, fold)
+
+        A_u = abs(ds_window_mean(DS_RADII, ext_tot.adj, 396.0, 420.0))
+        A_f = abs(ds_window_mean(DS_RADII, ext_tot.fit, 396.0, 420.0))
+        A_w = abs(ds_window_mean(DS_RADII, ext_wall.adj, 396.0, 420.0))
+        A_v = abs(ds_window_mean(DS_RADII, ext_vol.adj, 396.0, 420.0))
+        ratio_hlns = A_u / A_mod_400
+        eta_wf12 = rc_eta_conv(c_val, ref.kappa)
+        eta_flat = rc_eta_flat(c_val, ref.kappa)
+        @printf("Re=2000 Spot c=%.1f: A=%.5e (fit=%.5e, mm400=%.3f) | ratio=%.5f vs eta_flat=%.5f (%.1f%%), eta_wf12=%.5f\n",
+                c_val, A_u, A_f, ext_tot.mismatch[i400], ratio_hlns, eta_flat, 100*abs(ratio_hlns-eta_flat)/eta_flat, eta_wf12)
+        push!(rows, (
+            re=re, nf=nf, nh=nh, c=c_val, kappa_ref=ref.kappa,
+            A_scat_unmod=A_u, A_fit_unmod=A_f, A_wall_unmod=A_w, A_vol_unmod=A_v,
+            mismatch_400=ext_tot.mismatch[i400], A_scat_mod_check=A_mod_400,
+            ratio_hlns=ratio_hlns, eta_wf12=eta_wf12, eta_flat=eta_flat,
+            resid_inc=resid_inc, resid_rough_unmod=item.res_ru, resid_scat_unmod=res_su,
+        ))
+    end
+    op_t = nothing; tF = nothing; GC.gc()
+    rc_write_csv(
+        joinpath(RC_OUT, "bump_spot_check_re2000.csv"),
+        ["re", "nf", "nh", "c", "kappa_ref",
+         "A_scat_unmod", "A_fit_unmod", "A_wall_unmod", "A_vol_unmod", "mismatch_400", "A_scat_mod_check",
+         "ratio_hlns", "eta_wf12", "eta_flat", "resid_inc", "resid_rough_unmod", "resid_scat_unmod"],
+        rows,
+    )
+    return rows
+end
+
+"""
+    rc_inertial_closure()
+
+Reproducibly generate `results/hlns_roughness_closure/inertial_closure_nf-11.csv` from saved audit CSVs
+(`st_andrews_ray_scan.csv`, `inertial_ray_alignment.csv`, `stator_edge_scaling.csv`) and exact 2D HLNS stator-edge solves.
+"""
+function rc_inertial_closure()
+    # Read converged Us_dir (N=72/96) and kappa from stator_edge_scaling.csv
+    sc_lines = readlines(joinpath(RC_OUT, "stator_edge_scaling.csv"))
+    shdr = split(strip(sc_lines[1]), ','); scol = Dict(h => i for (i, h) in enumerate(shdr))
+    us_dir12_map = Dict{Int,Float64}(); kappa_map = Dict{Int,Float64}()
+    for l in sc_lines[2:end]
+        isempty(strip(l)) && continue
+        f = split(strip(l), ',')
+        re = parse(Int, f[scol["re"]])
+        if parse(Int, f[scol["nf"]]) == -8
+            us_dir12_map[re] = parse(Float64, f[scol["Us_dir"]])
+            kappa_map[re] = parse(Float64, f[scol["kappa"]])
+        end
+    end
+
+    # Select optimal ray-aligned source radius automatically by minimum hstar per Re_h
+    ray_hstar = Dict{Int,Tuple{Float64,Float64}}()
+    rlines = readlines(joinpath(@__DIR__, "results", "jfm_audit_supplements", "st_andrews_ray_scan.csv"))
+    rhdr = split(strip(rlines[1]), ','); rcol = Dict(h => i for (i, h) in enumerate(rhdr))
+    for l in rlines[2:end]
+        isempty(strip(l)) && continue
+        f = split(strip(l), ',')
+        re = parse(Int, f[rcol["re"]]); rs = parse(Float64, f[rcol["rs"]]); hs = parse(Float64, f[rcol["hstar"]])
+        if !haskey(ray_hstar, re) || hs < ray_hstar[re][2]
+            ray_hstar[re] = (rs, hs)
+        end
+    end
+
+    ring_hstar = Dict{Int,Float64}()
+    ilines = readlines(joinpath(@__DIR__, "results", "jfm_audit_supplements", "inertial_ray_alignment.csv"))
+    ihdr = split(strip(ilines[1]), ','); icol = Dict(h => i for (i, h) in enumerate(ihdr))
+    for l in ilines[2:end]
+        isempty(strip(l)) && continue
+        f = split(strip(l), ',')
+        re = parse(Int, f[icol["re"]]); nf = parse(Int, f[icol["nf"]]); cfg = f[icol["config"]]
+        if nf == -11 && cfg == "extended_ring_Wf45"
+            ring_hstar[re] = parse(Float64, f[icol["hstar_432_456"]])
+        end
+    end
+
+    R = rops(230.0, 0.5; outer=430.0)
+    sig = sponge_profile(R; inner_width=30.0, inner_strength=4.0, outer_width=30.0, outer_strength=4.0)
+    rows = NamedTuple[]
+    for re in (1000, 2000)
+        base = cavity_baseflow(re)
+        Zg = zgrid(base, 64)
+        at304, _ = v2_state(local_pencil(Zg, DS_CENTER, DS_NT, OMEGA_LAB), Zg, ALPHA_SEED)
+        carrier_dir = real(at304)
+
+        op_dir, dF = ie_factored_operator(Zg, R, DS_NT, DS_OM, sig)
+        qd12, _ = ie_solve(dF, op_dir, first(nl_stator_rhs_2d(Zg, R; r0=304.0, W_f=12.0, n_em=DS_NT, alpha_em=carrier_dir)), "dir12")
+        qd45, _ = ie_solve(dF, op_dir, first(nl_stator_rhs_2d(Zg, R; r0=304.0, W_f=45.0, n_em=DS_NT, alpha_em=carrier_dir)), "dir45")
+        vd12 = velocity_field(qd12, Zg, R); vd45 = velocity_field(qd45, Zg, R)
+        _, ud12 = ds_stator_edge(vd12, Zg, R, base, 304.0)
+        _, ud45 = ds_stator_edge(vd45, Zg, R, base, 304.0)
+        us_dir12_n64 = hypot(abs(ud12[1]), abs(ud12[2]))
+        us_dir45_n64 = hypot(abs(ud45[1]), abs(ud45[2]))
+        # Apply N=96/64 refinement ratio from stator_edge_scaling.csv for consistency
+        us_dir12 = us_dir12_map[re]
+        us_dir45 = us_dir45_n64 * (us_dir12 / us_dir12_n64)
+        op_dir = nothing; dF = nothing; qd12 = nothing; qd45 = nothing; vd12 = nothing; vd45 = nothing; GC.gc()
+
+        rs_al, hNL_al = ray_hstar[re]
+        hNL_45 = ring_hstar[re]
+        op_in, iF = ie_factored_operator(Zg, R, -11, DS_OM, sig)
+        qial, _ = ie_solve(iF, op_in, first(nl_stator_rhs_2d(Zg, R; r0=rs_al, W_f=12.0, n_em=-11, alpha_em=DS_CARRIER)), "inc_al")
+        qi45, _ = ie_solve(iF, op_in, first(nl_stator_rhs_2d(Zg, R; r0=304.0, W_f=45.0, n_em=-11, alpha_em=DS_CARRIER)), "inc45")
+        vial = velocity_field(qial, Zg, R); vi45 = velocity_field(qi45, Zg, R)
+        _, uial = ds_stator_edge(vial, Zg, R, base, rs_al)
+        _, ui45 = ds_stator_edge(vi45, Zg, R, base, 304.0)
+        us_inc_al = hypot(abs(uial[1]), abs(uial[2]))
+        us_inc45  = hypot(abs(ui45[1]), abs(ui45[2]))
+        op_in = nothing; iF = nothing; qial = nothing; qi45 = nothing; vial = nothing; vi45 = nothing; GC.gc()
+
+        nh = 27
+        beta_h = nh / DS_CENTER
+        kap = kappa_map[re]
+        c_arr = 1.0 / kap
+        eta_arr = rc_eta_flat(c_arr, kap)
+        eta_c3  = rc_eta_flat(3.0, kap)
+        c_3d = sqrt(2.0 / (kap^2 + beta_h^2))
+        eta_3d = rc_eta_flat(c_3d, kap)
+        proj_3d = (sqrt(2 * pi) * DS_CENTER / c_3d) * exp(0.5 * (beta_h * c_3d)^2)
+
+        for (cfg, wf, rs_v, usd, usi, hNL) in (
+            ("ray_aligned_Wf12", 12.0, rs_al, us_dir12, us_inc_al, hNL_al),
+            ("extended_ring_Wf45", 45.0, 304.0, us_dir45, us_inc45, hNL_45),
+        )
+            ratio = usi / usd
+            hU = hNL * ratio
+            h_arr_opt = 2.0 * hU / eta_arr
+            h_arr_c3  = 2.0 * hU / eta_c3
+            h_3d_opt  = (hU / eta_3d) * proj_3d
+            push!(rows, (
+                re=re, nf=-11, nh=nh, config=cfg, wf=wf, rs=rs_v,
+                Us_dir=usd, Us_inc=usi, Us_ratio=ratio, hstar_NL=hNL, hstar_U=hU,
+                c_arr_opt_flat=c_arr, h_arr_opt_U_flat=h_arr_opt, h_arr_c3_U_flat=h_arr_c3,
+                c_3d_opt_flat=c_3d, h_3d_opt_U_flat=h_3d_opt,
+                h_3d_NL_flat_um=(h_3d_opt / ratio) * RC_DELTA_UM,
+                h_3d_Rs10_flat_um=(h_3d_opt / 10.0) * RC_DELTA_UM,
+            ))
+        end
+    end
+    # Sort to keep ray_aligned_Wf12 first, then extended_ring_Wf45
+    sort!(rows, by = r -> (r.config == "ray_aligned_Wf12" ? 0 : 1, r.re))
+    rc_write_csv(
+        joinpath(RC_OUT, "inertial_closure_nf-11.csv"),
+        ["re", "nf", "nh", "config", "wf", "rs", "Us_dir", "Us_inc", "Us_ratio", "hstar_NL", "hstar_U",
+         "c_arr_opt_flat", "h_arr_opt_U_flat", "h_arr_c3_U_flat", "c_3d_opt_flat", "h_3d_opt_U_flat",
+         "h_3d_NL_flat_um", "h_3d_Rs10_flat_um"],
+        rows,
+    )
+    println("Wrote reproducibly generated inertial_closure_nf-11.csv")
+    return rows
+end
+
 if abspath(PROGRAM_FILE) == @__FILE__
-    rc_main()
+    if "--supplements-only" in ARGS
+        rc_spot_checks_re2000()
+        rc_inertial_closure()
+    else
+        rc_main()
+    end
 end

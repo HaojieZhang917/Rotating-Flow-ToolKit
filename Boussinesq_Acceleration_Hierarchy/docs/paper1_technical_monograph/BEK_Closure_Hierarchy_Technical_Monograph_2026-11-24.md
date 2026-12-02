@@ -190,7 +190,7 @@ $$
 2. 无量纲壁面切应力 $\tau_{r,w} = \mu(T_w) F'(0) = F_y(0) = 0.510232618867$ 与 $\tau_{\phi,w} = \mu(T_w) G'(0) = G_y(0) = 0.615922014399$ 对 $T_w$ 严格不变；
 3. 温度由线性对流–扩散方程 $T_{yy} - \mathrm{Pr}\,M(y) T_y = 0$ 唯一决定，无量纲壁面热流 $q_w = -\kappa(T_w) T'(0) = -T_y(0) = 0.32857340225\,(T_w - 1)$ 严格正比于 $T_w - 1$。
 
-![Figure 1: Ro = -1 von Karman hierarchy and small-dT asymptotic scaling](figures/fig1_von_karman_hierarchy_and_small_dT.png)
+![Figure 1: Ro = -1 von Karman hierarchy and small-dT asymptotic scaling](figures_20261124/fig1_von_karman_hierarchy_and_small_dT.png)
 
 **Figure 1 深度解读**：
 - **图 1(a)** 在物理 $\eta$ 谱网格（$N = 160$）上直接对比了 $\mathrm{Ro} = -1,\ T_w \in [1, 3]$ 的六条分支：传统离心 Boussinesq（红线及插图放大）在 $T_{w,c1} = 1.04802$ 处过早折返形成伪 S 形曲线；而规范一致 Boussinesq（蓝线）、`LowMach_ConstProp`（绿线）、幂律 $\sigma=0.7$（紫点划线）与 `LowMach_Chapman`（橙色虚线，数值偏差 $|M_\infty(T_w) - M_\infty(1)| \le 2.14\times 10^{-10}$）全部平滑延伸无任何折返。
@@ -238,9 +238,9 @@ $$
 > 1. 修复前，`BEKIsothermal.jl`、`BEKThermal.jl` 与 `BEKTraditionalForcing.jl` 的方位动量块 `J[rG, rG]` 漏写了线性对角项 `+ 2 Ro * Diagonal(F)`，导致传统模型在真实鞍结点处的奇异值比停留在 $\sim 10^{-7}$；补齐后行均衡奇异值比直接降至机器精度 **`7.90e-17`–`4.44e-16`**。
 > 2. 精确 $\mathrm{Ro} = -1$ 时 $\mathrm{Co} + 2\mathrm{Ro} = 0$，远端节点 $N-1$ 处存在一个振幅 $\mathcal{O}(N^{-4}) \sim 10^{-8}$ 的孤立数值伪奇异模；通过内点能量判据过滤后，增广鞍结求解器在全参数域一步锁定物理模态。
 
-![Figure 2: Global phase diagrams in Boussinesq vs Low-Mach](figures/fig2_global_phase_diagrams_boussinesq_vs_lowmach.png)
+![Figure 2: Global phase diagrams in Boussinesq vs Low-Mach](figures_20261124/fig2_global_phase_diagrams_boussinesq_vs_lowmach.png)
 
-![Figure 3: Representative branch unfoldings across models](figures/fig3_representative_branches_and_cusp_unfolding.png)
+![Figure 3: Representative branch unfoldings across models](figures_20261124/fig3_representative_branches_and_cusp_unfolding.png)
 
 **Figure 2 与 Figure 3 深度解读（完整相图与分支演化）**：
 - **传统模型的近 `Ro = -1` 尖点湮灭（图 2(a) 红线及左下插图，图 3(a)）**：在校正能量方程下，连接 $\mathrm{Ro}=-1$ 第一鞍结（$T_w = 1.04802173,\ c_2 > 0$）与第二鞍结（$T_w = 1.03014466,\ c_2 < 0$）的双鞍结环在余维二物理尖点
@@ -326,7 +326,7 @@ $$
    $$h_0^{\mathrm{LM}}(\mathrm{Ro}) \equiv \tilde{h}(0) < -1 < 0!$$
    **$h_0^{\mathrm{LM}}(\mathrm{Ro})$ 永远不可能变号为零**！这就从解析上彻底证明了：理想气体低马赫边界层在全负 $\mathrm{Ro}$ 区间不发生 `fold–tail` 换号，所有受热分支均从下方单调无折返收敛至 $(\Omega_D/\Omega_F)^2$。
 
-![Figure 4: Outer DAE slow-manifold convexity flip and spatial profile collapse](figures/fig4_outer_dae_convexity_and_profile_collapse.png)
+![Figure 4: Outer DAE slow-manifold convexity flip and spatial profile collapse](figures_20261124/fig4_outer_dae_convexity_and_profile_collapse.png)
 
 **Figure 4 深度解读**：
 - **图 4(a)** 直观展示了 $\mathrm{Ro} = -0.50$ 时线性状态律的凹慢流形（蓝实线）与理想气体的凸慢流形（绿虚线）之间的曲率翻转。
@@ -382,7 +382,7 @@ $$
   $$(v_H,\ v_F,\ v_G,\ v_T) = \bigl(\mathcal{O}(\epsilon^2),\ \mathcal{O}(\epsilon^2),\ \mathcal{O}(\epsilon),\ \mathcal{O}(\epsilon)\bigr),$$
   通过厚度 $\Delta Y = \mathcal{O}(\epsilon)$ 的内壁边界层完成从 $v_F(0) = 0$ 到外层入口 $b_o(0^+)$ 的过渡。
 
-![Figure 5: Crossover scaling and graded null-mode collapse](figures/fig5_crossover_scaling_and_nullmode_structure.png)
+![Figure 5: Crossover scaling and graded null-mode collapse](figures_20261124/fig5_crossover_scaling_and_nullmode_structure.png)
 
 **Figure 5 深度解读**：
 - **图 5(a)** 证明 $N = 320$ 的精确鞍结链 $(\mathrm{Ro}_t - \mathrm{Ro}_f(\epsilon))$ 与 $(T_{w,f}(\epsilon) - T_{w,t})$ 随 $\epsilon \to 0^+$ 严格呈一阶线性收敛 $\propto \epsilon^1$，跨尺度坐标（左上插图）收敛至有限负常数 $\Lambda_f(\epsilon) \approx -0.30$，表明鞍结并非在外部消失，而是切向滑入 $\Lambda = \mathcal{O}(1)$ 跨尺度层。
@@ -421,7 +421,7 @@ $$
    $$\left.\frac{\partial T_{w,c}}{\partial \eta_{\mathrm{cf}}}\right|_{\boldsymbol{\eta}_{\mathrm{trad}}} \equiv -(T_{w,c} - 1).$$
    在 `Gate H1` 中，单次伴随公式算出 `-0.048021731212`，与 `-(1.048021731212 - 1)` 达到 **12 位数字吻合**！
 
-![Figure 6: Six-channel adjoint sensitivities and O(eps^4) meridional decay](figures/fig6_six_channel_adjoint_sensitivities.png)
+![Figure 6: Six-channel adjoint sensitivities and O(eps^4) meridional decay](figures_20261124/fig6_six_channel_adjoint_sensitivities.png)
 
 **Figure 6 深度解读**：
 - **图 6(a)** 展示了 $\mathrm{Ro} = -1$ 传统第一、第二鞍结的六通道敏感度柱状图及 36 组有限差分对角线核验插图（最大绝对差仅 $3.86\times 10^{-7}$）。在第一鞍结（$T_{w,c1}=1.04802$）处，漏掉的五项总和为 $+0.049071$，其中**径向科氏项 $\eta_{\mathrm{cor},r}$（$+0.087712$）与相对流线曲率项 $\eta_{\mathrm{curv},r}$（$-0.041009$）的旋转标架配对占净敏感度的 $95.2\%$**（第二鞍结占 $96.7\%$），而子午对流项 $\eta_{\mathrm{adv},r}, \eta_{\mathrm{adv},\theta}$ 合计不足 $2.3\%$！
@@ -442,7 +442,7 @@ $$
 2. **`Ro = -0.60` 一致鞍结的热尾奇点成核（方位耦合推移 $\mathrm{Ro}_t$）**：
    对实验室系离心诊断模型 $\boldsymbol{\eta}_{\mathrm{lab}} = (1, 1, 1, 0, 0, 0)$，其外层方位方程不含 $\chi(\theta)$ 因子：$p_Y + r h p - q h_Y = 0 \implies \mathrm{d}h/\mathrm{d}g = [3rp/q + (1-\mathrm{Pr})rh]/q$。数值二分求得其零点位于 **$\mathrm{Ro}_t^{\mathrm{lab}} = -0.6127388407$**！由于 $-0.60 > \mathrm{Ro}_t^{\mathrm{lab}}$，仅恢复径向总离心力在 $\mathrm{Ro} = -0.60$ 尚无鞍结；正是**恢复方位科氏与方位平流的密度耦合（$\eta_{\mathrm{cor},\theta}, \eta_{\mathrm{adv},\theta}: 0 \to 1$）削弱了外层高温低密流体的方位惯性，将临界点大幅右移 $+0.1424$ 至 $\mathrm{Ro}_t = -0.4703674165$**！图 7(b) 显示，从 $s = 1$ 反向减小同伦参数时，$H_{\infty,c} \to 0^-$ 且 $T_{w,c} \to 1.78446\text{–}1.78451$，精确汇入解析热尾值 $T_{\mathrm{tail}}^{\mathrm{Bouss}}(-0.60) = 1.784439$，直接展示了鞍结从 $H_\infty = 0^-$ 热尾奇点成核生出的全过程。
 
-![Figure 7: Global homotopy escape at Ro=-1 and nucleation at Ro=-0.60](figures/fig7_global_homotopy_escape_and_nucleation.png)
+![Figure 7: Global homotopy escape at Ro=-1 and nucleation at Ro=-0.60](figures_20261124/fig7_global_homotopy_escape_and_nucleation.png)
 
 ---
 
@@ -488,7 +488,7 @@ $$
 - **一维 BEK 相似性主导区（$\Pi_R = \epsilon \sqrt{\mathrm{Re}_R} \gg 1$）**：边界层厚度 $\ell/\epsilon \ll R_0$，径向边缘扩散可忽略，本文建立的一维相似性分支与离心–压差中和律定量成立；例如在典型层流实验最大雷诺数 $\sqrt{\mathrm{Re}_R} = R_0/\ell \approx 500$（$\mathrm{Re}_R \approx 2.5\times 10^5$）下，相似性理论可一直保持有效至 $\epsilon \gtrsim 0.01$（即达到热尾极限温差的 $98\%$ 以上！）；
 - **二维热–径向椭圆外层接管区（$\Pi_R \lesssim 1 \iff \epsilon \lesssim \mathrm{Re}_R^{-1/2}$）**：外层热羽流厚度追上圆盘半径 $R_0$，一维去局域化奇点被二维外层径向热传导 $T_{XX} + X^{-1}T_X + T_{YY}$、径向旋流扩散 $G_{XX} + 3X^{-1}G_X + G_{YY}$ 以及圆盘外缘边界条件正则化。
 
-![Figure 8: Radial diffusion promotion and finite-disk realizability map](figures/fig8_finite_disk_realizability_and_spectral_scaling.png)
+![Figure 8: Radial diffusion promotion and finite-disk realizability map](figures_20261124/fig8_finite_disk_realizability_and_spectral_scaling.png)
 
 ---
 

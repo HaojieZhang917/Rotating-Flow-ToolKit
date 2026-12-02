@@ -1,12 +1,9 @@
-This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.11.23)  24 NOV 2026 11:50
+This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.11.28)  28 NOV 2026 19:10
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
-**docs/paper1_technical_monograph/BEK_Closure_Hierarchy_Technical_Monograph_202
-6-11-24.tex
-
-(./docs/paper1_technical_monograph/BEK_Closure_Hierarchy_Technical_Monograph_20
-26-11-24.tex
+**BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.tex
+(./BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.tex
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
 (/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexbook.cls
@@ -1049,8 +1046,7 @@ File: bkm-dvipdfm.def 2023-12-10 v1.31 bookmark driver for dvipdfm (HO)
 ))
 Package hyperref Info: Option `colorlinks' set `true' on input line 33.
 
-(docs/paper1_technical_monograph/BEK_Closure_Hierarchy_Technical_Monograph_2026
--11-24.aux)
+(./BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.aux)
 \openout1 = `BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 75.
@@ -1196,9 +1192,7 @@ Package fontspec Info: Font family 'FandolFang-Regular(0)' created for font
 [1
 
 
-]
-(docs/paper1_technical_monograph/BEK_Closure_Hierarchy_Technical_Monograph_2026
--11-24.toc
+] (./BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.toc
 LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <12.045> not available
 (Font)              Font shape `TU/lmtt/b/n' tried instead on input line 14.
 )
@@ -1226,20 +1220,17 @@ Underfull \vbox (badness 6141) has occurred while \output is active []
 [5
 
 ] [6]
-File: docs/paper1_technical_monograph/figures/fig1_von_karman_hierarchy_and_sma
-ll_dT.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig1_von_karman_hierarchy_and_smal
-l_dT.pdf>
+File: figures_20261124/fig1_von_karman_hierarchy_and_small_dT.pdf Graphic file 
+(type pdf)
+<use figures_20261124/fig1_von_karman_hierarchy_and_small_dT.pdf>
  [7] [8]
 第三章
-File: docs/paper1_technical_monograph/figures/fig2_global_phase_diagrams_boussi
-nesq_vs_lowmach.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig2_global_phase_diagrams_boussin
-esq_vs_lowmach.pdf>
-File: docs/paper1_technical_monograph/figures/fig3_representative_branches_and_
-cusp_unfolding.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig3_representative_branches_and_c
-usp_unfolding.pdf>
+File: figures_20261124/fig2_global_phase_diagrams_boussinesq_vs_lowmach.pdf Gra
+phic file (type pdf)
+<use figures_20261124/fig2_global_phase_diagrams_boussinesq_vs_lowmach.pdf>
+File: figures_20261124/fig3_representative_branches_and_cusp_unfolding.pdf Grap
+hic file (type pdf)
+<use figures_20261124/fig3_representative_branches_and_cusp_unfolding.pdf>
 [9
 
 ] [10]
@@ -1247,18 +1238,16 @@ usp_unfolding.pdf>
 [11
 
 ]
-File: docs/paper1_technical_monograph/figures/fig4_outer_dae_convexity_and_prof
-ile_collapse.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig4_outer_dae_convexity_and_profi
-le_collapse.pdf>
+File: figures_20261124/fig4_outer_dae_convexity_and_profile_collapse.pdf Graphi
+c file (type pdf)
+<use figures_20261124/fig4_outer_dae_convexity_and_profile_collapse.pdf>
  [12]
 第五章
 LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <24.09> not available
 (Font)              Font shape `TU/lmtt/b/n' tried instead on input line 307.
-File: docs/paper1_technical_monograph/figures/fig5_crossover_scaling_and_nullmo
-de_structure.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig5_crossover_scaling_and_nullmod
-e_structure.pdf>
+File: figures_20261124/fig5_crossover_scaling_and_nullmode_structure.pdf Graphi
+c file (type pdf)
+<use figures_20261124/fig5_crossover_scaling_and_nullmode_structure.pdf>
 [13
 
 ]
@@ -1276,44 +1265,39 @@ Q\OT1/cmr/m/n/12.045 )\OML/cmm/m/it/12.045 ; T[]\OT1/cmr/m/n/12.045 (\OML/cmm/b
 045 ^^Q\OT1/cmr/m/n/12.045 ) =
  []
 
-File: docs/paper1_technical_monograph/figures/fig6_six_channel_adjoint_sensitiv
-ities.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig6_six_channel_adjoint_sensitivi
-ties.pdf>
-File: docs/paper1_technical_monograph/figures/fig7_global_homotopy_escape_and_n
-ucleation.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig7_global_homotopy_escape_and_nu
-cleation.pdf>
+File: figures_20261124/fig6_six_channel_adjoint_sensitivities.pdf Graphic file 
+(type pdf)
+<use figures_20261124/fig6_six_channel_adjoint_sensitivities.pdf>
+File: figures_20261124/fig7_global_homotopy_escape_and_nucleation.pdf Graphic f
+ile (type pdf)
+<use figures_20261124/fig7_global_homotopy_escape_and_nucleation.pdf>
 [14
 
 ] [15]
 第七章
-File: docs/paper1_technical_monograph/figures/fig8_finite_disk_realizability_an
-d_spectral_scaling.pdf Graphic file (type pdf)
-<use docs/paper1_technical_monograph/figures/fig8_finite_disk_realizability_and
-_spectral_scaling.pdf>
+File: figures_20261124/fig8_finite_disk_realizability_and_spectral_scaling.pdf 
+Graphic file (type pdf)
+<use figures_20261124/fig8_finite_disk_realizability_and_spectral_scaling.pdf>
 [16
 
 ]
 第八章
 [17
 
-]
-(docs/paper1_technical_monograph/BEK_Closure_Hierarchy_Technical_Monograph_2026
--11-24.aux)
+] (./BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2022/08/05>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 35566 strings out of 476415
- 820598 string characters out of 5792681
+ 35565 strings out of 476415
+ 818757 string characters out of 5792681
  1945627 words of memory out of 5000000
  56895 multiletter control sequences out of 15000+600000
  576846 words of font info for 150 fonts, out of 8000000 for 9000
  264 hyphenation exceptions out of 8191
- 93i,13n,99p,1270b,1002s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 93i,13n,99p,1238b,1002s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on docs/paper1_technical_monograph/BEK_Closure_Hierarchy_Technic
-al_Monograph_2026-11-24.pdf (17 pages).
+Output written on BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.pdf (17 
+pages).

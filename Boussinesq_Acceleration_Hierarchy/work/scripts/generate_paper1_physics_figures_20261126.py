@@ -30,7 +30,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 FIG_DIR = ROOT / "docs" / "paper1_technical_monograph" / "figures"
-ARTIFACT_DIR = Path("/home/zhj/.gemini/antigravity/brain/323d6ab9-d6ca-455d-946c-8c34a2496033")
+ARTIFACT_DIR = Path("/home/zhj/.gemini/antigravity/brain/a0923f06-01b9-4132-a65f-620b70313aaf")
 
 plt.rcParams.update({
     "font.family": "serif",
@@ -189,6 +189,9 @@ def make_fig1():
     ax2.set_title(r"Small-$\Delta T$ Physical Error Hierarchy", fontsize=9.9)
     ax2.set_xlim(0.004, 0.05)
     ax2.set_ylim(5e-8, 0.45)
+    ax2.set_xticks([0.005, 0.01, 0.02, 0.04])
+    ax2.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax2.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax2.grid(True, which="both", ls=":", alpha=0.22)
     ax2.legend(loc="lower right", fontsize=6.9, frameon=True, facecolor="white", framealpha=0.93, edgecolor="0.8")
     panel_tag(ax2, "(b)")
@@ -494,8 +497,9 @@ def make_fig4():
     # Panel (b): Arbitrary-Pr Phase-Space Suction Barrier (Pr = 0.72, 2.0, 5.0, 20.0) + Ro_t(Pr) inset!
     ax2.axhspan(0.0, 3.6, color=COL["cons"], alpha=0.09)
     ax2.axhline(0.0, color="k", lw=1.25, ls="-")
-    ax2.text(-0.94, -0.34, r"Suction barrier $\tilde{h}=0$",
-             fontsize=7.1, color="0.12", fontweight="bold")
+    ax2.text(-0.94, -0.42, r"Suction barrier $\tilde{h}=0$",
+             fontsize=7.0, color="0.12", fontweight="bold",
+             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.86))
 
     for pr_v, col, ls_lm, ls_bs in [
         (0.72, COL["lm0"], "-", "-"),
@@ -523,7 +527,7 @@ def make_fig4():
     panel_tag(ax2, "(b)", x=-0.16)
 
     # Inset: Boussinesq Ro_t(Pr) locus across Pr in [0.1, 10]
-    axins2 = ax2.inset_axes([0.56, 0.61, 0.40, 0.34])
+    axins2 = ax2.inset_axes([0.57, 0.64, 0.39, 0.32])
     axins2.semilogx([r["Pr"] for r in rot_pr], [r["Ro_t"] for r in rot_pr], "-", color=COL["cons"], lw=1.5)
     axins2.scatter([0.72, 2.0, 7.0], [-0.4704, -0.3355, -0.1907], color=COL["accent"], s=16, zorder=5)
     axins2.set_xlabel(r"$\mathrm{Pr}$", fontsize=6.8, labelpad=1)
@@ -724,9 +728,13 @@ def make_fig6():
 
     e_fit = np.array([0.028, 0.35])
     ax2.loglog(e_fit, 0.018 * (e_fit ** 4), ":", color=COL["lm0"], lw=1.1)
-    ax2.text(0.055, 1.8e-7, r"$\propto \epsilon^4$ (meridional inertia decouples)", fontsize=7.8, color=COL["lm0"])
+    ax2.text(0.028, 7.5e-7, r"$\propto \epsilon^4$ (meridional inertia decouples)", fontsize=7.8, color=COL["lm0"],
+             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.84))
     ax2.set_xlim(0.024, 0.60)
     ax2.set_ylim(1.5e-9, 4.0)
+    ax2.set_xticks([0.03, 0.05, 0.1, 0.2, 0.4])
+    ax2.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax2.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax2.set_xlabel(r"Suction magnitude $\epsilon = -H_{\infty,c}$ ($\mathrm{Ro} \in [-0.70, -0.48]$)")
     ax2.set_ylabel(r"Sensitivity magnitude $|\partial T_{w,c}/\partial \eta_j|$")
     ax2.set_title(r"$\mathcal{O}(\epsilon^4)$ Decoupling of Radial Advection", fontsize=9.9)

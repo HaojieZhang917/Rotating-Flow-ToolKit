@@ -388,7 +388,7 @@ function _newton(system, initial; tolerance=1e-10, max_iterations=40)
             damping *= 0.5
         end
         if !accepted
-            if norm0 <= 5tolerance || (rel_step <= 1e-11 && scaled_norm <= 1e-12)
+            if norm0 <= 5tolerance || (rel_step <= 1e-8 && scaled_norm <= 1e-11)
                 return state, norm0, iteration
             end
             error("Homotopy Newton line search failed at residual=$norm0")

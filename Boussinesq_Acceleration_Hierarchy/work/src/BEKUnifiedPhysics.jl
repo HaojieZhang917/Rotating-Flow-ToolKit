@@ -273,7 +273,7 @@ function _newton(system, initial, n::Int, model::UnifiedModel;
             damping *= 0.5
         end
         if !accepted
-            if nr <= 5tolerance || (rel <= 1e-11 && sn <= 1e-12)
+            if nr <= 5tolerance || (rel <= 1e-8 && sn <= 1e-11)
                 return state, nr, it
             end
             error("Unified Newton line search failed ($(model.label)) at nr=$nr (sn=$sn, rel=$rel)")

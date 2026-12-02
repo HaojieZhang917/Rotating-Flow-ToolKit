@@ -248,18 +248,20 @@ function step_fold_in_s(fold_start::HomotopyFold, s_start::Float64, s_targets::V
         Tw=cur.solution.Tw, scaled_defect=(1.0 - s_cur)*(cur.solution.Tw - 1.0),
         c2_over_ctw_g=d0.c2_over_ctw_g, sigma_ratio=d0.sigma_ratio))
 
+    ds_cap = 0.05
     for s_tgt in s_targets
         while abs(s_tgt - s_cur) > 1e-9
             dir = sign(s_tgt - s_cur)
-            ds = min(abs(s_tgt - s_cur), 0.05)
+            ds = min(abs(s_tgt - s_cur), ds_cap)
             ok = false
-            while ds >= 1e-4
+            while ds >= 5e-4
                 s_try = s_cur + dir * ds
                 try
                     cand = solve_homotopy_fold(cur.solution;
                         weights=affine_weights(w0, w1, s_try),
                         nullvector=cur.nullvector, tolerance=1e-9)
                     cur = cand; s_cur = s_try
+                    ds_cap = min(0.05, 1.25 * ds)
                     d = homotopy_fold_sensitivities(cur)
                     push!(rows, (N=degree, path=path_label, s=s_cur, Hinf=cur.solution.Hinf,
                         Tw=cur.solution.Tw, scaled_defect=(1.0 - s_cur)*(cur.solution.Tw - 1.0),
@@ -358,6 +360,7 @@ end
 function main()
     mkpath(OUTDIR)
 
+    if !("--only-s3" in ARGS)
     println("=== Gate H1: Operator equivalence, analytic derivatives & FD fold-shift check ===")
     dsum, fd_rows = run_gate_h1()
     @printf("  Endpoint diff: Traditional=%.2e Consistent=%.2e\n", dsum.eq_trad, dsum.eq_cons)
@@ -408,6 +411,7 @@ function main()
     for r in filter(x -> x.N == 200, s2_rows)
         @printf("  N=200 Ro=%+.2f eps=%.4f Tw=%.6f: cf=%+.4f cor_r=%+.4f curv_r=%+.4f adv_r=%+.3e cor_t=%+.4f adv_t=%+.4f\n",
             r.Ro, r.epsilon, r.Tw, r.d_eta_cf, r.d_eta_cor_r, r.d_eta_curv_r, r.d_eta_adv_r, r.d_eta_cor_t, r.d_eta_adv_t)
+    end
     end
 
     println("\n=== Experiment S3: Global homotopy paths s in [0, 1] at Ro=-1.0 and Ro=-0.60 ===")

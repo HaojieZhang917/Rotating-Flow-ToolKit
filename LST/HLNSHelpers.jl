@@ -326,9 +326,11 @@ end
 
 function ie_factored_operator(Zg, R, n, omega_rot, sigma)
     A, _, _ = global_operator(Zg, R, n, omega_rot+n; sigma)
+    GC.gc()
     elapsed = @elapsed F = lu(A)
     @printf("  factor n=%d omega_R=%.1f: %d unknowns, LU %.2f s\n",
             n, omega_rot, size(A, 1), elapsed)
+    flush(stdout)
     return A, F
 end
 

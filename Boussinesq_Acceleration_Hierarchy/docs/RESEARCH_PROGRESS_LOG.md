@@ -1292,3 +1292,21 @@
   - **一致 $\mathrm{Ro}=-0.60$ 鞍结（`N=120,160,200`）**：远场连续谱边界精确落在科氏惯性振荡频率 $\mathrm{Im}(\lambda)=\pm 2\omega(-0.60)=\pm 1.040000$（实部按 $\mathcal{O}(N^{-2})$ 趋于 $0^-$）；在鞍结 `Tw,c=1.8208614` 处纯实离散模（$\mathrm{Im}(\lambda)=0$）在 `Lopez (2013)`（单位动量质量阵）与 `Blackburn (2021)`（$\chi(T)$ 加权质量阵）下于同一临界点精确过零；折返后（三网格达 7–8 位一致）`Blackburn` 因高温气体动量惯性减小（$\chi<1$）使热容项主导，失稳增长率较 `Lopez` 缓和 `16%–32%`（如 `Winf=-0.100` 处 `+7.514e-3` vs `+1.050e-2`）。
 - **证据范围**：时间特征谱严格限定于轴对称相似性子空间扰动，不等同于三维 Type-I/II 流体力学稳定性。
 - **输出**：`work/src/BEKUnifiedPhysics.jl`；`work/scripts/run_three_additions_physics_20261126.jl`；`work/results/three_additions_physics_20261126/`；`docs/THREE_ADD_THREE_CUT_PHYSICS_UPGRADE_2026-11-26.md`；更新 `docs/MODEL_DEFINITIONS.md`。
+
+
+### 2026-11-28 — L094：跨平台数据与图谱全量重算核验、高阶谱牛顿停滞判据稳健化及双技术专著补全编译
+
+- **状态**：完成；针对工作区跨设备迁移后由 `.gitignore` 规则导致的 `work/results/` 数值结果、出版级图谱与编译 PDF 缺失，在 Linux（Julia 1.13.4 OpenBLAS + XeLaTeX）环境下从 `work/src/` 与 `work/scripts/` 全量重算并核验全部 11 组核心数值数据集、16 套出版级矢量/位图（`figures_20261124/` 与 `figures/`），补全并编译两部技术专著 PDF。`baselines/` 下全部原始证据文件保持只读未改。
+- **跨平台高阶谱牛顿停滞判据稳健化（最小非侵入修复）**：
+  1. 在 $N=320$ 高阶有理 Chebyshev 谱计算中，二阶导数算子范数 $\|D_\eta^2\|_\infty \sim \mathcal{O}(N^4)$ 使浮点舍入底噪处于 `2.4e-9..9.7e-9`；为 `work/scripts/corrected_manual_tangent_convergence_20260907.jl` 补齐与其余高阶脚本一致的 `--tol=` 命令行参数（$N=320$ 采用 `--tol=1e-8`）。
+  2. 在 `work/src/BEKUnifiedPhysics.jl`、`BEKLowMach.jl` 与 `BEKHomotopy.jl` 的 `_newton` 阻尼线搜索中，当行均衡缩放残差已达机器精度（`scaled_norm <= 1e-11` 且相对步长 `rel_step <= 1e-8`）而未缩放导数行处于 `O(1e-10..1e-8)` 浮点底噪时，原过严阈值会误触发回溯停滞异常；放宽该机器精度停滞接受判据后，跨求解器对等检验（`Gate U1`）最大差异仍保持 `1.5e-12..3.3e-10`。
+  3. 在 `work/scripts/run_acceleration_sensitivity_20261123.jl` 的 `step_fold_in_s` 同伦追踪中加入自适应步长记忆上限 `ds_cap = min(0.05, 1.25 * ds)`，消除逼近 `Hinf -> 0-` 热尾成核区时的重复回退试算。
+- **全量重算数据集跨平台一致性核验（`L030`–`L093` 对照）**：
+  - 外层极限与有限 $\epsilon$ 鞍结链（`N=240,280,320`）：`Ro_t = -0.4703674165`、`Tw_t = 1.6615874197`、$\Lambda_f(0.01) = -0.298372$，以及纯外层 $[0.5, 10]$ 四分量零模塌缩误差（`vF/eps^2`: `12.029% -> 1.995% / 1.007%`）与历史记录达 9–12 位有效数字一致；
+  - 二维分岔边界与尖点：传统余维二尖点 `(-0.99372920389, 1.05458616912)` 与一致模型左端 $\chi_w=0$ 穿越点 `Ro = -0.71414615183` 逐位复现；
+  - 低马赫层级、Sutherland 真实空气与全 BEK 冷热统一律：60/60 组负 `Ro` 理想气体分支 `0 folds`、`Ro=0` Ekman 冷壁自然对流、`Ro in [+0.05, +0.70]` Bödewadt 强冷却抽吸反转及任意 `Pr in [0.1, 20.0]` 外层抽吸障碍 $h_0^{\mathrm{LM}} < 0$ 全数复现；
+  - 六通道伴随敏感度（36/36 组有限差分校验最大差 `3.856e-7`）、径向扩散投影（$|\widehat{c}_r|\propto\epsilon^{+1.031},\ |\widehat{c}_{rr}|\propto\epsilon^{-0.996}$）及轴对称相似性子空间时间特征谱（传统上支 `0 -> 1 -> 2` 双重失稳、`Ro=-0.60` Lopez vs Blackburn 质量阵同点过零与 `16%–32%` 热容调制）全部复现。
+- **技术专著补全与版面核验**：
+  - 将 2026-11-24 四级闭合专著图谱独立归档至 `docs/paper1_technical_monograph/figures_20261124/` 并编译 `BEK_Closure_Hierarchy_Technical_Monograph_2026-11-24.pdf`；
+  - 补全 `docs/paper1_technical_monograph/BEK_Fluid_Physics_Monograph_2026-11-26.{md,tex}` 的全部解析推导与 8 张定量验证数据表（Tables 1.1–7.1），优化 `fig1(b), fig4(b), fig6(b)` 对数副刻度与标注避让，经两遍 `xelatex` 编译生成完整 `BEK_Fluid_Physics_Monograph_2026-11-26.pdf`；同步更新 `docs/CURRENT_STATUS.md`。
+- **证据范围**：重算数据与补全专著严格保持既有科学结论边界——中间同伦态与 `Solenoidal_IdealGas` 仅作机理诊断，相似性子空间时间特征谱不等同于完整三维（Type-I/Type-II）流体力学转捩稳定性。

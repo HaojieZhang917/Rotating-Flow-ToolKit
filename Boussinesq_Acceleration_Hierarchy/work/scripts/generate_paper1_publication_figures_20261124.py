@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-FIG_DIR = ROOT / "docs" / "paper1_technical_monograph" / "figures"
+FIG_DIR = ROOT / "docs" / "paper1_technical_monograph" / "figures_20261124"
 ARTIFACT_DIR = Path("/home/zhj/.gemini/antigravity/brain/323d6ab9-d6ca-455d-946c-8c34a2496033")
 
 # Journal-grade typography & palette
@@ -184,6 +184,9 @@ def make_fig1():
     ax2.set_ylabel(r"Asymptotic entrainment discrepancy")
     ax2.set_xlim(0.004, 0.05)
     ax2.set_ylim(5e-8, 0.45)
+    ax2.set_xticks([0.005, 0.01, 0.02, 0.04])
+    ax2.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax2.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax2.grid(True, which="both", ls=":", alpha=0.22)
     ax2.legend(loc="lower right", fontsize=7.1, ncol=1, frameon=True, facecolor="white", framealpha=0.92, edgecolor="0.8")
     panel_tag(ax2, "(b)")
@@ -721,10 +724,14 @@ def make_fig6():
 
     e_fit = np.array([0.028, 0.35])
     ax2.loglog(e_fit, 0.018 * (e_fit ** 4), ":", color=COL["lm0"], lw=1.1)
-    ax2.text(0.055, 1.8e-7, r"$\propto \epsilon^4$ (outer DAE prediction)", fontsize=8.0, color=COL["lm0"])
+    ax2.text(0.028, 7.5e-7, r"$\propto \epsilon^4$ (outer DAE prediction)", fontsize=8.0, color=COL["lm0"],
+             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.84))
 
     ax2.set_xlim(0.024, 0.60)
     ax2.set_ylim(1.5e-9, 4.0)
+    ax2.set_xticks([0.03, 0.05, 0.1, 0.2, 0.4])
+    ax2.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax2.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax2.set_xlabel(r"Fold suction magnitude $\epsilon = -H_{\infty,c}$ ($\mathrm{Ro} \in [-0.70, -0.48]$)")
     ax2.set_ylabel(r"Magnitude of fold sensitivity $|\partial T_{w,c}/\partial \eta_j|$")
     ax2.set_title(r"Consistent Band & $\mathcal{O}(\epsilon^4)$ Radial-Advection Decay", fontsize=10.0)
