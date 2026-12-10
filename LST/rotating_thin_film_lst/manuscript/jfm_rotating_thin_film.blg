@@ -1,0 +1,46 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: jfm_rotating_thin_film.aux
+The style file: abbrvnat.bst
+Database file #1: references.bib
+You've used 25 entries,
+            2773 wiz_defined-function locations,
+            773 strings with 8278 characters,
+and the built_in function-call counts, 11366 in all, are:
+= -- 1052
+> -- 585
+< -- 15
++ -- 199
+- -- 174
+* -- 930
+:= -- 1754
+add.period$ -- 75
+call.type$ -- 25
+change.case$ -- 131
+chr.to.int$ -- 25
+cite$ -- 50
+duplicate$ -- 506
+empty$ -- 964
+format.name$ -- 217
+if$ -- 2352
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 25
+newline$ -- 133
+num.names$ -- 100
+pop$ -- 226
+preamble$ -- 1
+purify$ -- 108
+quote$ -- 0
+skip$ -- 375
+stack$ -- 0
+substring$ -- 598
+swap$ -- 25
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 270
+warning$ -- 0
+while$ -- 118
+width$ -- 0
+write$ -- 331

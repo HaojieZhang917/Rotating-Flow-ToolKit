@@ -1,0 +1,504 @@
+\documentclass[11pt,a4paper,twoside]{article}
+
+% ============================================================================
+% Cambridge Journal of Fluid Mechanics (JFM)-Style Academic Layout & Preamble
+% ============================================================================
+\usepackage[a4paper,textwidth=142mm,textheight=222mm,centering,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts,bm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage[authoryear,round]{natbib}
+\bibliographystyle{abbrvnat}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=blue!65!black,urlcolor=blue!65!black]{hyperref}
+
+% JFM-style section formatting
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.6ex minus 0.2ex}{1.1ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.6ex plus 0.4ex minus 0.2ex}{0.7ex plus 0.2ex}
+
+% JFM-style running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\thepage\hfill\textit{Rotating-disc thin-film stability, spiral selection and 3D transition}\hfill}
+\fancyhead[RO]{\small\hfill\textit{J. Fluid Mech. Manuscript}\hfill\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Mathematical macros
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\Ek}{Ek}
+\newcommand{\Rey}{Re}
+\newcommand{\Fr}{Fr}
+\newcommand{\Real}{\operatorname{Re}}
+\newcommand{\Imag}{\operatorname{Im}}
+
+\begin{document}
+
+% ============================================================================
+% Title, Author Block, Abstract & Key Words
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+    {\footnotesize\textsc{Journal of Fluid Mechanics} --- Submitted Manuscript\par}
+    \vspace{1.2em}
+    {\Large\bfseries Linear, non-parallel and input--output stability of radially thinning liquid films on a rotating disc: from Ekman-layer crossflow to Kapitza spirals and three-dimensional breakup\par}
+    \vspace{1.0em}
+    {\normalsize Rotating-Flow Stability Research Group\par}
+    \vspace{0.4em}
+    {\small\itshape Department of Mechanics and Aerospace Engineering\par}
+    \vspace{0.6em}
+    {\footnotesize (compiled \today)\par}
+\end{center}
+
+\vspace{0.6em}
+\begin{quote}\small
+\noindent\textbf{Abstract.}
+Liquid films driven centrifugally across a rotating disc exhibit a rich radial sequence of hydrodynamic transitions---from a waveless spin-up zone to laboratory-stationary two-dimensional (2D) multi-arm spiral waves and downstream breakup into non-stationary three-dimensional (3D) wavelets and $\Lambda$-solitons. Historically, theoretical descriptions have remained split between small-Ekman semi-infinite von K\'arm\'an crossflow stability ($\Ek = \nu / (\Omega \tilde{h}_0^2) \to 0$) and large-Ekman long-wave lubrication or semi-parabolic integral boundary-layer (IBL) models ($\Ek \gg 1$). Here we bridge these limits using a unified full Navier--Stokes spectral linear stability solver (\texttt{RotatingFilmLST}), an axisymmetric zero-penetration radially developing free-surface boundary-layer solver with iterative capillary-pressure feedback (\texttt{DevelopingFilmBaseFlow}), and a fourth-order global non-parallel harmonic linearized Navier--Stokes and exact-energy-norm resolvent framework (\texttt{FreeSurfaceHLNS}). Benchmarking against 3D K\'arm\'an--Pohlhausen IBL and 3D Charwat--Benney lubrication theory across dimensionless thicknesses $H = \Ek^{-1/2} \in [0.15, 30]$ establishes exact small-$H$ asymptotic convergence while revealing two sharp breakdown thresholds: finite-$\Rey$ Benney blow-up for $H \gtrsim 0.42$ and finite-$\Ek$ IBL failure for $H \gtrsim 1.2$, where semi-parabolic velocity closures miss the Ekman inflection point and the Yih interfacial-curvature sign reversal at $H = \pi/2$. Exact Reynolds--Orr--Yih energy budgets and a three-way causal boundary-condition experiment prove that deformable-surface destabilization in thick films stems from kinematic vertical-velocity unclamping ($\hat{w}(H) \neq 0$) rather than Yih interfacial work, lowering the Briggs--Bers absolute-instability threshold from Lingwood's semi-infinite value $R_A = 507.3$ to $R_A \approx 377\text{--}381$ at $H = 6.5$ in physically realizable condensing or mist-depositing films while leaving continuous-feed central-nozzle films strictly convectively unstable. On nozzle-fed developing films, matched-amplitude boundary receptivity proves that static micron-scale distributor-lip imperfections out-compete rotating disc-wall micro-roughness by $10^3\text{--}10^5$ in exciting laboratory-stationary ($\omega_{\mathrm{lab}}=0$) spirals. Combining kinematic phase synchronization with Shkadov--Kapitza inertial-capillary scaling yields a closed-form, flow-rate-invariant law for the stationary spiral arm count, $m^*(\lambda, r_{\mathrm{disc}}) = 0.955\,\lambda^{-2/3} r_{\mathrm{disc}}^{2/9}/(1 + 0.540\,\Ek_N^{-1})$, validated across $108$ full Navier--Stokes stations ($R^2 = 0.900$) and nine experimental and 3D volume-of-fluid direct numerical simulation (DNS) cases of \citet{Woods1995} and \citet{Stafford2025}. Finally, kinematic synchronization and global non-parallel amplitude competition between static lip forcing and broadband unsteady inlet noise quantitatively resolve both spiral-angle anomalies in \citet{Stafford2025} and predict the smooth $\to$ 2D spiral $\to$ 3D wavelet phase boundaries across $(\lambda, r_{\mathrm{disc}})$ space from first principles.
+
+\vspace{0.5em}
+\noindent\textbf{Key words:} thin films, boundary layer stability, rotating flows, absolute/\allowbreak convective instability
+\end{quote}
+\vspace{0.8em}
+
+% ============================================================================
+% 1. Introduction
+% ============================================================================
+\section{Introduction}\label{sec:intro}
+
+Centrifugally driven thin liquid films flowing over a rapidly rotating disc underpin a broad class of heat- and mass-transfer technologies, including spinning-disc reactors for process intensification \citep{AouneRamshaw1999,Matar2005}, semiconductor spin-coating and wafer cleaning \citep{Emslie1958}, atomization, and rotating-disc condensers. Across laboratory experiments \citep{Charwat1972,Woods1995,AouneRamshaw1999} and recent petascale three-dimensional (3D) volume-of-fluid (VoF) direct numerical simulations (DNS) \citep{Stafford2025}, continuous liquid feed from a central distributor nozzle produces a striking radial cascade of interfacial wave regimes: an inner smooth spin-up zone near the nozzle exit, followed by coherent two-dimensional (2D) multi-arm spiral waves that appear stationary in the laboratory frame, which subsequently undergo wavefront distortion and asymmetric pinch-off into non-stationary 3D wavelets and $\Lambda$-shaped solitons at larger radii. Using dimensional analysis grounded in integral boundary-layer scaling, \citet{Sisoev2003}, \citet{Matar2004,Matar2005} and \citet{Stafford2025} organized these regimes into a two-parameter phase diagram spanned by a capillary-flux parameter $\lambda$ and a scaled radial coordinate $r_{\mathrm{disc}}$.
+
+Despite the empirical clarity of this $(\lambda, r_{\mathrm{disc}})$ phase map, fundamental mechanistic and quantitative gaps persist because linear and weakly nonlinear stability theories of rotating-disc flows have evolved along two disconnected asymptotic tracks governed by the local film Ekman number
+\begin{equation}\label{eq:ekman_def}
+    \Ek \equiv \frac{\nu}{\Omega \tilde{h}_0^2} = \frac{1}{H^2}, \qquad H \equiv \frac{\tilde{h}_0}{\delta}, \qquad \delta \equiv \sqrt{\frac{\nu}{\Omega}},
+\end{equation}
+where $\nu$ is the liquid kinematic viscosity, $\Omega$ is the disc angular speed, $\tilde{h}_0$ is the local undisturbed film thickness, and $\delta$ is the viscous Ekman boundary-layer thickness.
+
+At the \emph{small-Ekman} extreme ($H \to \infty, \Ek \to 0$), classical single-phase aerodynamic boundary-layer theory treats a semi-infinite fluid above a rotating disc \citep{Gregory1955,Malik1986}. Here instability is governed by internal inflectional crossflow shear (Type~I, critical Reynolds number $R_c \approx 285$) and viscous-Coriolis streamline-curvature modes (Type~II, $R_c \approx 440$). Crucially, \citet{Lingwood1995,Lingwood1996} demonstrated via Briggs--Bers pinch analysis that the semi-infinite von K\'arm\'an boundary layer transitions from convective to \emph{absolute} instability above $R_A \approx 507.3$ (with global nonlinear and suction modifications examined by \citealp{Appelquist2016} and \citealp{Thomas2017}). In classical aerodynamic experiments, stationary Type~I vortices rotate \emph{with} the disc ($\omega_{\mathrm{rot}} = 0$), locked to micron-scale roughness on the disc surface \citep{Gregory1955,CorkeKnasiak1998}.
+
+At the opposite \emph{large-Ekman} extreme ($H \ll 1, \Ek \gg 1$), thin-film hydrodynamics relies either on long-wave Benney-type lubrication expansions \citep{Charwat1972,NeedhamMerkin1987} or on depth-averaged K\'arm\'an--Pohlhausen integral boundary-layer (IBL) equations assuming semi-parabolic radial and azimuthal velocity profiles \citep{Shkadov1967,SisoevShkadov1987,Sisoev2003,Matar2004,CrasterMatar2009,KimKim2024}. Here instability is driven by the interfacial Kapitza--Yih mechanism \citep{Yih1963}, whereby free-surface deformation interacts with base-flow shear curvature at the gas--liquid interface. Within large-$\Ek$ lubrication theory, \citet{Charwat1972} derived the classic asymptotic formula for the orientation angle $\beta_{\max}$ of the temporally most unstable 3D long wave,
+\begin{equation}\label{eq:charwat_angle}
+    \tan(2\beta_{\max}) = -4.28\,\Ek^{-1},
+\end{equation}
+predicting spiral arms that unwind counter to the disc rotation ($\beta < 0$).
+
+However, confronting real continuous-feed spinning-disc flows---where $H(R)$ sweeps continuously from $H \sim 3\text{--}12$ in the inner nozzle spin-up zone through $H \sim O(1)$ in the spiral-inception belt down to $H \sim 0.25\text{--}0.6$ near the outer rim---exposes four unresolved physical problems that neither asymptotic track can answer alone:
+\begin{enumerate}
+    \item \textbf{Validity limits of lubrication and 3D IBL models.} In laboratory experiments \citep{Woods1995,Stafford2025}, the local film Reynolds number $\Rey_{\mathrm{loc}} = Q / (2\pi \tilde{r}\nu) \sim 15\text{--}100$ is not small even when $H < 1$, pushing Benney lubrication into finite-$\Rey$ short-wave blow-up \citep{CrasterMatar2009}. Conversely, inside the spin-up and finite-$\Ek$ belt ($H \gtrsim 1$), semi-parabolic IBL closures enforce strictly negative profile curvature everywhere and therefore cannot represent internal Ekman velocity inflection, the sign reversal of Yih interfacial shear curvature, or crossflow shear modes. The exact $(H, \Ek)$ boundaries where lubrication and 3D IBL depart from the full 3D Navier--Stokes (Full-NS) dispersion relation have not been quantified.
+    \item \textbf{Frame-selection paradox and closed-form spiral arm scaling.} Unlike disc-fixed aerodynamic crossflow vortices ($\omega_{\mathrm{rot}} = 0$), thin-film spirals observed by \citet{Woods1995} and \citet{Stafford2025} are \emph{stationary in the laboratory frame} ($\omega_{\mathrm{lab}} = 0 \Longleftrightarrow \omega_{\mathrm{rot}} = -n_\theta$). Why does a film driven by a rotating wall select laboratory-stationary spirals, how sensitive is the selected integer arm count $m^*$ to realistic annular-slot nozzle profiles and base-flow capillary pressure, and what closed-form analytical scaling law governs $m^*(\lambda, r_{\mathrm{disc}})$?
+    \item \textbf{Spatiotemporal nature and physical realizability of finite-$H$ absolute instability.} Does free-surface deformability suppress or promote Lingwood's crossflow pinch at finite $H$, can sub-Lingwood absolute instability ($R_A < 507.3$) occur under physically realizable phase-change (condensing/depositing) interfacial jump conditions \citep{Burelbach1988,CrasterMatar2009}, and why do continuous-feed central-nozzle experiments remain strictly convectively unstable without self-sustained global oscillation?
+    \item \textbf{Spiral-angle anomalies and the 2D-to-3D transition locus.} \citet{Stafford2025} (their figure~14$c$) highlighted two unexplained departures of DNS and experimental spiral angles from \eqref{eq:charwat_angle}: (i)~a systematic shift toward smaller negative angles across $0.1 < r_{\mathrm{disc}}^{-1} < 1.0$, especially within the spin-up zone $0.5 < r_{\mathrm{disc}}^{-1} < 1.0$, and (ii)~abrupt switching of wavefront angles from $-\beta$ to $+\beta > 0$ ($|\Delta\beta| \approx 30^\circ\text{--}60^\circ$) during 2D $\to$ 3D spiral breakup. Moreover, no linear or non-parallel input--output criterion currently predicts the empirical 2D $\to$ 3D transition boundary in $(\lambda, r_{\mathrm{disc}})$ space from first principles.
+\end{enumerate}
+
+In this paper, we resolve all four problems within a single, non-approximated cylindrical Navier--Stokes stability hierarchy. Section~\ref{sec:formulation} formulates the governing equations, the zero-penetration developing-film solver with capillary feedback, the spectral Full-NS LST and energy-budget operators, the fourth-order global non-parallel HLNS/resolvent solver, and the 3D IBL reference model. Section~\ref{sec:validation} presents dual-limit verification, fourth-order manufactured-solution (MMS) tests, and the three-tier Full-NS vs IBL vs lubrication benchmark. Section~\ref{sec:mechanisms} establishes the Reynolds--Orr--Yih energetic crossover, proves the kinematic-unclamping mechanism, and determines the Briggs--Bers absolute-instability thresholds of condensing/depositing versus nozzle-fed films. Section~\ref{sec:receptivity} quantifies inlet/capillary sensitivity, matched-amplitude geometric boundary receptivity, and derives the universal closed-form spiral arm scaling law. Section~\ref{sec:experiments} validates the framework point-by-point against the experiments and 3D VoF-DNS of \citet{Woods1995} and \citet{Stafford2025}, resolving both spiral-angle anomalies and predicting the $(\lambda, r_{\mathrm{disc}})$ phase diagram via global non-parallel 2D-versus-3D wavepacket competition. Conclusions follow in \S\,\ref{sec:conclusions}.
+
+% ============================================================================
+% 2. Mathematical Formulation and Numerical Hierarchy
+% ============================================================================
+\section{Mathematical formulation and numerical hierarchy}\label{sec:formulation}
+
+\subsection{Governing cylindrical Navier--Stokes equations and Ekman scaling}\label{subsec:ns}
+
+Consider an incompressible Newtonian liquid of density $\rho$, kinematic viscosity $\nu$, and surface tension $\sigma$ flowing over a flat horizontal disc rotating at constant angular velocity $\Omega$ about the vertical $\tilde{\zeta}$-axis. Nondimensionalizing all lengths by the Ekman depth $\delta = \sqrt{\nu/\Omega}$, time by $\Omega^{-1}$, velocities by $\Omega\delta$, and pressure by $\rho\Omega^2\delta^2 = \rho\nu\Omega$ yields the exact dimensionless 3D Navier--Stokes equations in cylindrical coordinates $(R, \theta, \zeta, t)$ co-rotating with the disc:
+\begin{subequations}\label{eq:ns_corot}
+\begin{align}
+    \frac{\partial u}{\partial R} + \frac{u}{R} + \frac{1}{R}\frac{\partial v}{\partial \theta} + \frac{\partial w}{\partial \zeta} &= 0, \\
+    \frac{\mathrm{D} u}{\mathrm{D} t} - \frac{v^2}{R} - 2v - R &= -\frac{\partial p}{\partial R} + \nabla^2 u - \frac{u}{R^2} - \frac{2}{R^2}\frac{\partial v}{\partial \theta}, \\
+    \frac{\mathrm{D} v}{\mathrm{D} t} + \frac{uv}{R} + 2u &= -\frac{1}{R}\frac{\partial p}{\partial \theta} + \nabla^2 v - \frac{v}{R^2} + \frac{2}{R^2}\frac{\partial u}{\partial \theta}, \\
+    \frac{\mathrm{D} w}{\mathrm{D} t} &= -\frac{\partial p}{\partial \zeta} - \Gamma_g + \nabla^2 w,
+\end{align}
+\end{subequations}
+where $\mathrm{D}/\mathrm{D}t = \partial_t + u\partial_R + (v/R)\partial_\theta + w\partial_\zeta$, $\nabla^2 = \partial_R^2 + R^{-1}\partial_R + R^{-2}\partial_\theta^2 + \partial_\zeta^2$, $(u, v, w)$ are the co-rotating velocity components (laboratory azimuthal velocity $v_{\mathrm{lab}} = v + R$), and the dimensionless surface-tension and gravity parameters are
+\begin{equation}\label{eq:params_ekman}
+    \gamma_s \equiv \frac{\sigma}{\rho \nu^{3/2}\Omega^{1/2}}, \qquad \Gamma_g \equiv \frac{g}{\Omega^2 \delta}.
+\end{equation}
+For continuous volumetric feed rate $Q$, the dimensionless radial flux per radian is $q_0 \equiv Q / (2\pi \nu \delta)$. In terms of $(q_0, \gamma_s, R)$, the dimensionless groups introduced by \citet{Stafford2025} (their equations~(16)--(18)) take the exact forms
+\begin{equation}\label{eq:stafford_conv}
+    \lambda \equiv \left(\frac{\sigma}{\rho}\right)^{1/2}\left(\frac{2\pi}{Q}\right)\left(\frac{\nu}{\Omega}\right)^{3/4} = \frac{\sqrt{\gamma_s}}{q_0}, \quad r_{\mathrm{disc}} \equiv \tilde{r}\left(\frac{2\pi}{Q}\right)^{1/2}(\nu\Omega)^{1/4} = \frac{R}{\sqrt{q_0}} = \sqrt{3}\,\Ek_N^{3/4},
+\end{equation}
+where $H_N = (3 q_0 / R^2)^{1/3} = 3^{1/3} r_{\mathrm{disc}}^{-2/3}$ and $\Ek_N = H_N^{-2} = 3^{-2/3} r_{\mathrm{disc}}^{4/3}$ denote the asymptotic Nusselt thickness and Ekman number, and $r_{\mathrm{disc}} = 1$ coincides with the \citet{Butuzov1976} spin-up length $L_{\mathrm{in}}/\delta = \sqrt{q_0}$.
+
+At the disc surface $\zeta = 0$, no-slip and impermeability require $u = v = w = 0$. At the deformable free surface $\zeta = h(R, \theta, t) = H(R) + \eta(R, \theta, t)$ with unit outward normal $\bm{n}$ and passive ambient gas (or condensing saturated vapor with downward mass flux $J$), the kinematic, tangential-stress, and normal-stress jump conditions \citep{Burelbach1988,CrasterMatar2009} read
+\begin{subequations}\label{eq:fs_bcs}
+\begin{align}
+    w - \frac{\partial h}{\partial t} - u\frac{\partial h}{\partial R} - \frac{v}{R}\frac{\partial h}{\partial \theta} &= -\tilde{j}\sqrt{1 + |\nabla_s h|^2}, \\
+    \bm{t}_i \cdot \bm{\tau} \cdot \bm{n} &= 0 \quad (i = 1, 2), \\
+    p - \bm{n}\cdot\bm{\tau}\cdot\bm{n} - \frac{\tilde{j}^2}{\tilde{\rho}_v} &= -\gamma_s \nabla_s \cdot \bm{n},
+\end{align}
+\end{subequations}
+where $\bm{\tau} = \nabla\bm{u} + (\nabla\bm{u})^{\mathsf{T}}$, $\tilde{j} = J / (\rho\Omega\delta)$ is the dimensionless condensation flux ($\tilde{j} \equiv 0$ for standard non-volatile nozzle-fed films), and $\tilde{\rho}_v = \rho_v / \rho \ll 1$ is the vapor-to-liquid density ratio governing vapor recoil.
+
+\subsection{Radially developing base-flow solver with capillary feedback}\label{subsec:baseflow}
+
+Three base-flow families are employed to separate local finite-$\Ek$ physics from radial development and interfacial mass flux:
+\begin{enumerate}
+    \item \emph{Parallel Charwat--Sisoev Ekman film} (\texttt{baseflow\_ekman\_film}): exact analytical parallel solution at constant $H$ with $W_0 = 0$ \citep{Charwat1972,SisoevShkadov1987},
+    \begin{equation}\label{eq:ekman_analytical}
+        F(\zeta) + \ii G_{\mathrm{rot}}(\zeta) = -\frac{\ii}{2}\left\{1 - \frac{\cosh[(1+\ii)(H-\zeta)]}{\cosh[(1+\ii)H]}\right\},
+    \end{equation}
+    where $U_0 = R F(\zeta)$, $V_{\mathrm{rot},0} = R G_{\mathrm{rot}}(\zeta)$, and $\Phi'(\zeta) = -\frac{\ii}{2}(1+\ii)\sinh[(1+\ii)(H-\zeta)]/\cosh[(1+\ii)H]$.
+    \item \emph{Finite-thickness von K\'arm\'an similarity film} (\texttt{baseflow\_vonkarman\_film}): exact 3D Navier--Stokes similarity solution on $\zeta \in [0, H]$ satisfying $F'' = F^2 - G_{\mathrm{lab}}^2 + W_0 F'$, $G_{\mathrm{lab}}'' = 2 F G_{\mathrm{lab}} + W_0 G_{\mathrm{lab}}'$, $W_0' = -2F$ with $F'(H) = G_{\mathrm{lab}}'(H) = 0$. Radial divergence yields $W_0(H) = -2\int_0^H F\,\dd\zeta < 0$, which simultaneously serves as (i)~an exact Navier--Stokes homotopy bridge to Lingwood's semi-infinite limit $H \to \infty$ and (ii)~an exact steady realization of a uniformly condensing or mist-depositing rotating film with steady deposition flux $\tilde{j}_0 = -W_0(H) > 0$.
+    \item \emph{Radially developing continuous-feed film} (\texttt{DevelopingFilmBaseFlow}): steady axisymmetric free-surface boundary-layer equations solved on mapped Chebyshev--Gauss--Lobatto (CGL) coordinates $\xi = \zeta/H(R) \in [0, 1]$ via implicit second-order backward differentiation (BDF2) radial marching with exact Clenshaw--Curtis cumulative streamfunction integration:
+    \begin{subequations}\label{eq:dev_bl}
+    \begin{align}
+        U_0\,\partial_R U_0 + W_0\,\partial_\zeta U_0 - \frac{V_{\mathrm{lab},0}^2}{R} &= -\Gamma_g H' + \gamma_s \frac{\dd}{\dd R}\!\left(H'' + \frac{H'}{R}\right) + \partial_\zeta^2 U_0, \\
+        U_0\,\partial_R V_{\mathrm{lab},0} + W_0\,\partial_\zeta V_{\mathrm{lab},0} + \frac{U_0 V_{\mathrm{lab},0}}{R} &= \partial_\zeta^2 V_{\mathrm{lab},0}, \quad R\int_0^{H} U_0\,\dd\zeta = q_0.
+    \end{align}
+    \end{subequations}
+    Exact integral flux conservation enforces $W_0(R, H) = U_0(R, H) H'(R)$ to machine precision ($\tilde{j}_0 \equiv 0$, zero free-surface mass penetration). The third-order base-flow capillary pressure gradient in \eqref{eq:dev_bl}$a$ is incorporated via relaxed outer Picard defect iterations on fourth-order central curvature differences, while annular-slot nozzle exit profiles $(r_i, h_i)$ support plug-with-wall-layer, slot-relaxed Poiseuille, overhead developing-jet, and pre-spun collar inlet conditions.
+\end{enumerate}
+
+\subsection{Spectral Full-NS LST and Reynolds--Orr--Yih energy decomposition}\label{subsec:lst}
+
+Normal-mode perturbations in the co-rotating frame take the form
+\begin{equation}\label{eq:normal_mode}
+    [u', v', w', p', \eta'](R, \theta, \zeta, t) = [\hat{u}(\zeta), \hat{v}(\zeta), \hat{w}(\zeta), \hat{p}(\zeta), \hat{\eta}]\,\exp[\ii(\alpha R + n_\theta \theta - \omega t)],
+\end{equation}
+where $\beta_\theta = n_\theta / R$ is the local azimuthal wavenumber and the laboratory-frame frequency is $\omega_{\mathrm{lab}} = \omega + n_\theta$. Thus, a wave stationary in the laboratory frame ($\omega_{\mathrm{lab}} = 0$) oscillates in the co-rotating disc frame at $\omega = -n_\theta$.
+
+To eliminate spurious pressure modes without artificial boundary pressure conditions, velocity components $(\hat{u}, \hat{v}, \hat{w})$ are discretized on $N + 1$ CGL nodes $\xi_j \in [0, 1]$ ($P_N$ space), while pressure $\hat{p}$ is represented on the $N - 1$ interior CGL nodes ($P_{N-2}$ space) and extrapolated to the free surface $\xi = 1$ via exact barycentric weights $e_{\mathrm{top},k}$ exact for all polynomials of degree $\le N - 2$. Augmenting the state vector $\hat{\bm{q}} \in \mathbb{C}^{4N+3}$ with $\hat{\eta}$ yields both the generalized temporal eigenvalue problem $\bm{A}(\alpha)\hat{\bm{q}} = \omega\bm{B}\hat{\bm{q}}$ (filtered across two spectral grids $N_1, N_2$ to discard unresolved continuous/boundary modes) and the quadratic spatial pencil $(\bm{L}_0 + \alpha\bm{L}_1 + \alpha^2\bm{L}_2)\hat{\bm{q}} = \bm{0}$, refined via bordered Newton iteration and adjoint group-velocity evaluation $c_{g,r} = \partial\omega/\partial\alpha$.
+
+Multiplying the linearized momentum equations at real $(\alpha, \beta_\theta)$ by $(\hat{u}^*, \hat{v}^*, \hat{w}^*)$, integrating across $\zeta \in [0, H]$ via exact Clenshaw--Curtis quadrature, and substituting the linearized free-surface conditions \eqref{eq:fs_bcs} yields the exact Reynolds--Orr--Yih energy identity:
+\begin{equation}\label{eq:roy_budget}
+    \omega_i = \frac{\mathcal{P}_r + \mathcal{P}_\theta + \mathcal{W}_{\mathrm{tan},r} + \mathcal{W}_{\mathrm{tan},\theta} + \mathcal{P}_{\mathrm{metric}} - \mathcal{D}_{\mathrm{visc}}}{2\mathcal{E}_{\mathrm{tot}}},
+\end{equation}
+where $2\mathcal{E}_{\mathrm{tot}} = \int_0^H (|\hat{u}|^2 + |\hat{v}|^2 + |\hat{w}|^2)\,\dd\zeta + (\Gamma_g + \gamma_s k^2)|\hat{\eta}|^2$ ($k^2 = \alpha^2 + \beta_\theta^2$) is twice the total disturbance mechanical energy, $\mathcal{P}_r + \mathcal{P}_\theta = -\int_0^H R [F' \Real(\hat{u}^*\hat{w}) + G_{\mathrm{rot}}' \Real(\hat{v}^*\hat{w})]\,\dd\zeta$ is bulk Reynolds-stress shear production, $\mathcal{W}_{\mathrm{tan},r} + \mathcal{W}_{\mathrm{tan},\theta} = -R [F''(H)\Real(\hat{u}^*(H)\hat{\eta}) + G_{\mathrm{rot}}''(H)\Real(\hat{v}^*(H)\hat{\eta})]$ is the Yih--Kapitza interfacial tangential-stress curvature work, $\mathcal{P}_{\mathrm{metric}}$ gathers cylindrical/base-strain terms, and $\mathcal{D}_{\mathrm{visc}} > 0$ is exact viscous strain dissipation.
+
+\subsection{Global fourth-order non-parallel HLNS, receptivity and harmonic resolvent}\label{subsec:hlns}
+
+In the inner spin-up zone and across rapid radial thinning ($|H'(R)| \sim O(10^{-2}\text{--}10^{-1})$, $\alpha R \sim O(1\text{--}10)$), frozen-coefficient local theory breaks down. We therefore solve the global 2D cylindrical $(R, \zeta)$ Harmonic Linearized Navier--Stokes (HLNS) equations for harmonic fields $\tilde{\bm{q}}(R, \xi)\exp[\ii(n_\theta \theta - \omega_{\mathrm{lab}} t)]$ across $N_r$ radial stations $R \in [R_a, R_b]$:
+\begin{equation}\label{eq:hlns_sys}
+    \mathcal{L}_{\mathrm{HLNS}}(\omega_{\mathrm{lab}}, n_\theta)\,\tilde{\bm{q}} = \tilde{\bm{f}},
+\end{equation}
+retaining all exact non-parallel chain-rule domain-slope transformations $\partial_R|_{\zeta} = \partial_R|_{\xi} - (\xi H'/H)\partial_\xi$, second-order curvature transforms involving $H''(R)$, base vertical advection $W_0\partial_\zeta$, radial base-flow strain $(\partial_R U_0, \partial_R V_{\mathrm{rot},0})$, sloping free-surface normal and tangential stress projections, and the full cylindrical capillary operator $(\partial_R^2 + R^{-1}\partial_R - n_\theta^2/R^2)\tilde{\eta}$. Radial derivatives employ fourth-order central finite differences stabilized by fifth-order convective hyper-upwinding ($\mathcal{O}(\Delta R^4)$) and fourth-difference Brezzi--Pitk\"aranta pressure stabilization ($\mathcal{O}(\Delta R^5)$), flanked by $C^2$ sponge layers.
+
+Physical boundary receptivity is evaluated by comparing two commensurate geometric forcing channels of identical physical micron height $\tilde{a} = 0.01\delta$ ($\approx 0.9\text{--}1.5\,\mu\mathrm{m}$) and matched radial $L^2$ footprint $\|\delta h\|_{L^2}$: (i)~a \emph{stationary distributor-lip geometric imperfection} ($\omega_{\mathrm{lab}} = 0$) introducing localized thickness displacement at the post-nozzle entry $R_0$, and (ii)~a \emph{disc-fixed wall micro-roughness patch} ($\omega_{\mathrm{rot}} = 0 \Longrightarrow \omega_{\mathrm{lab}} = n_\theta$) enforcing linearized Navier-slip inhomogeneous wall velocities $\tilde{u}(R,0) = -\delta h_{\mathrm{wall}}(R)\partial_\zeta U_0(R,0)$, $\tilde{v}(R,0) = -\delta h_{\mathrm{wall}}(R)\partial_\zeta V_{\mathrm{rot},0}(R,0)$. For broadband unsteady forcing, we compute the optimal input--output harmonic resolvent gain under the exact positive-definite disturbance mechanical-energy quadrature weight $\bm{W}_E$ (including radial capillary gradient energy $\gamma_s |\partial_R \tilde{\eta}|^2$):
+\begin{equation}\label{eq:resolvent}
+    \sigma_1(\omega_{\mathrm{lab}}, n_\theta) = \max_{\tilde{\bm{f}} \neq \bm{0}} \frac{\|\bm{P}_{\mathrm{out}}\mathcal{L}_{\mathrm{HLNS}}^{-1}(\omega_{\mathrm{lab}}, n_\theta)\bm{P}_{\mathrm{in}}\tilde{\bm{f}}\|_{E}}{\|\tilde{\bm{f}}\|_{E}},
+\end{equation}
+via $m_{\mathrm{sub}} = 8$ subspace-iterated sparse LU/adjoint solves converged to relative singular-value drift $< 10^{-6}$.
+
+\subsection{Three-dimensional K\'arm\'an--Pohlhausen IBL and lubrication benchmarks}\label{subsec:ibl}
+
+To benchmark Full-NS LST directly against reduced-order spinning-disc models \citep{Charwat1972,Sisoev2003,CrasterMatar2009,KimKim2024}, we formulate the 3D K\'arm\'an--Pohlhausen IBL system in identical Ekman units for thickness $h(R,\theta,t)$ and depth-integrated co-rotating fluxes $(q_r, q_\theta) = \int_0^h (u, v)\,\dd\zeta$ under semi-parabolic closures $(u, v) = (3/h)(q_r, q_\theta)(\xi - \xi^2/2)$ (shape factor $\int_0^1 [3(\xi - \xi^2/2)]^2\,\dd\xi = 6/5$):
+\begin{subequations}\label{eq:ibl_3d}
+\begin{align}
+    \partial_t h + R^{-1}\partial_R (R q_r) + R^{-1}\partial_\theta q_\theta &= 0, \\
+    \partial_t q_r + \tfrac{6}{5R}\!\left[\partial_R(R q_r^2/h) + \partial_\theta(q_r q_\theta/h) - q_\theta^2/h\right] &= 2q_\theta + R h - h\partial_R p_{\mathrm{fs}} - \tfrac{3q_r}{h^2} + \nabla_s^2 q_r, \\
+    \partial_t q_\theta + \tfrac{6}{5R}\!\left[R^{-1}\partial_R(R^2 q_r q_\theta/h) + \partial_\theta(q_\theta^2/h)\right] &= -2q_r - \tfrac{h}{R}\partial_\theta p_{\mathrm{fs}} - \tfrac{3q_\theta}{h^2} + \nabla_s^2 q_\theta,
+\end{align}
+\end{subequations}
+where $p_{\mathrm{fs}} \equiv \Gamma_g h - \gamma_s \nabla_s^2 h$. Linearizing \eqref{eq:ibl_3d} about its local parallel equilibrium $Q_{r0} = R H^3 / (3 + \frac{4}{9}H^4)$, $Q_{\theta 0} = -\frac{2}{3}H^2 Q_{r0}$ yields an exact $3\times 3$ temporal eigenproblem and a $9\times 9$ companion spatial eigenproblem (verified to temporal--spatial reciprocity $7.2 \times 10^{-16}$). We likewise compare against the 3D long-wave Charwat--Benney lubrication dispersion relation \citep{Charwat1972,NeedhamMerkin1987}:
+\begin{equation}\label{eq:lub_3d}
+    \omega_{\mathrm{lub}}(\alpha, \beta_\theta) = \alpha R H^2 - \tfrac{5}{12}\beta_\theta R H^4 + \ii\left[R^2 H^6 \left(\tfrac{2}{15}\alpha^2 - \tfrac{4}{7}H^2 \alpha\beta_\theta\right) - \tfrac{1}{3}H^3(\Gamma_g k^2 + \gamma_s k^4)\right],
+\end{equation}
+whose maximization over wave orientation $\beta = \arctan(\beta_\theta/\alpha)$ at fixed $k$ yields $\tan(2\beta_{\max}) = -(4/7)/(2/15) H^2 = -(30/7)\Ek^{-1} \approx -4.2857\,\Ek^{-1}$, recovering \citet{Charwat1972}'s reported coefficient $-4.28$.
+
+% ============================================================================
+% 3. Verification and Three-Tier Theoretical Hierarchy
+% ============================================================================
+\section{Verification and three-tier theoretical hierarchy}\label{sec:validation}
+
+\subsection{Dual-limit spectral validation and fourth-order non-parallel MMS}\label{subsec:mms}
+
+\begin{table}
+\centering
+\caption{Summary of solver verification benchmarks across spectral Full-NS LST (\texttt{RotatingFilmLST}), 3D IBL (\texttt{SpinningDiskIBL}), and fourth-order global non-parallel HLNS (\texttt{FreeSurfaceHLNS}).}\label{tab:validation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Benchmark test & Physical / numerical metric & Computed value & Exact / reference & Error / order \\
+\midrule
+$P_N - P_{N-2}$ pressure extrap. & $\max_{0\le m\le N-2}|e_{\mathrm{top}}^{\mathsf{T}}\bm{\xi}_{\mathrm{int}}^m - 1|$ ($N=60$) & $1.0000000000$ & $1$ & $3.11\times 10^{-15}$ \\
+Temporal $\leftrightarrow$ spatial LST & $\min|\alpha_{\mathrm{sp}}(\omega_{\mathrm{temp}}) - \alpha_0|$ ($H=1.5$, top 3 modes) & $0.4000000000$ & $0.40$ & $6.39\times 10^{-12}$ \\
+Spectral grid convergence & $|\omega(N=80) - \omega(N=100)|/|\omega|$ (surface / shear) & --- & $0$ & $2.7\text{--}4.2\times 10^{-11}$ \\
+Yih kinematic wave speed & $c_r / (R H^2)$ ($H=0.10, \alpha H = 10^{-3}$) & $0.999865$ & $1.000000$ & $1.35\times 10^{-4}$ \\
+Needham--Merkin threshold & $\Gamma_{g,\mathrm{crit}} / (\tfrac{2}{5}R^2 H^3)$ ($H=0.20$, no Coriolis) & $0.999945$ & $1.000000$ & $5.51\times 10^{-5}$ \\
+Charwat Coriolis turning & $-\tan(2\beta_{\max})/\Ek^{-1}$ ($H=0.10, k=0.01$) & $4.2822$ & $30/7 \approx 4.2857$ & $8.1\times 10^{-4}$ \\
+Semi-infinite von K\'arm\'an limit & $|\alpha_{\mathrm{film}}(H=30) - \alpha_{\mathrm{vK,\infty}}|/|\alpha_{\mathrm{vK,\infty}}|$ ($R=285.36$) & $0.385050 + 0.000349\ii$ & $0.385052 + 0.000349\ii$ & $5.99\times 10^{-6}$ \\
+Reynolds--Orr--Yih closure & $\max_{H\in[0.35,15]} |\omega_i - \omega_{i,\mathrm{budget}}|$ ($N\ge 46$) & --- & $0$ & $< 2.5\times 10^{-12}$ \\
+Non-parallel physical MMS & $\|\bm{q}_{\mathrm{HLNS}} - \bm{q}_{\mathrm{exact}}\|_2 / \|\bm{q}_{\mathrm{exact}}\|_2$ ($\Delta R = 0.375$) & $3.89\times 10^{-8}$ & $\mathcal{O}(\Delta R^4)$ & Order $4.00\text{--}4.04$ \\
+HLNS vs multi-scale $\mathrm{WKB}_1$ & $|\alpha_{\mathrm{HLNS}} - \alpha_{\mathrm{WKB}_1}|/|\alpha|$ (uniform $H=0.85$) & $0.22404 - 0.03288\ii$ & $0.22401 - 0.03287\ii$ & $1.7\times 10^{-4}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig1_dual_limit_validation.png}
+\caption{Thick-film convergence of the finite-depth deformable-surface Navier--Stokes solver toward classical semi-infinite von K\'arm\'an rotating-disc stability ($H = \Ek^{-1/2} \to 30$). (\textit{a})~Radial and azimuthal base-flow velocity profiles approaching the semi-infinite von K\'arm\'an profiles. (\textit{b})~Exponential decay of relative temporal and spatial eigenvalue differences $|\omega_{\mathrm{film}}(H) - \omega_{\mathrm{vK,\infty}}|/|\omega_{\mathrm{vK,\infty}}|$ and $|\alpha_{\mathrm{film}}(H) - \alpha_{\mathrm{vK,\infty}}|/|\alpha_{\mathrm{vK,\infty}}|$ down to $7.2\times 10^{-5}$ and $6.0\times 10^{-6}$ at $H = 30$.}\label{fig:dual_limit}
+\end{figure}
+
+Table~\ref{tab:validation} and figure~\ref{fig:dual_limit} summarize ten independent verification tests of our numerical hierarchy. In the thin-film limit ($H \to 0$), Full-NS LST recovers Yih's kinematic wave speed $c_r = R H^2$, the \citet{NeedhamMerkin1987} hydrostatic stability threshold $\Gamma_{g,\mathrm{crit}} = \frac{2}{5}R^2 H^3$, and \citet{Charwat1972}'s Coriolis wave-turning constant $30/7 \approx 4.2857$ to within $10^{-4}\text{--}10^{-3}$. At the opposite thick-film extreme ($H = 30, \Ek = 1.1\times 10^{-3}$), both temporal and spatial eigenvalues of \texttt{RotatingFilmLST} converge to those of an independent primitive-variable semi-infinite von K\'arm\'an solver to relative error $5.99 \times 10^{-6}$, while modal energy budgets close to $< 2.5 \times 10^{-12}$.
+
+To verify the non-parallel mapped radial discretization in \texttt{FreeSurfaceHLNS}, we construct an analytical divergence-free manufactured solution on a rapidly thinning domain $H(R) = 1.55 - 0.003(R - 180) + 4\times 10^{-6}(R - 180)^2$ ($|H'| \sim 3\times 10^{-3}, H'' \neq 0$), exercising every first- and second-order domain-slope metric, sloping free-surface stress projection, and cylindrical capillary curvature term. Halving the radial spacing across $\Delta R \in \{1.50, 0.75, 0.375\}$ yields relative $L^2$ errors decreasing from $1.02\times 10^{-5}$ to $6.22\times 10^{-7}$ and $3.89\times 10^{-8}$---confirming exact fourth-order spatial accuracy (observed order $4.04$ and $4.00$). Furthermore, on a uniform cylindrical film ($H = 0.85, n_\theta = -20$), global HLNS matches a first-order multi-scale WKB expansion ($\mathrm{WKB}_1$, incorporating exact cylindrical wave-action flux conservation) to $0.017\%$ in wavenumber and $0.03\%$ in spatial growth rate, isolating the $4.73\%$ error incurred by naive parallel $\mathrm{WKB}_0$.
+
+\subsection{Three-tier comparison: Full-NS LST versus 3D IBL and lubrication}\label{subsec:hierarchy}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig9_hierarchy_and_experimental_validation.png}
+\caption{Three-tier theoretical benchmark and experimental/DNS validation. (\textit{a})~Peak temporal growth rate $\omega_{i,\max}/\Omega$ (thick curves with markers) and fixed long-wave growth rate at $k = 0.015$ (thin curves, lower left) across $H = \Ek^{-1/2} \in [0.15, 4.0]$ at $R = 300, \gamma_s = 5000$, comparing Full-NS 3D LST against 3D K\'arm\'an--Pohlhausen IBL and 3D Charwat--Benney lubrication. (\textit{b})~Rim spatial amplification factor $N_{\mathrm{stat}}(R_{\mathrm{outer}})$ across nine experimental and 3D VoF-DNS cases on Disc~1 (NMP, $R_{\mathrm{outer}}=100\,\mathrm{mm}$) and Disc~2 (dyed water, $R_{\mathrm{outer}}=180\,\mathrm{mm}$) from \citet{Woods1995} and \citet{Stafford2025}; inset shows radial growth of $N_{\mathrm{2D}}(r/R_{\mathrm{disc}})$ for flagship case Woods~W-b ($\lambda = 0.0077, r_{\mathrm{disc}} = 7.07$). (\textit{c})~Spiral wave angle $\beta$ versus $r_{\mathrm{disc}}^{-1}$, resolving both departures from \citet{Charwat1972}'s unconstrained temporal formula \eqref{eq:charwat_angle} observed by \citet{Stafford2025}: laboratory-stationary kinematic synchronization ($\omega_{\mathrm{lab}}=0$) plus spin-up finite-$\Ek$ turnover at large $r_{\mathrm{disc}}^{-1}$, and unsteady counter-winding $+\beta > 0$ 3D breakaway wavepackets.}\label{fig:hierarchy_exp}
+\end{figure}
+
+\begin{table}
+\centering
+\caption{Quantitative comparison of Full-NS 3D LST, 3D K\'arm\'an--Pohlhausen IBL, and 3D Charwat--Benney lubrication across film thickness $H = \Ek^{-1/2}$ at $R = 300, \gamma_s = 5000, \Gamma_g = 0$. Long-wave values are evaluated at fixed $k = 0.015$; $m^*_{\mathrm{stat}}$ denotes the laboratory-stationary ($\omega_{\mathrm{lab}}=0$) spiral arm count maximizing downstream spatial growth $-\alpha_i$ (negative sign indicates $n_\theta > 0$ positive chirality).}\label{tab:hierarchy}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccccc}
+\toprule
+$H$ & $\Ek$ & $\Rey_{\mathrm{loc}}$ & $\omega_{i,\mathrm{LW}}^{\mathrm{NS}}$ & $\omega_{i,\mathrm{LW}}^{\mathrm{IBL}}$ & $\omega_{i,\mathrm{LW}}^{\mathrm{Lub}}$ & $\omega_{i,\max}^{\mathrm{NS}}$ & $\omega_{i,\max}^{\mathrm{IBL}}$ & $\omega_{i,\max}^{\mathrm{Lub}}$ & $m_{\mathrm{stat}}^{*,\mathrm{NS}}$ & $m_{\mathrm{stat}}^{*,\mathrm{IBL}}$ \\
+\midrule
+$0.15$ & $44.44$ & $0.34$  & $3.04\times 10^{-5}$ & $2.53\times 10^{-5}$ & $3.05\times 10^{-5}$ & $0.001$ & $0.001$ & $0.001$ & $+4$  & $+4^*$ \\
+$0.25$ & $16.00$ & $1.56$  & $6.42\times 10^{-4}$ & $5.39\times 10^{-4}$ & $6.58\times 10^{-4}$ & $0.077$ & $0.056$ & $0.085$ & $+4$  & $+4$ \\
+$0.35$ & $8.16$  & $4.27$  & $4.50\times 10^{-3}$ & $3.88\times 10^{-3}$ & $4.96\times 10^{-3}$ & $0.946$ & $0.815$ & $1.930$ & $+12$ & $+12$ \\
+$0.50$ & $4.00$  & $12.26$ & $2.80\times 10^{-2}$ & $2.66\times 10^{-2}$ & $4.22\times 10^{-2}$ & $3.001$ & $3.102$ & $64.12$ & $+18$ & $+20$ \\
+$0.80$ & $1.56$  & $44.39$ & $3.96\times 10^{-2}$ & $6.00\times 10^{-2}$ & $7.08\times 10^{-1}$ & $3.826$ & $3.973$ & $1.11\times 10^4$ & $+28$ & $+30$ \\
+$1.00$ & $1.00$  & $74.74$ & $-7.81\times 10^{-2}$& $-1.67\times 10^{-1}$& $2.70$               & $3.494$ & $3.114$ & $1.58\times 10^5$ & $+34$ & $+38$ \\
+$1.20$ & $0.69$  & $105.6$ & $1.12\times 10^{-1}$ & $2.54\times 10^{-1}$ & $8.06$               & $2.933$ & $2.035$ & $1.47\times 10^6$ & $+36$ & $+46$ \\
+$1.85$ & $0.29$  & $164.4$ & $4.92\times 10^{-1}$ & $1.48$               & $1.08\times 10^2$    & $1.707$ & $5.439$ & $3.38\times 10^8$ & $-60$ & $+42$ \\
+$3.00$ & $0.11$  & $156.9$ & $9.68\times 10^{-2}$ & $2.00$               & $1.97\times 10^3$    & $0.802$ & $7.958$ & $1.67\times 10^{11}$ & $-60$ & $+70$ \\
+$4.00$ & $0.06$  & $150.1$ & $5.92\times 10^{-3}$ & $2.06$               & $1.11\times 10^4$    & $0.737$ & $7.893$ & $6.85\times 10^{12}$ & $-40$ & $0$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Figure~\ref{fig:hierarchy_exp}(\textit{a}) and table~\ref{tab:hierarchy} establish the precise accuracy domain of reduced-order spinning-disc theories relative to Full-NS 3D LST across $H \in [0.15, 4.0]$ ($\Ek \in [0.0625, 44.4]$) at representative spinning-disc parameters ($R = 300, \gamma_s = 5000$):
+\begin{enumerate}
+    \item \emph{Asymptotic thin-film limit ($H \le 0.25, \Ek \ge 16$).} At fixed long-wave wavenumber $k = 0.015$, Full-NS LST ($3.037\times 10^{-5}$) converges to Charwat--Benney lubrication ($3.047\times 10^{-5}$) within $0.33\%$, while 3D K\'arm\'an--Pohlhausen IBL yields $2.529\times 10^{-5}$---reflecting the exact rational ratio $(1/9)/(2/15) = 5/6 = 0.8333$ ($16.7\%$ underprediction of low-$\Rey$ inertial growth inherent to Shkadov's semi-parabolic closure, cf.\ \citealp{RuyerQuil2000,Kalliadasis2012}). Similarly, IBL's small-$H$ Coriolis wave-turning constant is $18/5 = 3.60$ compared with Full-NS's $30/7 \approx 4.286$.
+    \item \emph{Finite-$\Rey$ breakdown of Benney lubrication ($H \gtrsim 0.42, \Rey_{\mathrm{loc}} \gtrsim 8$).} Because $\Rey_{\mathrm{loc}} \approx \frac{1}{3}R H^3$ grows rapidly with $H$, the optimal wavenumber predicted by \eqref{eq:lub_3d}, $k_{\mathrm{lub}} H \propto (R^2 H^5 / \gamma_s)^{1/2}$, violates the long-wave ordering $k H \ll 1$ above $H \approx 0.42$, triggering unphysical blow-up ($\omega_{i,\max}^{\mathrm{Lub}} = 64.1$ at $H=0.50$ versus $\omega_{i,\max}^{\mathrm{NS}} = 3.00$).
+    \item \emph{Success and finite-$\Ek$ breakdown of 3D IBL ($0.35 \le H \le 1.0$ vs $H \gtrsim 1.2$).} Retaining convective flux inertia allows 3D IBL to regularize the Benney blow-up and track Full-NS LST remarkably closely across the outer synchronized spiral belt $0.35 \le H \le 1.0$ ($\Ek \in [1.0, 8.2]$), matching $\omega_{i,\max}^{\mathrm{NS}}$ within $4\text{--}12\%$ and $m_{\mathrm{stat}}^{*,\mathrm{NS}}$ within $2\text{--}4$ arms (including the axisymmetric Coriolis stabilization window at $H = 1.0$ where both models give $\omega_{i,\mathrm{LW}} < 0$). However, for $H \gtrsim 1.2$ ($\Ek \lesssim 0.7$), 3D IBL fails qualitatively and quantitatively: Full-NS growth peaks at $H \approx 0.80$ ($\omega_{i,\max} = 3.83$) and decays to $0.74$ at $H = 4.0$ while switching spiral chirality from $n_\theta < 0$ ($m^* > 0$) to $n_\theta > 0$ ($m^* < 0$), whereas 3D IBL spuriously climbs to $\omega_{i,\max}^{\mathrm{IBL}} = 7.96$ ($10\times$ overprediction!) and remains locked in negative chirality. Physically, in the exact Ekman profile \eqref{eq:ekman_analytical}, interfacial radial curvature $F''(H) = -\Real\{\cosh[(1+\ii)H]^{-1}\}$ reverses sign at $H = \pi/2 \approx 1.571$, shutting off radial Yih destabilization, whereas IBL's semi-parabolic closure enforces $u_{\mathrm{IBL}}''(H) = -3q_r/H^3 < 0$ for all $H$.
+\end{enumerate}
+
+% ============================================================================
+% 4. Energetic Crossover, Kinematic Unclamping and Condensing-Film Absolute Instability
+% ============================================================================
+\section{Energetic crossover, kinematic unclamping and condensing-film absolute instability}\label{sec:mechanisms}
+
+\subsection{Reynolds--Orr--Yih energetics and causal proof of kinematic unclamping}\label{subsec:unclamping}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig8_energy_budget_and_master_phase_diagram.png}
+\caption{Exact Reynolds--Orr--Yih energetic decomposition and developing-film regime structure. (\textit{a})~Unclipped signed contributions of interfacial tangential-stress curvature work $\mathcal{W}_{\mathrm{tan},\eta}/(2\mathcal{E}_{\mathrm{tot}})$ and bulk Reynolds-stress shear production $(\mathcal{P}_r + \mathcal{P}_\theta)/(2\mathcal{E}_{\mathrm{tot}})$ to net temporal growth $\omega_i/\Omega$ across $H \in [0.4, 15]$ at $R = 300, \gamma_s = 7200$. (\textit{b})~Three-way causal boundary-condition experiment comparing the full deformable film, a zero-Yih deformable film ($\mathcal{W}_{\mathrm{tan}} \equiv 0, \hat{w}(H) \neq 0$), and a rigid stress-free lid ($\hat{\eta} = 0, \hat{w}(H) = 0$). (\textit{c})~Developing-film water master phase map in $(R, H)$ space at $\Omega = 120\,\mathrm{rad\,s^{-1}}$ ($Q \in [1.5, 80]\,\mathrm{mL\,s^{-1}}$) overlaid with trajectories W1--W3.}\label{fig:energy_budget}
+\end{figure}
+
+To identify the physical mechanism governing stability across the intermediate-Ekman bridge $H \in [0.4, 15]$, figure~\ref{fig:energy_budget}(\textit{a}) decomposes $\omega_i$ using the exact Reynolds--Orr--Yih budget \eqref{eq:roy_budget} along the Navier--Stokes similarity family at $R = 300, \gamma_s = 7200$. For $H < 3.0$, instability is driven almost entirely by positive Yih interfacial tangential-stress work $\mathcal{W}_{\mathrm{tan},\eta}/(2\mathcal{E}_{\mathrm{tot}}) > 0$. As $H$ increases past $H \approx 3.3$ ($\Ek \approx 0.09$), $\mathcal{W}_{\mathrm{tan},\eta}$ decays toward zero while internal bulk Reynolds-stress crossflow shear production $(\mathcal{P}_r + \mathcal{P}_\theta)/(2\mathcal{E}_{\mathrm{tot}})$ becomes the sole energy source.
+
+Crucially, comparing the deformable film ($\omega_i > 0$ for all $H \in [3.5, 10]$) against a rigid stress-free flat lid ($\hat{\eta} = 0, \hat{w}(H) = 0, \partial_\zeta\hat{u}(H) = \partial_\zeta\hat{v}(H) = 0$, which is \emph{completely stable} $\omega_i < 0$ for $H < 9.5$ at $R = 300$) reveals a seeming paradox: if $\mathcal{W}_{\mathrm{tan},\eta} \approx 0$ for $H \in [4, 9]$, why does allowing the free surface to deform destabilize the internal crossflow shear mode so dramatically? Figure~\ref{fig:energy_budget}(\textit{b}) resolves this via a three-way causal control experiment in which the Yih base-curvature coupling terms $R F''(H)\hat{\eta}$ and $R G_{\mathrm{rot}}''(H)\hat{\eta}$ in the tangential stress BCs are artificially zeroed ($\mathcal{W}_{\mathrm{tan},\eta} \equiv 0$ identically) while retaining full kinematic deformability $\hat{w}(H) = -\ii\omega\hat{\eta} + \dots \neq 0$. For $H \ge 3.4$, the zero-Yih curve collapses onto the full deformable curve! Thus, thick-film destabilization is caused not by Yih shear-work driving, but by \emph{kinematic vertical-velocity unclamping}: relaxing the rigid-lid impermeability constraint $\hat{w}(H) = 0$ frees the wall-normal Reynolds-stress correlation $-\Real(\hat{u}^*\hat{w})$ across the outer Ekman shear layer, preventing wall-normal confinement from quenching the crossflow inflectional mode.
+
+\subsection{Condensing-film absolute instability versus strictly convective nozzle films}\label{subsec:absolute}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig11_condensation_absolute_and_3d_transition.png}
+\caption{Condensing-film absolute instability and first-principles 2D-to-3D spiral transition. (\textit{a})~Briggs--Bers critical absolute-instability Reynolds number $R_A(H)$ across $H \in [4.8, 20]$ comparing a rigid stress-free lid against deformable Navier--Stokes homotopy, uniform mist deposition with diverging-flow stretching ($-W_0'(H)\hat{\eta}$), and isothermal vapor condensation with exact \citet{CrasterMatar2009} mass-flux and vapor-recoil jump conditions ($\rho_v/\rho_l = 0.02, 0.002$); inset shows the continuous nozzle-to-condensation base-flow homotopy $\chi \in [0, 1]$ at matched $(R=435, H=5.13)$, crossing $\Imag\omega_0 = 0$ at $\chi_{\mathrm{crit}} \approx 0.98$. (\textit{b})~Global fourth-order non-parallel HLNS 2D-versus-3D amplitude competition along Woods~W-b ($\lambda = 0.0077, r_{\mathrm{disc}} = 7.07$), showing radial crossovers of saturated stationary 2D spirals, unsteady 3D wavepackets, and counter-winding $+\beta$ packets against \citet{Stafford2025}'s DNS regime markers (vertical dotted lines at $r/R_{\mathrm{outer}} = 0.50, 0.70, 0.80$). (\textit{c})~First-principles global-HLNS phase boundaries overlaid on \citet{Stafford2025} figure~7's $(\lambda, r_{\mathrm{disc}})$ regime map and experimental/DNS operating points.}\label{fig:abs_transition}
+\end{figure}
+
+\begin{table}
+\centering
+\caption{Critical absolute-instability Reynolds number $R_A(H)$ verified by opposite-half-plane Briggs--Bers spatial-branch pinching ($\partial\omega/\partial\alpha = 0, \Imag\omega_0 = 0$) across interfacial realizations ($\gamma_s = 7200$).}\label{tab:absolute_ra}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+$H$ & $\Ek$ & $W_0(H)$ & Rigid stress-free lid & NS homotopy & Mist deposition & Condensing vapor \\
+ & & & ($\hat{\eta}=0$) & (deformable) & ($-W_0'\hat{\eta}$ stretching) & ($\rho_v/\rho_l = 0.02 \,/\, 0.002$) \\
+\midrule
+$20.0$ & $0.0025$ & $-0.889$ & $507.3$ & $508.0$ & $508.0$ & $508.0 \,/\, 508.0$ \\
+$15.0$ & $0.0044$ & $-0.912$ & $510.3$ & $508.5$ & $508.5$ & $508.6 \,/\, 508.6$ \\
+$12.0$ & $0.0069$ & $-0.954$ & $529.8$ & $492.2$ & $492.2$ & $492.2 \,/\, 492.7$ \\
+$10.0$ & $0.0100$ & $-1.006$ & $578.2$ & $450.8$ & $450.8$ & $451.0 \,/\, 452.9$ \\
+$8.0$  & $0.0156$ & $-1.082$ & $737.7$ & $400.5$ & $400.5$ & $401.0 \,/\, 404.6$ \\
+$6.5$  & $0.0237$ & $-1.151$ & $1199.1$& $376.7$ & $376.8$ & $377.4 \,/\, 381.3$ \\
+$5.5$  & $0.0331$ & $-1.195$ & $>1800$ & $381.7$ & $381.9$ & $382.4 \,/\, 384.5$ \\
+$4.8$  & $0.0434$ & $-1.218$ & $>1800$ & $407.0$ & $407.2$ & $407.5 \,/\, 406.9$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Kinematic unclamping also transforms the spatiotemporal Briggs--Bers saddle-point dynamics ($\partial\omega/\partial\alpha = 0$) of rotating films. Tracking Lingwood's complex pinch point from the semi-infinite limit $H = 20$ ($R_A = 507.3$, matching \citealp{Lingwood1995}) down to $H = 4.8$ (figure~\ref{fig:abs_transition}\textit{a} and table~\ref{tab:absolute_ra}) demonstrates that a rigid stress-free lid strongly \emph{stabilizes} absolute instability ($R_A \to 1199.1$ at $H = 6.5$), whereas a deformable free surface \emph{reduces} the critical threshold by $26\%$ to a minimum of $R_A = 376.7$ at $H = 6.5$, verified by explicit opposite-half-plane $\alpha^\pm(\omega_0 + \ii\epsilon)$ contour pinching.
+
+Because constant-thickness von K\'arm\'an similarity flow carries downward top normal velocity $W_0(H) < 0$, we test whether $R_A(H) < 507.3$ is physically realizable when the film is maintained by (i)~uniform mist/aerosol deposition including exact radially diverging kinematic surface stretching $-W_0'(H)\hat{\eta} = +2F(H)\hat{\eta}$ and sloping stress projections, or (ii)~conduction-limited isothermal vapor condensation onto a cooled disc ($J(h) = J_0 H / h$), incorporating both conductive mass-flux damping $+|W_0(H)|\hat{\eta}/H$ and destabilizing vapor-recoil thrust $\mathcal{R}_v = 2 W_0(H)^2 / (\tilde{\rho}_v H)$ \citep{Burelbach1988,CrasterMatar2009} across pressurized refrigerant ($\tilde{\rho}_v = 0.02$) and low-pressure steam ($\tilde{\rho}_v = 0.002$) conditions (Appendix~\ref{app:phase_change}). Table~\ref{tab:absolute_ra} proves that sub-Lingwood absolute instability survives almost unchanged ($R_A(6.5) = 376.8$, $377.4$, and $381.3$), because the internal crossflow-Coriolis pinch depends on $\hat{w}(H) \neq 0$ rather than surface capillary stiffness.
+
+Conversely, why do continuous-feed central-nozzle experiments \citep{Woods1995,Stafford2025} act as noise amplifiers rather than self-excited global oscillators? Constructing a convex Navier--Stokes base-flow homotopy $\bm{B}(\chi) = (1 - \chi)\bm{B}_{\mathrm{nozzle}} + \chi\bm{B}_{\mathrm{condensation}}$ at matched supercritical $(R = 435, H = 5.13)$ (inset of figure~\ref{fig:abs_transition}\textit{a}) shows that as $\chi$ decreases from the condensing film ($\chi = 1, \Imag\omega_0 = +0.63 > 0$) toward the zero-penetration central-nozzle film ($\chi = 0$, where radial jet inertia produces strong outward advection without wall-normal suction replenishment), $\Imag\omega_0(\chi)$ drops monotonically through zero at $\chi_{\mathrm{crit}} \approx 0.98$ down to $\Imag\omega_0(0) = -10.76 \ll 0$. Thus, continuous-feed nozzle films are \emph{strictly convectively unstable} ($c_{g,r} > 0$ everywhere), whereas rotating-disc condensers and uniform spray-deposition coaters at $H \in [4.5, 12], R > 380$ are predicted to exhibit genuine absolute instability.
+
+% ============================================================================
+% 5. Radially Developing Films, Boundary Receptivity & Universal Spiral Scaling Law
+% ============================================================================
+\section{Radially developing films, boundary receptivity and universal spiral scaling law}\label{sec:receptivity}
+
+\subsection{Capillary-pressure scale separation and nozzle-inlet sensitivity}\label{subsec:inlet_sens}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig10_inlet_sensitivity_and_scaling_law.png}
+\caption{Base-flow capillary pressure, nozzle-inlet sensitivity, and universal spiral arm scaling law. (\textit{a})~Sensitivity of the inner crossflow-to-Yih energetic crossover thickness $H_{\mathrm{cross}}$ and outer thickness $H(R=500)$ along high-flux water film W3 ($Q=55\,\mathrm{mL\,s^{-1}}, \Omega=100\,\mathrm{rad\,s^{-1}}$) across baseline jet, iterative base-flow capillary pressure, realistic annular-slot plug and Poiseuille profiles, $\pm 35\%$ slot-gap variations, wall spin-up layer thicknesses, and partial pre-swirl. (\textit{b})~Robustness of global fourth-order non-parallel HLNS stationary spiral arm selection $m^*_{\mathrm{HLNS}}$ and outer wave angle $|\beta(R=400)|$ along W2 ($Q=18\,\mathrm{mL\,s^{-1}}, \Omega=120\,\mathrm{rad\,s^{-1}}$). (\textit{c})~Collapse of $108$ Full-NS spatial LST stationary-spiral peaks spanning $q_0 \in \{4500, 15000, 42000\}$ alongside the nine experimental/DNS benchmarks of \citet{Woods1995} and \citet{Stafford2025} onto the closed-form universal scaling law \eqref{eq:universal_m_law}.}\label{fig:sens_scaling}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig5_developing_baseflow_and_spray_vs_nozzle.png}
+\caption{Radially developing continuous-feed water-film base flows and comparison with normal-flux similarity solutions. (\textit{a})~Radial thinning trajectories $H(R)$ along W1--W3 converging onto the local Ekman asymptote $H_{\mathrm{Ek}}(R)$ (dashed). (\textit{b})~Comparison of zero-penetration nozzle-fed velocity profiles ($W_0(H) = U_0(H)H'$) and normal-flux similarity profiles ($W_0(H) < 0$) at matched $(R, H)$. (\textit{c})~Local temporal growth-rate comparison demonstrating convective stabilization by radial jet inertia in zero-penetration nozzle films.}\label{fig:dev_base}
+\end{figure}
+
+Along a continuous-feed nozzle trajectory, a non-rotating emerging liquid sheet undergoes rapid azimuthal spin-up in an inner entry zone before relaxing onto the universal outer Ekman--Nusselt thinning attractor $H(R) \simeq H_{\mathrm{Ek}}(R)$ (figures~\ref{fig:energy_budget}\textit{c} and \ref{fig:dev_base}\textit{a}). Figure~\ref{fig:sens_scaling}(\textit{a}) quantifies the sensitivity of this radial development---and of the inner crossflow-to-Yih energetic crossover ($\mathcal{P}_{\mathrm{bulk}} = \mathcal{W}_{\mathrm{tan}}$)---across twelve inlet and physics configurations on trajectory W3 ($Q = 55\,\mathrm{mL\,s^{-1}}, \Omega = 100\,\mathrm{rad\,s^{-1}}, q_0 = 8.71\times 10^4$). Including the exact base-flow capillary pressure gradient $-\gamma_s\partial_R(H'' + H'/R)$ alters $H(R)$ by only $4.38\times 10^{-4}$ ($0.044\%$) at $R = 300$ and $1.23\times 10^{-4}$ at $R = 500$, shifting the crossover radius from $R_{\mathrm{cross}} = 222.88$ to $222.89$ ($< 0.005\%$). This confirms extreme asymptotic scale separation between base-flow meniscus curvature ($\sim \gamma_s H / R^4 \lesssim 10^{-3}$) and short-wave disturbance capillarity ($\sim \gamma_s k^3 \hat{\eta}$ with $(k R)^3 \sim 10^5$).
+
+Furthermore, across realistic non-rotating distributor slots (annular-slot plug, slot-relaxed Poiseuille, wall boundary-layer fractions $0.10\text{--}0.45$, $+35\%$ slot gap, and $25\text{--}50\%$ pre-swirl), the outer film thickness at $R = 500$ varies by less than $2.3\%$, while the mechanism crossover occurs at an intrinsic local thickness invariant $H_{\mathrm{cross}} \approx 3.8 \pm 0.3$ ($\Ek_{\mathrm{cross}} \approx 0.06\text{--}0.08$). Only in the artificial fully pre-spun collar control ($\mathrm{swirl}_{\mathrm{in}} = 1.0$) does bulk shear production vanish at the inlet ($\mathcal{P}_{\mathrm{bulk}}$ share $< 1\%$), providing direct causal proof that the inner crossflow shear belt is driven by azimuthal spin-up lag between a stationary nozzle and the rotating disc.
+
+\subsection{Frame-selection paradox resolved by calibrated geometric receptivity}\label{subsec:receptivity_frame}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig6_hlns_validation_and_receptivity.png}
+\caption{Global fourth-order HLNS verification and calibrated geometric boundary receptivity on developing water film W2 ($Q=18\,\mathrm{mL\,s^{-1}}, \Omega=120\,\mathrm{rad\,s^{-1}}$). (\textit{a})~Comparison of global HLNS and first-order multi-scale $\mathrm{WKB}_1$ on a uniform film ($H=0.85$), with physical-coordinate non-parallel thinning-film MMS $\mathcal{O}(\Delta R^4)$ convergence inset. (\textit{b})~Unit-$L^2$ geometric transfer gain $\max_R|\hat{\eta}|/\|\delta h\|_{L^2}$ comparing a stationary distributor-lip runout ($\omega_{\mathrm{lab}}=0$) against rotating disc-wall micro-roughness ($\omega_{\mathrm{rot}}=0$) at matched physical height $\tilde{a} = 0.01\delta = 0.91\,\mu\mathrm{m}$ for inner ($R_0=140$) and mid-disc ($R_0=235$) forcing footprints. (\textit{c})~Matched-window ($R \in [265, 530]$) wave-envelope amplification comparing full non-parallel HLNS, $\mathrm{WKB}_1$, slope-neglected HLNS, and parallel $\mathrm{WKB}_0$.}\label{fig:hlns_rec}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/fig7_lab_stationary_2d_spiral_and_resolvent.png}
+\caption{Broadband multi-mode 2D laboratory-stationary spiral emergence and global harmonic resolvent landscape on W2. (\textit{a})~Superposition of all $71$ global non-parallel HLNS modes $m \in [0, 70]$ ($\omega_{\mathrm{lab}}=0$) excited by a single localized $\sigma_\theta = 4^\circ$ distributor-lip notch at $\theta = 0$. (\textit{b})~Spontaneous emergence of $\sim 50$-arm laboratory-stationary spirals from isotropic random-phase broadband distributor-lip micro-roughness. (\textit{c})~Exact mechanical-energy-norm harmonic resolvent gain $\log_{10}\sigma_1(\omega_{\mathrm{lab}}, n_\theta)$ across $13 \times 15 = 195$ frequency--wavenumber pairs.}\label{fig:multimode_res}
+\end{figure}
+
+Because nozzle-fed films are convectively unstable noise amplifiers, the wave pattern observed in experiments is selected by the product of environmental forcing amplitude and spatial operator gain. Figure~\ref{fig:hlns_rec}(\textit{b}) resolves the laboratory-versus-rotating frame-selection paradox on trajectory W2 ($Q = 18\,\mathrm{mL\,s^{-1}}, \Omega = 120\,\mathrm{rad\,s^{-1}}, \delta = 91.3\,\mu\mathrm{m}$) by comparing unit-$L^2$ global non-parallel HLNS transfer gains at matched physical imperfection height $\tilde{a} = 0.01\delta = 0.913\,\mu\mathrm{m}$:
+\begin{enumerate}
+    \item \emph{Rotating disc-wall roughness ($\omega_{\mathrm{rot}} = 0 \Longleftrightarrow \omega_{\mathrm{lab}} = n_\theta$)} peaks only weakly around $m \approx 10\text{--}15$ ($G_{\mathrm{wall}} \le 1.9\times 10^{-2}$) and is exponentially rejected across $m \in [30, 65]$ ($G_{\mathrm{wall}} \sim 2\times 10^{-4}$), because in the outer synchronized thin film ($G_{\mathrm{rot}} \approx 0$), co-rotating stationary disturbances have zero intrinsic frequency relative to the liquid and fail to resonate with outward-propagating Kapitza dispersion $\omega_{\mathrm{rot}} \approx \alpha_r R H^2 > 0$.
+    \item \emph{Stationary distributor-lip geometric runout ($\omega_{\mathrm{lab}} = 0 \Longleftrightarrow \omega_{\mathrm{rot}} = +m$ for $n_\theta = -m$)} directly satisfies the kinematic phase-synchronization resonance $\alpha_r c_r = (m/R) V_{\mathrm{lab},s}$, achieving unit-$L^2$ transfer gain $G_{\mathrm{noz}}(m^*=52) = 23.8$---out-competing matched-height disc-wall roughness by a factor of $1.3 \times 10^5$ from $R_0 = 140$ and $6.2 \times 10^3$ from $R_0 = 235$!
+\end{enumerate}
+
+Superposing all $71$ global non-parallel HLNS Fourier modes $m \in [0, 70]$ ($\omega_{\mathrm{lab}} = 0$) demonstrates that both a single localized $\sigma_\theta = 4^\circ$ lip notch (figure~\ref{fig:multimode_res}\textit{a}, forming an expanding convective spiral wedge) and isotropic random-phase micron lip roughness (figure~\ref{fig:multimode_res}\textit{b}) spontaneously filter out low and high wavenumbers to organize coherent multi-arm counter-winding stationary spirals across the outer disc. Figure~\ref{fig:hlns_rec}(\textit{c}) further confirms that non-parallel thinning $H'(R) < 0$ and cylindrical wave-action spreading attenuate outer-window amplification from $716\times$ (naive parallel $\mathrm{WKB}_0$) and $353\times$ (slope-neglected HLNS) down to $185\times$ (exact 2D non-parallel HLNS, matched closely by multi-scale $\mathrm{WKB}_1$ at $193\times$), while figure~\ref{fig:sens_scaling}(\textit{b}) proves that $m^*_{\mathrm{HLNS}} \in [50, 52]$ and outer wave angle $\beta(400) = -25.32^\circ \pm 0.04^\circ$ are virtually invariant to base-flow capillary pressure and realistic annular-slot velocity profiles.
+
+\subsection{Closed-form universal scaling law for stationary spiral arm count}\label{subsec:scaling_law}
+
+We now derive a closed-form asymptotic scaling law for the most-amplified laboratory-stationary spiral arm count $m^*$ in the synchronized spiral belt ($\Ek_N \gtrsim 1$). For an outward-propagating spiral $\exp[\ii(\alpha_r R - m\theta)]$ ($n_\theta = -m < 0$), laboratory stationarity $\omega_{\mathrm{lab}} = 0$ requires exact cancellation between outward radial wave propagation $\alpha_r c_r$ and azimuthal advection by the spinning film $V_{\mathrm{lab},\mathrm{eff}} \approx R$:
+\begin{equation}\label{eq:kin_sync}
+    \alpha_r c_r - \frac{m}{R} V_{\mathrm{lab},\mathrm{eff}} = 0 \implies m = R\alpha_r\left(\frac{c_r}{V_{\mathrm{lab},\mathrm{eff}}}\right), \quad \tan\beta_{\mathrm{stat}} = -\frac{m/R}{\alpha_r} = -\frac{c_r}{V_{\mathrm{lab},\mathrm{eff}}}.
+\end{equation}
+In the finite-$\Rey$ inertial-capillary regime characteristic of spinning-disc experiments ($\Rey_{\mathrm{loc}} \sim 10\text{--}100$), balancing convective wave inertia against capillary restoring pressure gives the \citet{Shkadov1967} stretching wavenumber scale (in Ekman units)
+\begin{equation}\label{eq:shkadov_k}
+    \alpha_r^* = c_k \left(\frac{R}{\gamma_s H_N}\right)^{1/3},
+\end{equation}
+while finite-$\Ek$ Coriolis turning regularizes the wave-to-disc speed ratio as $c_r / V_{\mathrm{lab},\mathrm{eff}} = c_v H_N^2 / (1 + a_E H_N^2)$. Substituting $H_N = 3^{1/3} r_{\mathrm{disc}}^{-2/3}$, $R = r_{\mathrm{disc}}\sqrt{q_0}$, and $\gamma_s = \lambda^2 q_0^2$ into \eqref{eq:kin_sync}--{\eqref{eq:shkadov_k}}, all explicit factors of $q_0$ cancel identically ($q_0^{(1/2)(4/3) - 2/3} = q_0^0$), yielding the universal two-parameter closed-form law:
+\begin{equation}\label{eq:universal_m_law}
+    m^*(\lambda, r_{\mathrm{disc}}) = \frac{C_{\mathrm{Kap}}\,\lambda^{-2/3}\,r_{\mathrm{disc}}^{2/9}}{1 + a_E\,\Ek_N^{-1}}, \qquad \Ek_N^{-1} = 3^{2/3}\,r_{\mathrm{disc}}^{-4/3},
+\end{equation}
+together with the kinematically locked stationary spiral angle
+\begin{equation}\label{eq:beta_kin_law}
+    \tan\beta_{\mathrm{stat}}(r_{\mathrm{disc}}) = -\frac{1.28\,\Ek_N^{-1}}{1 + 0.55\,\Ek_N^{-1}}.
+\end{equation}
+
+Evaluating $108$ exact Full-NS spatial LST peaks across $\lambda \in [0.0025, 0.040]$, $r_{\mathrm{disc}} \in [2.4, 10.5]$, and three independent decade-spanning flux levels $q_0 \in \{4500, 15000, 42000\}$ determines $(C_{\mathrm{Kap}}, a_E) = (0.955, 0.540)$ with global coefficient of determination $R^2 = 0.900$ and mean absolute percentage error $11.0\%$ (figure~\ref{fig:sens_scaling}\textit{c}). Crucially, the three $q_0$ families collapse onto a single curve, confirming exact $q_0$-invariance in $(\lambda, r_{\mathrm{disc}})$ coordinates, while the weak radial exponent $r_{\mathrm{disc}}^{2/9}$ explains why coherent spiral arms maintain nearly constant integer arm count across wide radial annuli without continuous topological dislocations.
+
+% ============================================================================
+% 6. Quantitative Validation Against Experiments & 3D VoF-DNS
+% ============================================================================
+\section{Quantitative comparison with experiments and 3D VoF-DNS}\label{sec:experiments}
+
+\subsection{Point-by-point validation across Disc 1 (NMP) and Disc 2 (dyed water)}\label{subsec:exp_table}
+
+\begin{table}
+\centering
+\caption{Point-by-point validation on nine published experimental and 3D VoF-DNS cases of \citet{Woods1995} (Disc~2: dyed water, $\tilde{R}_{\mathrm{out}}=180\,\mathrm{mm}, r_i=41\,\mathrm{mm}, h_i=0.5\,\mathrm{mm}, \sigma=49.5\,\mathrm{mN\,m^{-1}}$) and \citet{Stafford2025} (Disc~1: NMP, $\tilde{R}_{\mathrm{out}}=100\,\mathrm{mm}, r_i=23\,\mathrm{mm}, h_i=1.0\,\mathrm{mm}, \sigma=40.7\,\mathrm{mN\,m^{-1}}$). Physical $(\mathrm{rpm}, Q)$ are inverted from $(\lambda, r_{\mathrm{disc,out}})$ via \eqref{eq:stafford_conv}; $m^*_{\mathrm{NS}}$ and $m^*_{\mathrm{law}}$ are evaluated at mid-disc $0.62\,\tilde{R}_{\mathrm{out}}$.}\label{tab:exp_dns}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccc}
+\toprule
+Case ID & Observed regime & $\lambda$ & $r_{\mathrm{disc,out}}$ & Speed & $Q$ & $N_{\mathrm{stat,max}}$ & $r_{\mathrm{disc,on}}^{\mathrm{NS}}$ & $m_{\mathrm{NS}}^*$ & $m_{\mathrm{law}}^*$ & $\Lambda_{\mathrm{mid}}$ \\
+ & (Exp / 3D DNS) & & & (rpm) & ($\mathrm{mL\,s^{-1}}$) & & & & \eqref{eq:universal_m_law} & (mm) \\
+\midrule
+Stafford-6a & Smooth (waveless) & $0.0520$ & $6.57$  & $99$   & $5.94$  & $3.55$   & $6.51$ & $8$  & $8.2$  & $13.7$ \\
+Stafford-9a & 2D spirals        & $0.0310$ & $7.81$  & $197$  & $5.94$  & $9.94$   & $4.45$ & $12$ & $12.1$ & $6.92$ \\
+Stafford-6c & 2D spirals        & $0.0127$ & $5.80$  & $250$  & $12.13$ & $13.77$  & $3.35$ & $20$ & $19.4$ & $5.18$ \\
+Woods-Wa    & 2D spirals        & $0.0130$ & $5.95$  & $99$   & $18.60$ & $14.32$  & $3.26$ & $20$ & $19.3$ & $9.17$ \\
+Woods-Wb    & 2D $\to$ 3D breakup& $0.0077$ & $7.07$  & $199$  & $18.65$ & $28.41$  & $3.12$ & $28$ & $29.0$ & $5.03$ \\
+Stafford-9b & Transition to 3D  & $0.0156$ & $9.82$  & $493$  & $5.94$  & $29.74$  & $2.69$ & $24$ & $20.8$ & $2.36$ \\
+Stafford-9c & 3D wavelets       & $0.0093$ & $11.68$ & $985$  & $5.93$  & $64.38$  & $2.99$ & $32$ & $31.0$ & $1.37$ \\
+Woods-Wc    & 3D wavelets       & $0.0034$ & $9.31$  & $595$  & $18.58$ & $76.80$  & $3.12$ & $55$ & $54.1$ & $1.68$ \\
+Stafford-9e & 3D wavelets       & $0.0055$ & $13.89$ & $1979$ & $5.94$  & $103.27$ & $4.23$ & $45$ & $46.5$ & $0.76$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:exp_dns} and figure~\ref{fig:hierarchy_exp}(\textit{b}) test our developing-film Full-NS stability predictions against nine published experimental and 3D VoF-DNS benchmark cases spanning two disc diameters ($100$ and $180\,\mathrm{mm}$), two annular-slot nozzle geometries, and two liquids (N-methyl-2-pyrrolidone and nigrosene-dyed water) from \citet{Woods1995} and \citet{Stafford2025}. Inverting $(\lambda, r_{\mathrm{disc,out}})$ via $\lambda/r_{\mathrm{disc,out}}^2 = (\sigma/\rho)^{1/2}\nu^{1/4}/(\tilde{R}_{\mathrm{out}}^2 \Omega^{5/4})$ recovers the exact nominal experimental motor speeds ($100, 200, 600\,\mathrm{rpm}$ at $Q = 18.6\,\mathrm{mL\,s^{-1}}$ for Woods' Disc~2; $100, 200, 500, 1000, 2000\,\mathrm{rpm}$ at $Q = 6.0\,\mathrm{mL\,s^{-1}}$ and $250\,\mathrm{rpm}$ at $12\,\mathrm{mL\,s^{-1}}$ for Stafford's Disc~1) and reproduces the wall-velocity colourbar limits $[0.43, 1.88]\,\mathrm{m\,s^{-1}}$ of \citet{Stafford2025} figure~5(\textit{a}) to three significant digits ($[0.427, 1.875]\,\mathrm{m\,s^{-1}}$).
+
+Without empirical parameter fitting, the maximum stationary spatial amplification factor $N_{\mathrm{stat,max}} = \max_m \int_{R_{\mathrm{in}}}^{R_{\mathrm{out}}} (-\alpha_i)_+\,\dd R$ partitions all nine cases across both discs into four mutually disjoint intervals in exact correspondence with experimental/DNS observations:
+\begin{enumerate}
+    \item \emph{Smooth (waveless) flow} ($N_{\mathrm{stat,max}} \le 3.6$): Case Stafford-6a yields $N_{\mathrm{stat,max}} = 3.55$ ($r_{\mathrm{disc,on}} = 6.51 \approx r_{\mathrm{disc,out}} = 6.57$), remaining visually smooth across the entire disc.
+    \item \emph{Stationary 2D spirals} ($3.6 < N_{\mathrm{stat,max}} \lesssim 20$): Cases Stafford-9a ($9.94$), Stafford-6c ($13.77$), and Woods-Wa ($14.32$). For Woods-Wa, 2D spiral onset is predicted at $r/R_{\mathrm{out}} = 3.26/5.95 = 0.55$ with crest spacing $\Lambda = 9.17\,\mathrm{mm}$, matching the waveless inner half disc in \citet{Stafford2025} figure~4(\textit{a}) and the $\sim 8.5\text{--}9\,\mathrm{mm}$ main-hump spacing in figure~5(\textit{b}).
+    \item \emph{2D-to-3D wavefront transition} ($20 \lesssim N_{\mathrm{stat,max}} \lesssim 40$): Cases Woods-Wb ($28.41$) and Stafford-9b ($29.74$). For Woods-Wb ($\lambda = 0.0077, r_{\mathrm{disc,out}} = 7.07$), both Full-NS spatial LST ($m^* = 28$) and the closed-form law \eqref{eq:universal_m_law} ($m^*_{\mathrm{law}} = 29.0$) match the $\approx 29$ spiral arms around $2\pi$ observed in \citet{Stafford2025} figure~12 ($\sim 12\text{--}13$ crests across the $\Delta\theta = 2.6\,\mathrm{rad}$ sector).
+    \item \emph{3D non-stationary wavelets and $\Lambda$-solitons} ($N_{\mathrm{stat,max}} > 45$): Cases Stafford-9c ($64.4$), Woods-Wc ($76.8$), and Stafford-9e ($103.3$).
+\end{enumerate}
+
+\subsection{Resolution of the two spiral-wave-angle anomalies}\label{subsec:angle_anomalies}
+
+Figure~\ref{fig:hierarchy_exp}(\textit{c}) resolves both open spiral-angle puzzles reported in \citet{Stafford2025} (their figure~14$c$). First, previous studies compared measured angles of \emph{laboratory-stationary} 2D spirals against \citet{Charwat1972}'s formula $\tan(2\beta_{\max}) = -4.28\,\Ek_N^{-1}$ ($\beta_{\max} \approx -2.14\,\Ek_N^{-1}$ as $\Ek_N \to \infty$), which describes \emph{unconstrained temporal} traveling waves ($\omega_{\mathrm{lab}} \neq 0$). Imposing laboratory stationarity $\omega_{\mathrm{lab}} = 0$ kinematically locks the spiral pitch angle via \eqref{eq:kin_sync}--\eqref{eq:beta_kin_law} to $\tan\beta_{\mathrm{stat}} = -c_r / V_{\mathrm{lab},\mathrm{eff}} \approx -1.28\,\Ek_N^{-1}/(1 + 0.55\,\Ek_N^{-1})$---roughly half the magnitude of Charwat's unconstrained angle across $0.08 < r_{\mathrm{disc}}^{-1} < 0.45$ ($\beta_{\mathrm{stat}} \in [-5^\circ, -20^\circ]$ versus $\beta_{\max} \in [-9^\circ, -36^\circ]$), placing our Full-NS stationary 2D points (blue circles) directly through the main DNS data cloud of \citet{Stafford2025} figure~14(\textit{c}). Furthermore, inside the spin-up belt ($r_{\mathrm{disc}}^{-1} \gtrsim 0.35, H > 1.3$), even the unconstrained Full-NS temporal maximum angle (green triangles) turns upward away from $-45^\circ$ toward $-24^\circ$ to $-30^\circ$ because incomplete azimuthal spin-up and finite-$\Ek$ velocity inflection weaken Coriolis turning relative to radial jet inertia.
+
+Second, the harmonic resolvent landscape of figure~\ref{fig:multimode_res}(\textit{c}) reveals why wavefront angles abruptly switch from $-\beta$ to $+\beta > 0$ during 2D $\to$ 3D breakup: although the global resolvent ridge crosses $\omega_{\mathrm{lab}} = 0$ solely in the negative-$n_\theta$ half-plane ($n_\theta^* \approx -49$), its unsteady maximum ($\sigma_1 = 2.1 \times 10^4$ at $\omega_{\mathrm{lab}} \neq 0$) extends across $n_\theta = 0$ into positive azimuthal mode numbers $n_\theta = +m > 0$ whenever $\omega_{\mathrm{lab}} > m$ ($\omega_{\mathrm{rot}} = \omega_{\mathrm{lab}} - m > 0$, outward radial phase speed faster than the stationary parent spiral!). Scanning these unsteady $n_\theta > 0$ spatial branches along Disc~1 and Disc~2 trajectories (red squares in figure~\ref{fig:hierarchy_exp}\textit{c}) yields strongly amplified ($\gamma_{\mathrm{3D,+}} = -\alpha_i \in [0.02, 0.12]$) counter-winding wavepackets with positive angles $\beta \in [+1^\circ, +30^\circ]$ concentrated in $0.08 \le r_{\mathrm{disc}}^{-1} \le 0.35$, quantitatively explaining the $+\beta$ breakaway wave sections and asymmetric $\Lambda$-soliton pinch-off documented by \citet{Stafford2025}.
+
+\subsection{First-principles global-HLNS prediction of the 2D-to-3D transition phase map}\label{subsec:phase_map}
+
+Finally, figures~\ref{fig:abs_transition}(\textit{b},\textit{c}) close the loop between linear/non-parallel input--output mechanics and the full nonlinear $(\lambda, r_{\mathrm{disc}})$ regime diagram of \citet{Stafford2025} (their figure~7). Because unconstrained unsteady 3D wavepackets ($\omega_{\mathrm{lab}} \neq 0$) possess larger spatial growth rates than kinematically constrained stationary 2D spirals ($\omega_{\mathrm{lab}} = 0$), 2D stationary spirals appear first at moderate radii \emph{only because} static micron-scale nozzle-lip geometric roughness ($\varepsilon_{\mathrm{lip}} \sim 7\times 10^{-3}\delta \approx 1.0\text{--}1.5\,\mu\mathrm{m}$) exceeds unsteady hydrodynamic inlet fluctuations ($\varepsilon_{\mathrm{noise}} \sim 1.2\times 10^{-5}\delta$, attenuated through the narrow viscous distributor slot) by nearly three orders of magnitude ($\varepsilon_{\mathrm{lip}}/\varepsilon_{\mathrm{noise}} \approx 5.8 \times 10^2$).
+
+Solving the fourth-order global non-parallel \texttt{FreeSurfaceHLNS} PDE directly along flagship DNS case Woods~W-b ($\lambda = 0.0077, r_{\mathrm{disc,out}} = 7.07$; figure~\ref{fig:abs_transition}\textit{b}) demonstrates this radial competition quantitatively:
+\begin{enumerate}
+    \item For $r/R_{\mathrm{outer}} < 0.45$, both stationary and unsteady wave amplitudes remain below $8\%$ of local film thickness $H(r)$ (\emph{smooth waveless zone}; DNS onset at $r/R_{\mathrm{outer}} \approx 0.50$).
+    \item Across $0.45 \le r/R_{\mathrm{outer}} \le 0.65$, the lip-forced stationary 2D spiral ($m^* = 28, \omega_{\mathrm{lab}} = 0$) grows past $0.08 H$ and saturates nonlinearly near $A_{\mathrm{2D,sat}}/H \approx 0.48$ (matching DNS peak heights $h_{\mathrm{peak}}/h_N \approx 1.5$ in \citealp{Stafford2025} figures~8 and 14$b$), while unsteady 3D wavepackets remain below $12\%$ of the 2D crest (\emph{stationary 2D $\gamma_1, \gamma_2$ spiral regime}).
+    \item At $r/R_{\mathrm{outer}} \approx 0.65\text{--}0.70$ (DNS: $0.70$), faster-amplifying unsteady 3D traveling wavepackets ($\omega_{\mathrm{lab}} \neq 0$) surpass $12\%$ of the saturated 2D spiral amplitude, initiating bulbous/sawtooth wavefront distortion, and overtake the 2D spiral ($A_{\mathrm{3D}} \ge A_{\mathrm{2D,sat}}$) at $r/R_{\mathrm{outer}} \approx 0.70\text{--}0.80$, while counter-winding $+\beta$ breakaway packets reach $26\%\text{--}100\%$ of the parent crest across $r/R_{\mathrm{outer}} \in [0.80, 0.84]$ (DNS breakup event at $r/R_{\mathrm{outer}} = 0.80$).
+\end{enumerate}
+
+Applying this identical fixed-amplitude global non-parallel HLNS solver across eleven developing trajectories spanning $\lambda \in [0.0020, 0.0350]$ (with uniform short-wave radial resolution $\Delta R \le 1.1$) predicts all three regime boundaries in $(\lambda, r_{\mathrm{disc}})$ space from first principles (figure~\ref{fig:abs_transition}\textit{c}): (i)~the smooth $\to$ 2D spiral boundary rises from $r_{\mathrm{disc}} = 1.03$ at $\lambda = 0.002$ to $3.83$ at $\lambda = 0.035$ (\citet{Stafford2025} empirical line: $1.00$ to $3.92$); (ii)~the 2D $\to$ transitional 3D boundary climbs from $r_{\mathrm{disc}} = 1.34$ at $\lambda = 0.002$ through $5.13\text{--}7.00$ across $\lambda \in [0.011, 0.0225]$ and exits $r_{\mathrm{disc}} = 10$ above $\lambda \approx 0.033$; and (iii)~the full 3D wavelet breakup boundary climbs from $r_{\mathrm{disc}} = 1.53$ at $\lambda = 0.002$ through $7.95$ at $\lambda = 0.0225$, exiting $r_{\mathrm{disc}} = 10$ for $\lambda \gtrsim 0.025$---naturally explaining the hatched high-$\lambda$ region of \citet{Stafford2025} figure~7 where capillary damping prevents 3D breakup at any attainable disc radius.
+
+% ============================================================================
+% 7. Conclusions
+% ============================================================================
+\section{Conclusions}\label{sec:conclusions}
+
+We have established a unified local spectral, developing boundary-layer, and fourth-order global non-parallel input--output Navier--Stokes stability framework for thin liquid films on a rotating disc, continuously connecting the large-Ekman Kapitza--Charwat lubrication limit ($H \ll 1$) to the small-Ekman von K\'arm\'an--Lingwood crossflow limit ($H \gg 1$). Five principal conclusions emerge:
+\begin{enumerate}
+    \item \emph{Accuracy limits of lubrication and 3D IBL theories.} Full-NS LST converges to 3D Charwat--Benney lubrication within $0.3\%$ as $H \to 0$ (verifying the exact rational Coriolis wave-turning constant $30/7 \approx 4.2857$), while showing that finite-$\Rey$ Benney blow-up invalidates lubrication for $H \gtrsim 0.42$. Three-dimensional K\'arm\'an--Pohlhausen IBL accurately tracks Full-NS growth rates and stationary arm counts across $0.35 \le H \le 1.0$, but breaks down by an order of magnitude for $H \gtrsim 1.2$ ($\Ek \lesssim 0.7$) because semi-parabolic velocity profiles cannot capture Ekman velocity inflection, the Yih interfacial-curvature sign reversal at $H = \pi/2$, or the chirality-flipped crossflow branch.
+    \item \emph{Kinematic unclamping and condensing-film absolute instability.} Exact Reynolds--Orr--Yih budgets and zero-Yih causal control tests prove that free-surface destabilization for $H \gtrsim 3.3$ arises from kinematic vertical-velocity unclamping ($\hat{w}(H) \neq 0$). In uniformly condensing or mist-depositing films governed by exact phase-change mass and vapor-recoil jump conditions, kinematic unclamping reduces the Briggs--Bers absolute-instability threshold by $26\%$ to $R_A \approx 377\text{--}381$ at $H = 6.5$. Conversely, a continuous nozzle-to-condensation base-flow homotopy proves that zero-penetration central-nozzle films are strictly convectively unstable ($\Imag\omega_0 \ll 0$) at all radii.
+    \item \emph{Geometric receptivity and laboratory-frame spiral selection.} On nozzle-fed developing films, base-flow capillary pressure alters $H(R)$ and the inner crossflow-to-Yih crossover ($H_{\mathrm{cross}} \approx 3.8 \pm 0.3$) by less than $0.05\%$. Matched-amplitude global fourth-order HLNS receptivity proves that static micron-scale distributor-lip imperfections exceed rotating disc-wall micro-roughness by $10^3\text{--}10^5$ in gain, locking primary 2D spirals to the laboratory frame ($\omega_{\mathrm{lab}} = 0$).
+    \item \emph{Universal closed-form spiral arm scaling law.} Combining laboratory-stationary kinematic synchronization with Shkadov--Kapitza inertial-capillary scaling yields the flow-rate-invariant analytical relation \eqref{eq:universal_m_law}, $m^* = 0.955\,\lambda^{-2/3} r_{\mathrm{disc}}^{2/9}/(1 + 0.540\,\Ek_N^{-1})$, collapsing $108$ Full-NS stations ($R^2 = 0.900$) and predicting observed spiral arm counts across \citet{Woods1995} and \citet{Stafford2025} without adjustable parameters.
+    \item \emph{Resolution of spiral-angle anomalies and first-principles 2D-to-3D phase map.} Stationary kinematic locking $\tan\beta_{\mathrm{stat}} = -c_r/V_{\mathrm{lab}}$ and finite-$\Ek$ spin-up turnover explain why 2D spiral angles lie systematically above Charwat's temporal curve, while unsteady $n_\theta > 0$ ($\omega_{\mathrm{lab}} > m$) spatial branches explain $+\beta > 0$ wavefront switching during 3D breakup. Global non-parallel HLNS competition between static micron lip roughness and broadband nanometre-scale unsteady inlet noise quantitatively reproduces both the radial breakup sequence of Woods~W-b ($r/R_{\mathrm{outer}} \approx 0.50, 0.70, 0.80$) and the global $(\lambda, r_{\mathrm{disc}})$ phase boundaries of \citet{Stafford2025}.
+\end{enumerate}
+
+% ============================================================================
+% Appendices
+% ============================================================================
+\appendix
+\section{Mapped fourth-order non-parallel HLNS operators}\label{app:hlns}
+
+Under the non-orthogonal coordinate transformation $(R, \zeta) \mapsto (R, \xi = \zeta/H(R))$ on a radially thinning base film $H(R)$, radial derivatives transform according to
+\begin{subequations}\label{eq:mapped_chain}
+\begin{align}
+    \left.\frac{\partial f}{\partial R}\right|_{\zeta} &= \left.\frac{\partial f}{\partial R}\right|_{\xi} + s(\xi, R)\frac{\partial f}{\partial \zeta}, \qquad s(\xi, R) \equiv -\xi H'(R), \\
+    \left.\frac{\partial^2 f}{\partial R^2}\right|_{\zeta} &= \left.\frac{\partial^2 f}{\partial R^2}\right|_{\xi} + 2s\frac{\partial}{\partial \zeta}\left(\left.\frac{\partial f}{\partial R}\right|_{\xi}\right) + s^2\frac{\partial^2 f}{\partial \zeta^2} + s_2(\xi, R)\frac{\partial f}{\partial \zeta},
+\end{align}
+\end{subequations}
+where $s_2(\xi, R) = -\xi H''(R) + 2\xi [H'(R)]^2/H(R)$ and $\partial_\zeta = H(R)^{-1}\partial_\xi$. At each interior radial node $k \in [3, N_r - 2]$, $\partial_R|_{\xi}$ and $\partial_R^2|_{\xi}$ are discretized by fourth-order central stencils on $[k-2, k+2]$, yielding a block-pentadiagonal complex sparse matrix of block size $m_z = 4N_z + 3$ and total dimension $M_{\mathrm{tot}} = N_r m_z$. Exact sloping-interface stress projections expand $\bm{n} = (-H' - \partial_R\tilde{\eta}, -(\ii n_\theta/R)\tilde{\eta}, 1)/\sqrt{1 + H'^2} + \mathcal{O}(\tilde{\eta}^2)$ around the local base slope $H'(R)$, ensuring consistency with the physical-coordinate manufactured solution verified to order $4.02$ in table~\ref{tab:validation}.
+
+\section{Linearized phase-change interfacial jump conditions}\label{app:phase_change}
+
+For a constant-thickness film $H$ maintained by steady downward vapor condensation flux $J_0 = \rho\Omega\delta |W_0(H)|$ onto an isothermal cooled disc ($T_w < T_{\mathrm{sat}}$), Fourier conduction across $h = H + \eta$ yields local mass flux $\tilde{j}(h) = |W_0(H)| H / (H + \eta) = |W_0(H)|(1 - \chi_{\mathrm{cond}}\eta/H) + \mathcal{O}(\eta^2)$, where $\chi_{\mathrm{cond}} = 1$ for conduction-limited condensation and $\chi_{\mathrm{cond}} = 0$ for externally metered uniform mist deposition. Expanding $w_{\mathrm{tot}}(H + \eta) = W_0(H) + W_0'(H)\eta + w'(H)$ in \eqref{eq:fs_bcs}$a$ and $\tilde{j}^2/\tilde{\rho}_v$ in \eqref{eq:fs_bcs}$c$ \citep{Burelbach1988,CrasterMatar2009} yields the linearized top boundary conditions at $\zeta = H$:
+\begin{subequations}\label{eq:phase_change_lin}
+\begin{align}
+    \left(-\ii\omega + \ii\alpha R F(H) + \ii\beta_\theta R G_{\mathrm{rot}}(H) - W_0'(H) + \chi_{\mathrm{cond}}\frac{|W_0(H)|}{H}\right)\hat{\eta} - \hat{w}(H) &= 0, \\
+    \hat{p}(H) - 2\frac{\dd \hat{w}}{\dd \zeta}(H) - \left(\Gamma_g - \mathcal{R}_v + \gamma_s k^2\right)\hat{\eta} &= 0,
+\end{align}
+\end{subequations}
+where $-W_0'(H) = +2F(H) > 0$ represents radial-divergence surface stretching and $\mathcal{R}_v \equiv 2\chi_{\mathrm{cond}} W_0(H)^2 / (\tilde{\rho}_v H) \ge 0$ is the dimensionless vapor-recoil parameter reported in table~\ref{tab:absolute_ra}.
+
+\bibliography{references}
+
+\end{document}

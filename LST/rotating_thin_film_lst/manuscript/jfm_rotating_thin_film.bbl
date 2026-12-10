@@ -1,0 +1,150 @@
+\begin{thebibliography}{25}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aoune and Ramshaw(1999)]{AouneRamshaw1999}
+A.~Aoune and C.~Ramshaw.
+\newblock Process intensification: heat and mass transfer characteristics of
+  liquid films on rotating discs.
+\newblock \emph{Int. J. Heat Mass Transfer}, 42:\penalty0 2543--2556, 1999.
+
+\bibitem[Appelquist et~al.(2016)Appelquist, Schlatter, Alfredsson, and
+  Lingwood]{Appelquist2016}
+E.~Appelquist, P.~Schlatter, P.~H. Alfredsson, and R.~J. Lingwood.
+\newblock Global linear instability of the rotating-disk flow investigated
+  through simulations.
+\newblock \emph{J. Fluid Mech.}, 791:\penalty0 318--352, 2016.
+
+\bibitem[Burelbach et~al.(1988)Burelbach, Bankoff, and Davis]{Burelbach1988}
+J.~P. Burelbach, S.~G. Bankoff, and S.~H. Davis.
+\newblock Nonlinear stability of evaporating/condensing liquid films.
+\newblock \emph{J. Fluid Mech.}, 195:\penalty0 463--494, 1988.
+
+\bibitem[Butuzov and Pukhovoi(1976)]{Butuzov1976}
+A.~I. Butuzov and I.~I. Pukhovoi.
+\newblock Liquid-film flow over a rotating surface.
+\newblock \emph{J. Eng. Phys.}, 31:\penalty0 762--768, 1976.
+
+\bibitem[Charwat et~al.(1972)Charwat, Kelly, and Gazley]{Charwat1972}
+A.~F. Charwat, R.~E. Kelly, and C.~Gazley.
+\newblock The flow and stability of thin liquid films on a rotating disk.
+\newblock \emph{J. Fluid Mech.}, 53\penalty0 (2):\penalty0 227--255, 1972.
+
+\bibitem[Corke and Knasiak(1998)]{CorkeKnasiak1998}
+T.~C. Corke and K.~F. Knasiak.
+\newblock Stationary travelling cross-flow mode interactions on a rotating
+  disk.
+\newblock \emph{J. Fluid Mech.}, 355:\penalty0 285--315, 1998.
+
+\bibitem[Craster and Matar(2009)]{CrasterMatar2009}
+R.~V. Craster and O.~K. Matar.
+\newblock Dynamics and stability of thin liquid films.
+\newblock \emph{Rev. Mod. Phys.}, 81\penalty0 (3):\penalty0 1131--1198, 2009.
+
+\bibitem[Emslie et~al.(1958)Emslie, Bonner, and Peck]{Emslie1958}
+A.~G. Emslie, F.~T. Bonner, and L.~G. Peck.
+\newblock Flow of a viscous liquid on a rotating disk.
+\newblock \emph{J. Appl. Phys.}, 29\penalty0 (5):\penalty0 858--862, 1958.
+
+\bibitem[Gregory et~al.(1955)Gregory, Stuart, and Walker]{Gregory1955}
+N.~Gregory, J.~T. Stuart, and W.~S. Walker.
+\newblock On the stability of three-dimensional boundary layers with
+  application to the flow due to a rotating disk.
+\newblock \emph{Philos. Trans. R. Soc. Lond. A}, 248\penalty0 (943):\penalty0
+  155--199, 1955.
+
+\bibitem[Kalliadasis et~al.(2012)Kalliadasis, Ruyer-Quil, Scheid, and
+  Velarde]{Kalliadasis2012}
+S.~Kalliadasis, C.~Ruyer-Quil, B.~Scheid, and M.~G. Velarde.
+\newblock \emph{Falling Liquid Films}.
+\newblock Springer, 2012.
+
+\bibitem[Kim and Kim(2024)]{KimKim2024}
+M.~Kim and J.~Kim.
+\newblock Three-dimensional wave dynamics and spiral instability of a thin
+  liquid film on a rotating disc.
+\newblock \emph{J. Fluid Mech.}, 985:\penalty0 A4, 2024.
+
+\bibitem[Lingwood(1995)]{Lingwood1995}
+R.~J. Lingwood.
+\newblock Absolute instability of the boundary layer on a rotating disk.
+\newblock \emph{J. Fluid Mech.}, 299:\penalty0 17--33, 1995.
+
+\bibitem[Lingwood(1996)]{Lingwood1996}
+R.~J. Lingwood.
+\newblock An experimental study of absolute instability of the rotating-disk
+  boundary-layer flow.
+\newblock \emph{J. Fluid Mech.}, 314:\penalty0 373--405, 1996.
+
+\bibitem[Malik(1986)]{Malik1986}
+M.~R. Malik.
+\newblock The neutral curve for stationary disturbances in rotating-disk flow.
+\newblock \emph{J. Fluid Mech.}, 164:\penalty0 275--287, 1986.
+
+\bibitem[Matar et~al.(2004)Matar, Sisoev, and Lawrence]{Matar2004}
+O.~K. Matar, G.~M. Sisoev, and C.~J. Lawrence.
+\newblock Evolution scales for wave regimes in liquid film flow over a spinning
+  disk.
+\newblock \emph{Phys. Fluids}, 16\penalty0 (5):\penalty0 1532--1545, 2004.
+
+\bibitem[Matar et~al.(2005)Matar, Lawrence, and Sisoev]{Matar2005}
+O.~K. Matar, C.~J. Lawrence, and G.~M. Sisoev.
+\newblock The flow of thin liquid films over spinning disks: Hydrodynamics and
+  mass transfer.
+\newblock \emph{Phys. Fluids}, 17:\penalty0 052102, 2005.
+
+\bibitem[Needham and Merkin(1987)]{NeedhamMerkin1987}
+D.~J. Needham and J.~H. Merkin.
+\newblock The development of nonlinear waves on the surface of a horizontally
+  rotating thin liquid film.
+\newblock \emph{J. Fluid Mech.}, 184:\penalty0 357--379, 1987.
+
+\bibitem[Ruyer-Quil and Manneville(2000)]{RuyerQuil2000}
+C.~Ruyer-Quil and P.~Manneville.
+\newblock Improved modeling of flows down inclined planes.
+\newblock \emph{Eur. Phys. J. B}, 15:\penalty0 357--369, 2000.
+
+\bibitem[Shkadov(1967)]{Shkadov1967}
+V.~Y. Shkadov.
+\newblock Wave flow regimes of a thin layer of viscous fluid subject to
+  gravity.
+\newblock \emph{Fluid Dyn.}, 2\penalty0 (1):\penalty0 29--34, 1967.
+
+\bibitem[Sisoev and Shkadov(1987)]{SisoevShkadov1987}
+G.~M. Sisoev and V.~Y. Shkadov.
+\newblock Spiral waves in a liquid film on a rotating disk.
+\newblock \emph{J. Eng. Phys.}, 52:\penalty0 671--674, 1987.
+
+\bibitem[Sisoev et~al.(2003)Sisoev, Matar, and Lawrence]{Sisoev2003}
+G.~M. Sisoev, O.~K. Matar, and C.~J. Lawrence.
+\newblock Axisymmetric wave regimes in viscous liquid film flow over a spinning
+  disk.
+\newblock \emph{J. Fluid Mech.}, 495:\penalty0 385--411, 2003.
+
+\bibitem[Stafford et~al.(2025)Stafford, Uzo, Piccoli, Petit, and
+  Matar]{Stafford2025}
+J.~Stafford, N.~Uzo, L.~Piccoli, C.~Petit, and O.~K. Matar.
+\newblock Thin film flow and heat transfer over spinning discs.
+\newblock \emph{Phys. Rev. Fluids}, 10:\penalty0 024805, 2025.
+
+\bibitem[Thomas and Davies(2017)]{Thomas2017}
+C.~Thomas and C.~Davies.
+\newblock Global stability analysis of the rotating-disk boundary layer with
+  radial wall suction and blowing.
+\newblock \emph{J. Fluid Mech.}, 824:\penalty0 827--856, 2017.
+
+\bibitem[Woods(1995)]{Woods1995}
+W.~P. Woods.
+\newblock \emph{The hydrodynamics of thin liquid films flowing over a rotating
+  disc}.
+\newblock PhD thesis, University of Newcastle upon Tyne, 1995.
+
+\bibitem[Yih(1963)]{Yih1963}
+C.-S. Yih.
+\newblock Stability of liquid flow down an inclined plane.
+\newblock \emph{Phys. Fluids}, 6\penalty0 (3):\penalty0 321--334, 1963.
+
+\end{thebibliography}
